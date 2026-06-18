@@ -1,0 +1,523 @@
+{% extends "base.html" %}
+
+{% block title %}الحملات التسويقية | منصة التاجر{% endblock %}
+
+{% block page_title %}الحملات التسويقية{% endblock %}
+
+{% block styles %}
+<style>
+    .stats-card {
+        background: linear-gradient(135deg, #f8f9fa 0%, #fff 100%);
+        border-radius: 12px;
+        padding: 1.5rem;
+        border: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+
+    .stats-card:hover {
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        transform: translateY(-2px);
+    }
+
+    .stats-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+    }
+
+    .stats-icon.sms {
+        background: rgba(102, 126, 234, 0.1);
+        color: #667eea;
+    }
+
+    .stats-icon.whatsapp {
+        background: rgba(37, 211, 102, 0.1);
+        color: #25d366;
+    }
+
+    .stats-icon.email {
+        background: rgba(234, 84, 85, 0.1);
+        color: #ea5455;
+    }
+
+    .channel-tabs {
+        border-bottom: 2px solid #e9ecef;
+        margin-bottom: 1.5rem;
+    }
+
+    .channel-tabs .nav-link {
+        border: none;
+        color: #6c757d;
+        padding: 0.75rem 1.5rem;
+        font-weight: 500;
+        position: relative;
+        border-radius: 0;
+    }
+
+    .channel-tabs .nav-link:hover {
+        color: #495057;
+    }
+
+    .channel-tabs .nav-link.active {
+        color: var(--bs-primary);
+        background: transparent;
+    }
+
+    .channel-tabs .nav-link.active::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--bs-primary);
+    }
+
+    .channel-badge {
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .channel-badge.sms {
+        background: rgba(102, 126, 234, 0.1);
+        color: #667eea;
+    }
+
+    .channel-badge.whatsapp {
+        background: rgba(37, 211, 102, 0.1);
+        color: #25d366;
+    }
+
+    .channel-badge.email {
+        background: rgba(234, 84, 85, 0.1);
+        color: #ea5455;
+    }
+
+    .status-badge {
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .status-badge.draft {
+        background: #f1f3f4;
+        color: #5f6368;
+    }
+
+    .status-badge.scheduled {
+        background: #fef7e0;
+        color: #f9a825;
+    }
+
+    .status-badge.sending {
+        background: #e3f2fd;
+        color: #1976d2;
+    }
+
+    .status-badge.sent {
+        background: #e8f5e9;
+        color: #4caf50;
+    }
+
+    .status-badge.failed {
+        background: #ffebee;
+        color: #f44336;
+    }
+
+    .empty-state {
+        padding: 4rem 2rem;
+        text-align: center;
+    }
+
+    .empty-state-icon {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4e8eb 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+    }
+
+    .empty-state-icon i {
+        font-size: 3rem;
+        color: #adb5bd;
+    }
+
+    .campaign-row {
+        transition: background-color 0.15s ease;
+    }
+
+    .campaign-row:hover {
+        background-color: #f8f9fa;
+    }
+
+    .action-btn {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+    }
+
+    .search-box {
+        max-width: 300px;
+    }
+
+    .search-box .form-control {
+        border-radius: 20px;
+        padding-right: 2.5rem;
+    }
+
+    .search-box .search-icon {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #adb5bd;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-1">رسائل الحملات التسويقية</h5>
+            <p class="text-muted small mb-0">أرسل رسائل مستهدفة لعملائك مباشرة من لوحة التحكم</p>
+        </div>
+        <a href="/marketing/campaigns/create" class="btn btn-primary">
+            <i class="fa-solid fa-plus me-1"></i> إنشاء
+        </a>
+    </div>
+</div>
+
+<!-- Overview Stats -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3 mb-md-0">
+        <div class="stats-card h-100">
+            <div class="d-flex align-items-center">
+                <div class="stats-icon sms">
+                    <i class="fa-solid fa-comment-sms"></i>
+                </div>
+                <div class="me-3">
+                    <div class="text-muted small">رصيد SMS</div>
+                    <div class="h5 mb-0">{{ wallet.sms_balance }} رسالة</div>
+                </div>
+                <a href="/marketing/messaging" class="btn btn-sm btn-outline-primary ms-auto">شحن</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3 mb-md-0">
+        <div class="stats-card h-100">
+            <div class="d-flex align-items-center">
+                <div class="stats-icon whatsapp">
+                    <i class="fa-brands fa-whatsapp"></i>
+                </div>
+                <div class="me-3">
+                    <div class="text-muted small">رصيد واتساب</div>
+                    <div class="h5 mb-0">{{ wallet.whatsapp_balance }} رسالة</div>
+                </div>
+                <a href="/marketing/messaging" class="btn btn-sm btn-outline-success ms-auto">شحن</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stats-card h-100">
+            <div class="d-flex align-items-center">
+                <div class="stats-icon email">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </div>
+                <div class="me-3">
+                    <div class="text-muted small">إجمالي الحملات</div>
+                    <div class="h5 mb-0">{{ stats.total }} حملة</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Channel Tabs & Search -->
+<div class="card">
+    <div class="card-body pb-0">
+        <!-- Tabs -->
+        <ul class="nav channel-tabs" id="channelTabs">
+            <li class="nav-item">
+                <a class="nav-link active" href="#" data-channel="all">
+                    الكل <span class="badge bg-light text-dark ms-1" id="countAll">{{ campaigns|length }}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-channel="sms">
+                    رسالة نصية (SMS)
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-channel="whatsapp">
+                    واتساب
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-channel="email">
+                    بريد إلكتروني
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Search & Filters -->
+    <div class="card-body border-bottom d-flex justify-content-between align-items-center py-3">
+        <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-outline-secondary btn-sm">
+                <i class="fa-solid fa-sort me-1"></i>
+            </button>
+            <button class="btn btn-outline-secondary btn-sm">
+                <i class="fa-solid fa-filter me-1"></i>
+            </button>
+        </div>
+        <div class="position-relative search-box">
+            <input type="text" class="form-control form-control-sm" placeholder="بحث..." id="searchInput">
+            <i class="fa-solid fa-search search-icon"></i>
+        </div>
+    </div>
+
+    <!-- Campaigns Table -->
+    <div class="card-body p-0">
+        {% if campaigns %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="campaignsTable">
+                <thead class="table-light">
+                    <tr>
+                        <th class="border-0 ps-4">عنوان الحملة</th>
+                        <th class="border-0">الهدف</th>
+                        <th class="border-0">عدد المستلمين</th>
+                        <th class="border-0">القناة</th>
+                        <th class="border-0">حالة الرسالة</th>
+                        <th class="border-0">الحالة</th>
+                        <th class="border-0">تاريخ الإنشاء</th>
+                        <th class="border-0 pe-4"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for campaign in campaigns %}
+                    <tr class="campaign-row" data-channel="{{ campaign.channel.value if campaign.channel else 'sms' }}">
+                        <td class="ps-4">
+                            <div class="fw-bold">{{ campaign.name }}</div>
+                            {% if campaign.subject %}
+                            <small class="text-muted">{{ campaign.subject }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if campaign.group_id %}
+                            <span class="badge bg-light text-dark">
+                                {% for group in groups if group.id == campaign.group_id %}
+                                {{ group.name }}
+                                {% endfor %}
+                            </span>
+                            {% else %}
+                            <span class="badge bg-primary bg-opacity-10 text-primary">جميع العملاء</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="text-muted">{{ campaign.sent_count }}</span>
+                        </td>
+                        <td>
+                            {% set channel = campaign.channel.value if campaign.channel else 'sms' %}
+                            {% if channel == 'sms' %}
+                            <span class="channel-badge sms">
+                                <i class="fa-solid fa-comment-sms me-1"></i> SMS
+                            </span>
+                            {% elif channel == 'whatsapp' %}
+                            <span class="channel-badge whatsapp">
+                                <i class="fa-brands fa-whatsapp me-1"></i> واتساب
+                            </span>
+                            {% else %}
+                            <span class="channel-badge email">
+                                <i class="fa-solid fa-envelope me-1"></i> بريد
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% set status = campaign.status.value if campaign.status else 'draft' %}
+                            {% if status == 'sent' %}
+                            <span class="status-badge sent">
+                                <i class="fa-solid fa-check-circle me-1"></i> مرسلة
+                            </span>
+                            {% elif status == 'sending' %}
+                            <span class="status-badge sending">
+                                <i class="fa-solid fa-spinner fa-spin me-1"></i> جاري الإرسال
+                            </span>
+                            {% elif status == 'scheduled' %}
+                            <span class="status-badge scheduled">
+                                <i class="fa-solid fa-clock me-1"></i> مجدولة
+                            </span>
+                            {% elif status == 'failed' %}
+                            <span class="status-badge failed">
+                                <i class="fa-solid fa-times-circle me-1"></i> فشلت
+                            </span>
+                            {% else %}
+                            <span class="status-badge draft">
+                                <i class="fa-solid fa-file me-1"></i> مسودة
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% set status = campaign.status.value if campaign.status else 'draft' %}
+                            {% if status == 'sent' %}
+                            <span class="text-success"><i class="fa-solid fa-circle me-1" style="font-size:8px"></i>
+                                مكتملة</span>
+                            {% elif status == 'scheduled' %}
+                            <span class="text-warning"><i class="fa-solid fa-circle me-1" style="font-size:8px"></i>
+                                مجدولة</span>
+                            {% else %}
+                            <span class="text-secondary"><i class="fa-solid fa-circle me-1" style="font-size:8px"></i>
+                                مسودة</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="text-muted small">{{ campaign.created_at.strftime('%Y-%m-%d') }}</span>
+                        </td>
+                        <td class="pe-4">
+                            <div class="dropdown">
+                                <button class="btn btn-link text-secondary p-0" data-bs-toggle="dropdown">
+                                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a class="dropdown-item" href="/marketing/campaigns/{{ campaign.id }}/edit">
+                                            <i class="fa-solid fa-edit me-2"></i> تعديل
+                                        </a>
+                                    </li>
+                                    {% set status = campaign.status.value if campaign.status else 'draft' %}
+                                    {% if status != 'sent' and status != 'sending' %}
+                                    <li>
+                                        <a class="dropdown-item text-success" href="#"
+                                            onclick="sendCampaign('{{ campaign.id }}')">
+                                            <i class="fa-solid fa-paper-plane me-2"></i> إرسال الآن
+                                        </a>
+                                    </li>
+                                    {% endif %}
+                                    <li>
+                                        <hr class="dropdown-divider">
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item text-danger" href="#"
+                                            onclick="deleteCampaign('{{ campaign.id }}')">
+                                            <i class="fa-solid fa-trash me-2"></i> حذف
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <i class="fa-solid fa-paper-plane"></i>
+            </div>
+            <h5 class="mb-2">حملات تصل وتبيع</h5>
+            <p class="text-muted mb-4">أرسل رسائل مستهدفة لعملائك مباشرة من لوحة التحكم – في الوقت المثالي.</p>
+            <a href="/marketing/campaigns/create" class="btn btn-primary">
+                <i class="fa-solid fa-plus me-1"></i> إنشاء حملة جديدة
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Channel Tab Filtering
+    document.querySelectorAll('#channelTabs .nav-link').forEach(tab => {
+        tab.addEventListener('click', function (e) {
+            e.preventDefault();
+
+            // Update active state
+            document.querySelectorAll('#channelTabs .nav-link').forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+
+            const channel = this.dataset.channel;
+            const rows = document.querySelectorAll('#campaignsTable tbody tr');
+
+            rows.forEach(row => {
+                if (channel === 'all' || row.dataset.channel === channel) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    });
+
+    // Search functionality
+    document.getElementById('searchInput')?.addEventListener('input', function () {
+        const query = this.value.toLowerCase();
+        const rows = document.querySelectorAll('#campaignsTable tbody tr');
+
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(query) ? '' : 'none';
+        });
+    });
+
+    // Send Campaign
+    async function sendCampaign(campaignId) {
+        if (await notifier.showConfirm('هل تريد إرسال هذه الحملة الآن؟')) {
+            try {
+                const response = await fetch(`/api/marketing/campaigns/${campaignId}/send`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    notifier.showFlashToast(`تم إرسال الحملة إلى ${data.sent_count} مستلم`, 'success');
+                    setTimeout(() => window.location.reload(), 1500);
+                } else {
+                    notifier.showToast(data.detail || 'حدث خطأ أثناء الإرسال', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                notifier.showToast('حدث خطأ أثناء الإرسال', 'error');
+            }
+        }
+    }
+
+    // Delete Campaign
+    async function deleteCampaign(campaignId) {
+        if (await notifier.showConfirm('هل أنت متأكد من حذف هذه الحملة؟')) {
+            try {
+                const response = await fetch(`/api/marketing/campaigns/${campaignId}`, {
+                    method: 'DELETE'
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    notifier.showFlashToast('تم حذف الحملة بنجاح', 'success');
+                    window.location.reload();
+                } else {
+                    notifier.showToast('حدث خطأ أثناء الحذف', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                notifier.showToast('حدث خطأ أثناء الحذف', 'error');
+            }
+        }
+    }
+</script>
+{% endblock %}

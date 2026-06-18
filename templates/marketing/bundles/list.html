@@ -1,0 +1,416 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .bundles-hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 16px;
+        padding: 32px 40px;
+        color: #fff;
+        margin-bottom: 28px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .bundles-hero::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 50%;
+    }
+
+    .bundles-hero h2 {
+        font-weight: 800;
+        font-size: 1.6rem;
+        margin: 0 0 6px 0;
+    }
+
+    .bundles-hero p {
+        opacity: 0.85;
+        margin: 0;
+        font-size: 0.95rem;
+    }
+
+    .stat-pill {
+        background: #fff;
+        border-radius: 12px;
+        padding: 18px 24px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+        border: 1px solid #f0f0f0;
+        text-align: center;
+        transition: transform 0.2s;
+    }
+
+    .stat-pill:hover {
+        transform: translateY(-2px);
+    }
+
+    .stat-pill .stat-value {
+        font-size: 1.8rem;
+        font-weight: 800;
+    }
+
+    .stat-pill .stat-label {
+        font-size: 0.85rem;
+        color: #718096;
+        margin-top: 4px;
+    }
+
+    .filter-tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 20px;
+    }
+
+    .filter-tab {
+        padding: 8px 20px;
+        border-radius: 20px;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        color: #4a5568;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .filter-tab:hover {
+        background: #f7fafc;
+    }
+
+    .filter-tab.active {
+        background: #667eea;
+        color: #fff;
+        border-color: #667eea;
+    }
+
+    .bundles-table {
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+        border: 1px solid #f0f0f0;
+        overflow: hidden;
+    }
+
+    .bundles-table th {
+        background: #f7f8fc;
+        font-weight: 700;
+        color: #4a5568;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        border-bottom: 2px solid #edf2f7;
+        padding: 14px 18px;
+    }
+
+    .bundles-table td {
+        padding: 16px 18px;
+        vertical-align: middle;
+    }
+
+    .bundles-table tr {
+        transition: background 0.15s;
+    }
+
+    .bundles-table tbody tr:hover {
+        background: #fafbfe;
+    }
+
+    .offer-type-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .badge-percentage {
+        background: #ebf5ff;
+        color: #3182ce;
+    }
+
+    .badge-fixed {
+        background: #fef5e7;
+        color: #c05621;
+    }
+
+    .badge-free {
+        background: #f0fff4;
+        color: #276749;
+    }
+
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-inline-end: 6px;
+    }
+
+    .dot-active {
+        background: #48bb78;
+    }
+
+    .dot-scheduled {
+        background: #ecc94b;
+    }
+
+    .dot-ended {
+        background: #a0aec0;
+    }
+
+    .dot-draft {
+        background: #cbd5e0;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 80px 40px;
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: #cbd5e0;
+        margin-bottom: 20px;
+    }
+
+    .empty-state h4 {
+        color: #4a5568;
+        font-weight: 700;
+    }
+
+    .empty-state p {
+        color: #a0aec0;
+        max-width: 360px;
+        margin: 8px auto 24px;
+    }
+
+    .btn-create-bundle {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: #fff;
+        padding: 10px 28px;
+        border-radius: 10px;
+        font-weight: 700;
+        transition: all 0.2s;
+        box-shadow: 0 4px 14px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-create-bundle:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        color: #fff;
+    }
+</style>
+
+<!-- Hero Section -->
+<div class="bundles-hero">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h2><i class="fa-solid fa-gift me-2"></i>العروض الترويجية</h2>
+            <p>أنشئ حزم تسويقية مميزة لزيادة مبيعاتك — خصومات، هدايا، وعروض اشترِ واحصل!</p>
+        </div>
+        <a href="/marketing/bundles/create" class="btn btn-create-bundle">
+            <i class="fa-solid fa-plus me-2"></i>إنشاء عرض جديد
+        </a>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4" id="statsRow">
+    <div class="col-md-4">
+        <div class="stat-pill">
+            <div class="stat-value text-primary" id="statTotal">0</div>
+            <div class="stat-label">إجمالي العروض</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-pill">
+            <div class="stat-value text-success" id="statActive">0</div>
+            <div class="stat-label">عروض نشطة</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-pill">
+            <div class="stat-value text-warning" id="statScheduled">0</div>
+            <div class="stat-label">عروض مجدولة</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="filter-tabs">
+    <button class="filter-tab active" onclick="filterBundles('all', this)">الكل</button>
+    <button class="filter-tab" onclick="filterBundles('active', this)">نشط</button>
+    <button class="filter-tab" onclick="filterBundles('scheduled', this)">مجدول</button>
+    <button class="filter-tab" onclick="filterBundles('ended', this)">منتهي</button>
+</div>
+
+<!-- Table -->
+<div class="bundles-table" id="bundlesTableWrapper">
+    <table class="table table-borderless mb-0" id="bundlesTable">
+        <thead>
+            <tr>
+                <th>اسم العرض</th>
+                <th>نوع العرض</th>
+                <th>القيمة</th>
+                <th>الفترة</th>
+                <th>الحالة</th>
+                <th>الإجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- JS populated -->
+        </tbody>
+    </table>
+</div>
+
+<!-- Empty State (hidden by default) -->
+<div class="empty-state" id="emptyState" style="display:none;">
+    <i class="fa-solid fa-gift"></i>
+    <h4>لا توجد عروض ترويجية بعد</h4>
+    <p>ابدأ بإنشاء أول عرض ترويجي لمتجرك واجذب المزيد من العملاء!</p>
+    <a href="/marketing/bundles/create" class="btn btn-create-bundle">
+        <i class="fa-solid fa-plus me-2"></i>إنشاء عرض جديد
+    </a>
+</div>
+
+<script>
+    let allBundles = [];
+
+    document.addEventListener('DOMContentLoaded', loadBundles);
+
+    async function loadBundles() {
+        try {
+            const res = await fetch('/api/marketing/bundles');
+            allBundles = await res.json();
+            updateStats();
+            renderBundles(allBundles);
+        } catch (e) {
+            console.error('Error loading bundles:', e);
+        }
+    }
+
+    function updateStats() {
+        const now = new Date();
+        let active = 0, scheduled = 0;
+        allBundles.forEach(b => {
+            const status = getStatus(b);
+            if (status === 'active') active++;
+            if (status === 'scheduled') scheduled++;
+        });
+        document.getElementById('statTotal').textContent = allBundles.length;
+        document.getElementById('statActive').textContent = active;
+        document.getElementById('statScheduled').textContent = scheduled;
+    }
+
+    function getStatus(b) {
+        if (!b.is_active) return 'draft';
+        const now = new Date();
+        const from = b.valid_from ? new Date(b.valid_from) : null;
+        const until = b.valid_until ? new Date(b.valid_until) : null;
+        if (until && now > until) return 'ended';
+        if (from && now < from) return 'scheduled';
+        return 'active';
+    }
+
+    function getStatusHTML(status) {
+        const map = {
+            active: '<span class="status-dot dot-active"></span>نشط',
+            scheduled: '<span class="status-dot dot-scheduled"></span>مجدول',
+            ended: '<span class="status-dot dot-ended"></span>منتهي',
+            draft: '<span class="status-dot dot-draft"></span>مسودة'
+        };
+        return map[status] || status;
+    }
+
+    function getOfferTypeHTML(type) {
+        const map = {
+            percentage: '<span class="offer-type-badge badge-percentage"><i class="fa-solid fa-percent"></i>نسبة مئوية</span>',
+            fixed_amount: '<span class="offer-type-badge badge-fixed"><i class="fa-solid fa-money-bill-wave"></i>مبلغ ثابت</span>',
+            free_product: '<span class="offer-type-badge badge-free"><i class="fa-solid fa-gift"></i>منتج مجاني</span>'
+        };
+        return map[type] || type;
+    }
+
+    function formatDate(d) {
+        if (!d) return '-';
+        return new Date(d).toLocaleDateString('ar-SA');
+    }
+
+    function renderBundles(list) {
+        const tbody = document.querySelector('#bundlesTable tbody');
+        const table = document.getElementById('bundlesTableWrapper');
+        const empty = document.getElementById('emptyState');
+
+        if (list.length === 0) {
+            table.style.display = 'none';
+            empty.style.display = 'block';
+            return;
+        }
+        table.style.display = 'block';
+        empty.style.display = 'none';
+        tbody.innerHTML = '';
+
+        list.forEach(b => {
+            const status = getStatus(b);
+            let valueDisplay = '-';
+            if (b.offer_type === 'percentage') valueDisplay = (b.discount_value || 0) + '%';
+            else if (b.offer_type === 'fixed_amount') valueDisplay = (b.discount_value || 0) + ' ر.س';
+            else valueDisplay = 'منتج مجاني';
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>
+                    <div class="fw-bold">${b.name_ar}</div>
+                    ${b.name_en ? '<small class="text-muted">' + b.name_en + '</small>' : ''}
+                </td>
+                <td>${getOfferTypeHTML(b.offer_type)}</td>
+                <td class="fw-bold">${valueDisplay}</td>
+                <td>
+                    <div class="small">${formatDate(b.valid_from)}</div>
+                    <div class="small text-muted">${b.valid_until ? 'إلى ' + formatDate(b.valid_until) : 'مفتوح'}</div>
+                </td>
+                <td>${getStatusHTML(status)}</td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <a href="/marketing/bundles/${b.id}/edit" class="btn btn-outline-primary" title="تعديل">
+                            <i class="fa-solid fa-edit"></i>
+                        </a>
+                        <button onclick="deleteBundle(${b.id})" class="btn btn-outline-danger" title="حذف">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function filterBundles(type, btn) {
+        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        if (type === 'all') {
+            renderBundles(allBundles);
+        } else {
+            renderBundles(allBundles.filter(b => getStatus(b) === type));
+        }
+    }
+
+    async function deleteBundle(id) {
+        if (!confirm('هل أنت متأكد من حذف هذا العرض؟')) return;
+        try {
+            await fetch(`/api/marketing/bundles/${id}`, { method: 'DELETE' });
+            loadBundles();
+        } catch (e) {
+            notifier.showToast('حدث خطأ أثناء الحذف', 'error');
+        }
+    }
+</script>
+{% endblock %}

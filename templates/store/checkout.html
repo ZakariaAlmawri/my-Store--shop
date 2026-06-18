@@ -1,0 +1,518 @@
+{% extends "store/base.html" %}
+
+{% block title %}إتمام الطلب | متجر تجريبي{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Progress Stepper -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-lg-8">
+            <div class="position-relative d-flex justify-content-between align-items-center">
+                <!-- Line -->
+                <div class="position-absolute top-50 start-0 w-100 translate-middle-y bg-light"
+                    style="height: 4px; z-index: 0;"></div>
+                <div class="position-absolute top-50 start-0 w-0 translate-middle-y bg-primary transition-all"
+                    id="progress-line" style="height: 4px; z-index: 1;"></div>
+
+                <!-- Steps -->
+                <div class="step-item text-center z-2 position-relative" id="step-marker-1">
+                    <div class="step-circle bg-primary text-white d-flex align-items-center justify-content-center rounded-circle mx-auto mb-2 shadow-sm"
+                        style="width: 40px; height: 40px;">
+                        <i class="fa-solid fa-location-dot"></i>
+                    </div>
+                    <span class="small fw-bold">العنوان</span>
+                </div>
+                <div class="step-item text-center z-2 position-relative opacity-50" id="step-marker-2">
+                    <div class="step-circle bg-white text-secondary border d-flex align-items-center justify-content-center rounded-circle mx-auto mb-2 shadow-sm"
+                        style="width: 40px; height: 40px;">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+                    <span class="small fw-bold">الشحن</span>
+                </div>
+                <div class="step-item text-center z-2 position-relative opacity-50" id="step-marker-3">
+                    <div class="step-circle bg-white text-secondary border d-flex align-items-center justify-content-center rounded-circle mx-auto mb-2 shadow-sm"
+                        style="width: 40px; height: 40px;">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <span class="small fw-bold">الدفع</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Main Form Area -->
+        <div class="col-lg-8">
+            <!-- Step 1: Address -->
+            <div id="step-content-1" class="step-content animate-fade-in">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0"><i class="fa-solid fa-map-location-dot me-2 text-primary"></i>عنوان التوصيل
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="address-form">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">الاسم بالكامل</label>
+                                    <input type="text" class="form-control" name="name" required
+                                        placeholder="مثال: محمد أحمد">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">رقم الجوال</label>
+                                    <div class="input-group dir-ltr">
+                                        <span class="input-group-text">+966</span>
+                                        <input type="tel" class="form-control" name="phone" required
+                                            placeholder="5xxxxxxxx">
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label">المدينة</label>
+                                    <select class="form-select" name="city" id="city-select" required
+                                        onchange="resetShipping()">
+                                        <option value="" selected disabled>اختر المدينة...</option>
+                                        <option value="Riyadh">الرياض</option>
+                                        <option value="Jeddah">جدة</option>
+                                        <option value="Dammam">الدمام</option>
+                                        <option value="Mecca">مكة المكرمة</option>
+                                        <option value="Medina">المدينة المنورة</option>
+                                        <option value="Al Kharj">الخرج</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label">وصف العنوان (الحي، الشارع)</label>
+                                    <textarea class="form-control" name="address_details" rows="2"
+                                        placeholder="مثال: حي الملز، شارع صلاح الدين" required></textarea>
+                                </div>
+                                <div class="col-12 mt-4 text-end">
+                                    <button type="button" class="btn btn-primary px-4" onclick="goToStep(2)">
+                                        التالي: خيارات الشحن <i class="fa-solid fa-arrow-left ms-2"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Shipping -->
+            <div id="step-content-2" class="step-content d-none animate-fade-in">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0"><i class="fa-solid fa-truck me-2 text-primary"></i>شركات الشحن المتاحة</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="shipping-loader" class="text-center py-5 d-none">
+                            <div class="spinner-border text-primary" role="status"></div>
+                            <p class="mt-2 text-muted">جاري البحث عن أفضل خيارات الشحن...</p>
+                        </div>
+                        <div id="shipping-options" class="row g-3">
+                            <!-- Options injected via JS -->
+                        </div>
+                        <div class="mt-4 d-flex justify-content-between">
+                            <button type="button" class="btn btn-outline-secondary"
+                                onclick="goToStep(1)">السابق</button>
+                            <button type="button" class="btn btn-primary px-4" id="btn-to-payment" disabled
+                                onclick="goToStep(3)">
+                                التالي: الدفع <i class="fa-solid fa-arrow-left ms-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Payment -->
+            <div id="step-content-3" class="step-content d-none animate-fade-in">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0"><i class="fa-solid fa-wallet me-2 text-primary"></i>الدفع الآمن</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="payment-methods-container">
+                            <p class="text-muted small mb-4 text-center">
+                                اختر طريقة الدفع المناسبة لك
+                            </p>
+
+                            <!-- Dynamic Gateways Selection -->
+                            <div class="mb-4">
+                                {% for gateway in gateways %}
+                                <div class="form-check border rounded p-3 mb-2 d-flex align-items-center cursor-pointer"
+                                    onclick="selectPaymentGateway('{{ gateway.slug }}', '{{ gateway.publishable_key }}')">
+                                    <input class="form-check-input me-3 ms-0 mt-0" type="radio" name="payment_gateway"
+                                        id="gateway_{{ gateway.slug }}" value="{{ gateway.slug }}">
+                                    <label class="form-check-label flex-grow-1 mb-0 fw-bold ms-2"
+                                        for="gateway_{{ gateway.slug }}" style="cursor: pointer;">
+                                        {{ gateway.name_ar or gateway.slug }}
+                                        {% if gateway.additional_fee > 0 %}
+                                        <span class="badge bg-light text-dark border float-end">+{{
+                                            gateway.additional_fee }} ر.س رسوم إضافية</span>
+                                        {% endif %}
+                                    </label>
+                                </div>
+                                {% else %}
+                                <div class="alert alert-warning">لا توجد طرق دفع متاحة حالياً.</div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Payment SDK Container -->
+                            <div id="payment-widget-container" class="mt-4 mb-4"
+                                style="display: none; min-height: 200px;">
+                                <!-- Stripe Elements Container -->
+                                <div id="stripe-payment-element" class="d-none"></div>
+                                <!-- Moyasar Container -->
+                                <div class="mysr-form d-none"></div>
+                            </div>
+
+                            <div id="payment-loader" class="text-center py-2" style="display:none;">
+                                <button type="button" class="btn btn-success w-100 py-3 fs-5 fw-bold"
+                                    id="btn-process-payment" onclick="initializePayment()">
+                                    متابعة الدفع <i class="fa-solid fa-lock ms-2"></i>
+                                </button>
+                                <p class="text-center text-muted small mt-2">
+                                    سيتم توجيهك بأمان لإتمام الدفع.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-4 border-top text-center">
+                            <button type="button" class="btn btn-link text-muted btn-sm" onclick="goToStep(2)">العودة
+                                للشحن</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary (Sidebar) -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-header bg-light py-3">
+                    <h5 class="mb-0">ملخص الطلب</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Cart Items (Simulated) -->
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>قيمة المنتجات</span>
+                        <span class="fw-bold">150.00 ر.س</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 text-success">
+                        <span>الشحن</span>
+                        <span class="fw-bold" id="summary-shipping">--</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3 text-muted small">
+                        <span>الضريبة (15%)</span>
+                        <span>22.50 ر.س</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="h5 mb-0">الإجمالي</span>
+                        <span class="h4 mb-0 text-primary" id="summary-total">172.50 ر.س</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .step-circle {
+        transition: all 0.3s ease;
+    }
+
+    .step-item.active .step-circle {
+        background-color: var(--bs-primary) !important;
+        color: white !important;
+        border-color: var(--bs-primary) !important;
+    }
+
+    .step-item.active {
+        opacity: 1 !important;
+    }
+
+    .transition-all {
+        transition: all 0.5s ease;
+    }
+
+    .animate-fade-in {
+        animation: fadeIn 0.5s;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<script>
+    let currentStep = 1;
+    let selectedShipping = null;
+    let cartTotal = 150.00; // Simulated
+
+    let currentGatewaySlug = null;
+    let currentPublishableKey = null;
+    let stripeInstance = null;
+    let stripeElements = null;
+
+    const DEMO_PRODUCT_ID = 1;
+
+    function goToStep(step) {
+        // Validation for Step 1
+        if (currentStep === 1 && step === 2) {
+            const form = document.getElementById('address-form');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            fetchShippingRates();
+        }
+
+        // Update UI Steps
+        document.getElementById(`step-content-${currentStep}`).classList.add('d-none');
+        document.getElementById(`step-content-${step}`).classList.remove('d-none');
+
+        // Update Markers
+        for (let i = 1; i <= 3; i++) {
+            const marker = document.getElementById(`step-marker-${i}`);
+            const circle = marker.querySelector('.step-circle');
+
+            if (i <= step) {
+                marker.classList.remove('opacity-50');
+                if (i < step) {
+                    // Completed step styling
+                    circle.classList.remove('bg-white', 'text-secondary');
+                    circle.classList.add('bg-success', 'text-white', 'border-success');
+                    circle.innerHTML = '<i class="fa-solid fa-check"></i>';
+                } else {
+                    // Current step styling
+                    circle.classList.remove('bg-success', 'border-success', 'bg-white', 'text-secondary');
+                    circle.classList.add('bg-primary', 'text-white');
+                    // Reset icon based on step
+                    const icons = ['fa-location-dot', 'fa-truck-fast', 'fa-wallet'];
+                    circle.innerHTML = `<i class="fa-solid ${icons[i - 1]}"></i>`;
+                }
+            } else {
+                marker.classList.add('opacity-50');
+                circle.classList.remove('bg-primary', 'text-white', 'bg-success', 'border-success');
+                circle.classList.add('bg-white', 'text-secondary');
+                const icons = ['fa-location-dot', 'fa-truck-fast', 'fa-wallet'];
+                circle.innerHTML = `<i class="fa-solid ${icons[i - 1]}"></i>`;
+            }
+        }
+
+        // Update Progress Line
+        const progressWith = ((step - 1) / 2) * 100;
+        document.getElementById('progress-line').style.width = `${progressWith}%`;
+
+        currentStep = step;
+        window.scrollTo(0, 0);
+    }
+
+    async function fetchShippingRates() {
+        const city = document.getElementById('city-select').value;
+        const container = document.getElementById('shipping-options');
+        const loader = document.getElementById('shipping-loader');
+        const btnNext = document.getElementById('btn-to-payment');
+
+        container.innerHTML = '';
+        btnNext.disabled = true;
+        loader.classList.remove('d-none');
+
+        try {
+            const response = await fetch(`/api/logistics/rates?city=${city}&subtotal=${cartTotal}`);
+            const data = await response.json();
+
+            loader.classList.add('d-none');
+
+            if (data.options && data.options.length > 0) {
+                data.options.forEach((opt, index) => {
+                    const html = `
+                    <div class="col-12">
+                        <input type="radio" class="btn-check" name="shipping_option" id="ship_${index}" value="${opt.cost}" onchange="selectShipping(${opt.cost}, '${opt.company_name}')">
+                        <label class="btn btn-outline-light text-dark w-100 border text-start p-3 d-flex align-items-center" for="ship_${index}">
+                            <div class="me-3 bg-white p-1 border rounded" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+                                <img src="/static/images/logistics/${opt.company_name.toLowerCase()}.svg" onerror="this.src='https://placehold.co/100x50/e0e0e0/666666?text=Shipping'" alt="${opt.company_name}" class="img-fluid" style="max-height: 40px;">
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0 fw-bold">${opt.company_name}</h6>
+                                    <span class="badge bg-light text-dark border">${opt.cost > 0 ? opt.cost + ' ر.س' : 'مجاني'}</span>
+                                </div>
+                                <small class="text-muted"><i class="fa-regular fa-clock me-1"></i> مدة التوصيل: ${opt.estimated_days}</small>
+                            </div>
+                        </label>
+                    </div>`;
+                    container.innerHTML += html;
+                });
+            } else {
+                container.innerHTML = '<div class="alert alert-warning">نأسف، لا تتوفر خيارات شحن لهذه المدينة حالياً.</div>';
+            }
+        } catch (error) {
+            console.error(error);
+            loader.classList.add('d-none');
+            container.innerHTML = '<div class="alert alert-danger">حدث خطأ أثناء جلب خيارات الشحن.</div>';
+        }
+    }
+
+    function selectShipping(cost, name) {
+        selectedShipping = { cost, name };
+        document.getElementById('btn-to-payment').disabled = false;
+
+        // Update Summary
+        document.getElementById('summary-shipping').textContent = cost > 0 ? cost.toFixed(2) + ' ر.س' : 'مجاني';
+        const total = cartTotal + 22.50 + cost; // + Tax
+        document.getElementById('summary-total').textContent = total.toFixed(2) + ' ر.س';
+    }
+
+    function resetShipping() {
+        selectedShipping = null;
+        document.getElementById('summary-shipping').textContent = '--';
+        document.getElementById('btn-to-payment').disabled = true;
+    }
+
+    function selectPaymentGateway(slug, pubKey) {
+        currentGatewaySlug = slug;
+        currentPublishableKey = pubKey;
+
+        // Update radio button visuals
+        document.querySelectorAll('input[name="payment_gateway"]').forEach(el => {
+            el.checked = (el.value === slug);
+        });
+
+        // Show the process button
+        document.getElementById('payment-loader').style.display = 'block';
+
+        // Hide and clear widgets until user clicks Process
+        document.getElementById('payment-widget-container').style.display = 'none';
+        document.querySelector('.mysr-form').innerHTML = '';
+        document.querySelector('.mysr-form').classList.add('d-none');
+        document.getElementById('stripe-payment-element').classList.add('d-none');
+
+        // Change button text back to default
+        const btn = document.getElementById('btn-process-payment');
+        btn.innerHTML = 'متابعة الدفع <i class="fa-solid fa-lock ms-2"></i>';
+        btn.disabled = false;
+    }
+
+    async function initializePayment() {
+        if (!currentGatewaySlug) {
+            alert('الرجاء اختيار طريقة الدفع أولاً');
+            return;
+        }
+
+        const btn = document.getElementById('btn-process-payment');
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري تجهيز الطلب...';
+        btn.disabled = true;
+
+        try {
+            // 1. Collect Data & Create Local Order First
+            const formData = new FormData(document.getElementById('address-form'));
+            const totalToPay = cartTotal + 22.50 + (selectedShipping ? selectedShipping.cost : 0);
+
+            const payload = {
+                customer_id: 1, // Demo Customer
+                items: [{ variant_id: "1", quantity: 1 }], // Demo Item
+                payment_method: currentGatewaySlug,
+                address: {
+                    city: formData.get('city'),
+                    details: formData.get('address_details')
+                }
+            };
+
+            const resp = await fetch('/api/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!resp.ok) {
+                throw new Error("Failed to create order on server");
+            }
+
+            const orderData = await resp.json();
+
+            // Hide the Process button since we are now rendering the actual SDK
+            document.getElementById('payment-loader').style.display = 'none';
+            document.getElementById('payment-widget-container').style.display = 'block';
+
+            // 2. Initialize correct SDK based on gateway
+            if (currentGatewaySlug === "moyasar") {
+                document.querySelector('.mysr-form').classList.remove('d-none');
+                Moyasar.init({
+                    element: '.mysr-form',
+                    amount: Math.round(totalToPay * 100), // convert to halalas
+                    currency: 'SAR',
+                    description: `طلب رقم ${orderData.id}`,
+                    publishable_api_key: currentPublishableKey || 'pk_test_vcFUhjZQxPU5zP8YqQdFqXZ3F1F1Qk6QvB5A2xZ1',
+                    callback_url: window.location.origin + '/api/payments/callback',
+                    methods: ['creditcard', 'stcpay']
+                });
+            } else if (currentGatewaySlug === "stripe") {
+                document.getElementById('stripe-payment-element').classList.remove('d-none');
+
+                // orderData.payment_url contains the Stripe Client Secret from our backend modification
+                const clientSecret = orderData.payment_url;
+                if (!clientSecret) throw new Error("Missing client secret");
+
+                stripeInstance = Stripe(currentPublishableKey);
+                const appearance = { theme: 'stripe' };
+                stripeElements = stripeInstance.elements({ appearance, clientSecret });
+
+                const paymentElement = stripeElements.create("payment");
+                paymentElement.mount("#stripe-payment-element");
+
+                // Expose a custom confirm button for Stripe since Elements only renders the form fields
+                const stripeBtnContainer = document.createElement("div");
+                stripeBtnContainer.className = "mt-3 text-center";
+                stripeBtnContainer.innerHTML = `
+                     <button id="stripe-submit-btn" class="btn btn-primary w-100 py-2 fw-bold">إتمام الدفع</button>
+                     <div id="stripe-error-message" class="text-danger mt-2 d-none"></div>
+                 `;
+                document.getElementById('stripe-payment-element').appendChild(stripeBtnContainer);
+
+                document.getElementById('stripe-submit-btn').addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    const submitBtn = e.target;
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+
+                    const { error } = await stripeInstance.confirmPayment({
+                        elements: stripeElements,
+                        confirmParams: {
+                            return_url: window.location.origin + '/checkout/success', // Generic success URL
+                        }
+                    });
+
+                    if (error) {
+                        const messageContainer = document.querySelector('#stripe-error-message');
+                        messageContainer.classList.remove('d-none');
+                        messageContainer.textContent = error.message;
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = 'إتمام الدفع';
+                    }
+                });
+            } else {
+                alert('بوابة الدفع هذه غير مهيأة بالكامل بعد.');
+                btn.innerHTML = 'متابعة الدفع <i class="fa-solid fa-lock ms-2"></i>';
+                btn.disabled = false;
+            }
+
+        } catch (e) {
+            console.error(e);
+            alert('حدث خطأ أثناء إنشاء الطلب أو الاتصال ببوابة الدفع. تجنب التحديث وحاول مجدداً.');
+            btn.innerHTML = 'متابعة الدفع <i class="fa-solid fa-lock ms-2"></i>';
+            btn.disabled = false;
+        }
+    }
+</script>
+<!-- Scripts APIs -->
+<script src="https://polyfill.io/v3/polyfill.min.js?features=fetch"></script>
+<script src="https://cdn.moyasar.com/mpf/1.14.0/moyasar.js"></script>
+<script src="https://js.stripe.com/v3/"></script>
+{% endblock %}

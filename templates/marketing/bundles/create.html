@@ -1,0 +1,735 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* ============ Card System ============ */
+    .bundle-card {
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+        border: 1px solid #f0f0f0;
+        margin-bottom: 24px;
+        transition: box-shadow 0.3s;
+    }
+
+    .bundle-card:hover {
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .bundle-card-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid #f5f6fa;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .bundle-card-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .bundle-card-body {
+        padding: 24px;
+    }
+
+    /* ============ Section Icons ============ */
+    .sec-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+    }
+
+    .sec-icon-purple {
+        background: #f3f0ff;
+        color: #6c63ff;
+    }
+
+    .sec-icon-indigo {
+        background: #e8eaf6;
+        color: #5c6bc0;
+    }
+
+    .sec-icon-emerald {
+        background: #e8f5e9;
+        color: #43a047;
+    }
+
+    .sec-icon-amber {
+        background: #fff8e1;
+        color: #f9a825;
+    }
+
+    .sec-icon-slate {
+        background: #f0f4f8;
+        color: #607d8b;
+    }
+
+    /* ============ Radio Cards ============ */
+    .offer-radio-card {
+        position: relative;
+        cursor: pointer;
+    }
+
+    .offer-radio-card input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+    }
+
+    .offer-radio-inner {
+        padding: 20px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        transition: all 0.25s;
+        text-align: center;
+        height: 100%;
+    }
+
+    .offer-radio-inner:hover {
+        border-color: #c4b5fd;
+    }
+
+    .offer-radio-card input:checked+.offer-radio-inner {
+        border-color: #6c63ff;
+        background: #f5f3ff;
+    }
+
+    .offer-radio-inner .radio-ico {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px;
+        font-size: 1.3rem;
+        background: #f7f8fc;
+        color: #a0aec0;
+        transition: all 0.25s;
+    }
+
+    .offer-radio-card input:checked+.offer-radio-inner .radio-ico {
+        background: #6c63ff;
+        color: #fff;
+    }
+
+    .offer-radio-inner .radio-label {
+        font-weight: 700;
+        font-size: 0.92rem;
+        color: #2d3748;
+    }
+
+    .offer-radio-inner .radio-desc {
+        font-size: 0.78rem;
+        color: #a0aec0;
+        margin-top: 4px;
+    }
+
+    /* ============ Trigger / Reward Radio ============ */
+    .scope-radio {
+        position: relative;
+        cursor: pointer;
+        display: block;
+    }
+
+    .scope-radio input {
+        position: absolute;
+        opacity: 0;
+    }
+
+    .scope-radio-inner {
+        padding: 14px 18px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .scope-radio input:checked+.scope-radio-inner {
+        border-color: #5c6bc0;
+        background: #e8eaf6;
+    }
+
+    .scope-radio-inner.reward-style input:checked+.scope-radio-inner {
+        border-color: #43a047;
+        background: #e8f5e9;
+    }
+
+    /* ============ Selected Items Tags ============ */
+    .selected-tag {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        color: #495057;
+        font-size: 0.85rem;
+        padding: 6px 12px;
+        border-radius: 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+    }
+
+    .selected-tag:hover {
+        background: #e9ecef;
+    }
+
+    .selected-tag .remove-tag {
+        cursor: pointer;
+        color: #dc3545;
+        font-size: 0.75rem;
+    }
+
+    /* ============ Form ============ */
+    .form-label {
+        font-weight: 600;
+        color: #4a5568;
+        font-size: 0.93rem;
+        margin-bottom: 8px;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 10px;
+        border-color: #e2e8f0;
+        padding: 10px 14px;
+        font-size: 0.93rem;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #6c63ff;
+        box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.1);
+    }
+
+    /* ============ Preview Button ============ */
+    .btn-preview {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 22px;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+
+    .btn-preview:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba(102, 126, 234, 0.3);
+        color: #fff;
+    }
+
+    /* ============ Actions Bar ============ */
+    .action-bar {
+        background: #fff;
+        padding: 16px 40px;
+        position: sticky;
+        bottom: 0;
+        border-top: 1px solid #e2e8f0;
+        z-index: 100;
+        box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .btn-save {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: #fff;
+        padding: 10px 36px;
+        border-radius: 10px;
+        font-weight: 700;
+    }
+
+    .btn-save:hover {
+        color: #fff;
+        box-shadow: 0 4px 14px rgba(102, 126, 234, 0.3);
+    }
+
+    /* ============ Preview Modal ============ */
+    .preview-product-card {
+        background: #fff;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        max-width: 320px;
+        margin: 0 auto;
+    }
+
+    .preview-product-img {
+        height: 220px;
+        background: linear-gradient(135deg, #e2e8f0, #edf2f7);
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #a0aec0;
+        font-size: 3rem;
+    }
+
+    .preview-badge {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: #e53e3e;
+        color: #fff;
+        padding: 5px 14px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.82rem;
+        box-shadow: 0 2px 8px rgba(229, 62, 62, 0.3);
+    }
+
+    .preview-product-body {
+        padding: 20px;
+    }
+
+    .preview-product-body h5 {
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 8px;
+    }
+
+    .preview-price-old {
+        text-decoration: line-through;
+        color: #a0aec0;
+        font-size: 0.9rem;
+    }
+
+    .preview-price-new {
+        color: #e53e3e;
+        font-weight: 800;
+        font-size: 1.2rem;
+        margin-inline-start: 8px;
+    }
+
+    /* ============ Selection Modal Items ============ */
+    .modal-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 16px;
+        border-bottom: 1px solid #f5f5f5;
+        transition: background 0.15s;
+    }
+
+    .modal-item:hover {
+        background: #fafbfe;
+    }
+
+    .modal-item-img {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        background: #f0f0f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #a0aec0;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .modal-item-info {
+        flex: 1;
+    }
+
+    .modal-item-name {
+        font-weight: 600;
+        color: #2d3748;
+        font-size: 0.92rem;
+    }
+</style>
+
+<div class="container-xl py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <a href="/marketing/bundles" class="btn btn-light rounded-circle shadow-sm"
+                style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;">
+                <i class="fa-solid fa-arrow-right text-muted"></i>
+            </a>
+            <div>
+                <h2 class="h3 mb-1 fw-bold">{% if bundle %}تعديل العرض{% else %}إنشاء عرض ترويجي جديد{% endif %}</h2>
+                <p class="text-muted m-0 small">حدد تفاصيل العرض وشروطه والمكافأة التي سيحصل عليها العميل.</p>
+            </div>
+        </div>
+        <button type="button" class="btn btn-preview" onclick="showPreviewModal()">
+            <i class="fa-solid fa-eye me-2"></i>عرض مثال
+        </button>
+    </div>
+
+    <form id="bundleForm" class="pb-5">
+        <div class="row">
+            <!-- Right Column: Main -->
+            <div class="col-lg-8">
+
+                <!-- ========== Card 1: Basic Info ========== -->
+                <div class="bundle-card">
+                    <div class="bundle-card-header">
+                        <div class="sec-icon sec-icon-purple"><i class="fa-solid fa-file-lines"></i></div>
+                        <div class="bundle-card-title">البيانات الأساسية</div>
+                    </div>
+                    <div class="bundle-card-body">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="form-label">اسم العرض (عربي) <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="name_ar" maxlength="100"
+                                    placeholder="مثال: عرض الصيف" required>
+                                <div class="form-text text-end"><span class="char-count">0</span>/100</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">اسم العرض (إنجليزي)</label>
+                                <input type="text" class="form-control" name="name_en" maxlength="100"
+                                    placeholder="e.g. Summer Deal">
+                                <div class="form-text text-end"><span class="char-count">0</span>/100</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">وصف العرض (عربي)</label>
+                                <textarea class="form-control" name="description_ar" rows="3" maxlength="500"
+                                    placeholder="وصف مختصر يظهر للعميل..."></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">وصف العرض (إنجليزي)</label>
+                                <textarea class="form-control" name="description_en" rows="3" maxlength="500"
+                                    placeholder="Short description for the customer..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== Card 2: Offer Type ========== -->
+                <div class="bundle-card">
+                    <div class="bundle-card-header">
+                        <div class="sec-icon sec-icon-purple"><i class="fa-solid fa-bolt"></i></div>
+                        <div class="bundle-card-title">منطق العرض</div>
+                    </div>
+                    <div class="bundle-card-body">
+                        <label class="form-label d-block mb-3">نوع العرض <span class="text-danger">*</span></label>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label class="offer-radio-card">
+                                    <input type="radio" name="offer_type" value="percentage" checked
+                                        onchange="toggleOfferType()">
+                                    <div class="offer-radio-inner">
+                                        <div class="radio-ico"><i class="fa-solid fa-percent"></i></div>
+                                        <div class="radio-label">خصم نسبة مئوية</div>
+                                        <div class="radio-desc">مثلاً: خصم 20% على الحزمة</div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="offer-radio-card">
+                                    <input type="radio" name="offer_type" value="fixed_amount"
+                                        onchange="toggleOfferType()">
+                                    <div class="offer-radio-inner">
+                                        <div class="radio-ico"><i class="fa-solid fa-money-bill-wave"></i></div>
+                                        <div class="radio-label">مبلغ ثابت</div>
+                                        <div class="radio-desc">مثلاً: خصم 50 ر.س</div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="offer-radio-card">
+                                    <input type="radio" name="offer_type" value="free_product"
+                                        onchange="toggleOfferType()">
+                                    <div class="offer-radio-inner">
+                                        <div class="radio-ico"><i class="fa-solid fa-gift"></i></div>
+                                        <div class="radio-label">منتج مجاني</div>
+                                        <div class="radio-desc">اشترِ X واحصل على Y مجاناً</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Conditional: Discount Value -->
+                        <div id="discountValueSection">
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <label class="form-label" id="discountLabel">النسبة المئوية</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" name="discount_value" step="0.01"
+                                            placeholder="0.00">
+                                        <span class="input-group-text bg-white text-muted" id="discountAddon">%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== Card 3: Trigger Condition ========== -->
+                <div class="bundle-card" style="border-right: 3px solid #5c6bc0;">
+                    <div class="bundle-card-header">
+                        <div class="sec-icon sec-icon-indigo"><i class="fa-solid fa-cart-shopping"></i></div>
+                        <div class="bundle-card-title">شرط الحصول على العرض</div>
+                        <span class="badge bg-light text-dark ms-auto" style="font-size:0.75rem;">عندما يشتري
+                            العميل...</span>
+                    </div>
+                    <div class="bundle-card-body">
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="scope-radio">
+                                    <input type="radio" name="trigger_type" value="specific_products" checked
+                                        onchange="toggleTriggerType()">
+                                    <div class="scope-radio-inner">
+                                        <i class="fa-solid fa-shirt" style="color:#5c6bc0;"></i>
+                                        <span class="fw-bold">منتجات محددة</span>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="scope-radio">
+                                    <input type="radio" name="trigger_type" value="specific_categories"
+                                        onchange="toggleTriggerType()">
+                                    <div class="scope-radio-inner">
+                                        <i class="fa-solid fa-folder" style="color:#5c6bc0;"></i>
+                                        <span class="fw-bold">تصنيفات محددة</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">العدد المطلوب للحصول على العرض</label>
+                            <input type="number" class="form-control" name="trigger_quantity" value="1" min="1"
+                                style="max-width:200px;">
+                        </div>
+
+                        <div class="p-3 bg-light rounded-3 border mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="m-0 fw-bold" id="triggerSelectionTitle">المنتجات المختارة</h6>
+                                <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3"
+                                    onclick="openTriggerModal()">
+                                    <i class="fa-solid fa-plus me-1"></i><span id="triggerBrowseLabel">تصفح
+                                        المنتجات</span>
+                                </button>
+                            </div>
+                            <div id="triggerItemsContainer" class="d-flex flex-wrap gap-2">
+                                <span class="text-muted small">لم يتم اختيار عناصر بعد.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== Card 4: Reward (shown for free_product) ========== -->
+                <div class="bundle-card" id="rewardCard" style="border-right: 3px solid #43a047; display:none;">
+                    <div class="bundle-card-header">
+                        <div class="sec-icon sec-icon-emerald"><i class="fa-solid fa-gift"></i></div>
+                        <div class="bundle-card-title">المكافأة</div>
+                        <span class="badge bg-light text-dark ms-auto" style="font-size:0.75rem;">سيحصل مجاناً
+                            على...</span>
+                    </div>
+                    <div class="bundle-card-body">
+                        <div class="mb-3">
+                            <label class="form-label">عدد المنتجات التي سيحصل عليها العميل</label>
+                            <input type="number" class="form-control" name="reward_quantity" value="1" min="1"
+                                style="max-width:200px;">
+                        </div>
+
+                        <div class="p-3 bg-light rounded-3 border mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="m-0 fw-bold">منتجات المكافأة</h6>
+                                <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3"
+                                    onclick="openRewardModal()">
+                                    <i class="fa-solid fa-plus me-1"></i>تصفح المنتجات
+                                </button>
+                            </div>
+                            <div id="rewardItemsContainer" class="d-flex flex-wrap gap-2">
+                                <span class="text-muted small">لم يتم اختيار عناصر بعد.</span>
+                            </div>
+                        </div>
+
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="exclude_discounted"
+                                id="excludeDiscounted">
+                            <label class="form-check-label" for="excludeDiscounted">استبعاد المنتجات المخفضة
+                                مسبقاً</label>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Left Column: Settings -->
+            <div class="col-lg-4">
+
+                <!-- Validity Card -->
+                <div class="bundle-card">
+                    <div class="bundle-card-header">
+                        <div class="sec-icon sec-icon-amber"><i class="fa-solid fa-calendar-days"></i></div>
+                        <div class="bundle-card-title">مدة الصلاحية</div>
+                    </div>
+                    <div class="bundle-card-body">
+                        <div class="mb-3">
+                            <label class="form-label">تاريخ البداية <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" name="valid_from_date" required>
+                            <input type="time" class="form-control mt-2" name="valid_from_time">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">تاريخ النهاية (اختياري)</label>
+                            <input type="date" class="form-control" name="valid_until_date">
+                            <input type="time" class="form-control mt-2" name="valid_until_time">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Usage Limits -->
+                <div class="bundle-card">
+                    <div class="bundle-card-header">
+                        <div class="sec-icon sec-icon-slate"><i class="fa-solid fa-stopwatch"></i></div>
+                        <div class="bundle-card-title">قيود الاستخدام</div>
+                    </div>
+                    <div class="bundle-card-body">
+                        <div class="mb-3">
+                            <label class="form-label">عدد مرات الاستخدام الكلي</label>
+                            <input type="number" class="form-control" name="usage_limit" placeholder="لا نهائي">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">عدد مرات الاستخدام للعميل</label>
+                            <input type="number" class="form-control" name="usage_limit_per_user" value="1">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sales Channels -->
+                <div class="bundle-card">
+                    <div class="bundle-card-header">
+                        <div class="sec-icon sec-icon-slate"><i class="fa-solid fa-share-nodes"></i></div>
+                        <div class="bundle-card-title">أماكن الظهور</div>
+                    </div>
+                    <div class="bundle-card-body">
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" name="channel_web" checked>
+                            <label class="form-check-label">المتجر الإلكتروني</label>
+                        </div>
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" name="channel_app" checked>
+                            <label class="form-check-label">تطبيق الجوال</label>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="channel_pos">
+                            <label class="form-check-label">نظام الكاشير (POS)</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sticky Action Bar -->
+        <div class="action-bar d-flex justify-content-end gap-3 rounded-pill mx-auto mt-4" style="max-width:90%;">
+            <button type="button" class="btn btn-outline-secondary px-5" onclick="history.back()">إلغاء</button>
+            <button type="submit" class="btn btn-save px-5 shadow-sm">
+                <i class="fa-solid fa-check me-2"></i>حفظ العرض
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- ========== Trigger Selection Modal ========== -->
+<div class="modal fade" id="triggerModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius:16px;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold" id="triggerModalTitle">اختيار المنتجات</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="input-group mb-3 shadow-sm rounded-3 overflow-hidden">
+                    <span class="input-group-text bg-white border-0 ps-3"><i
+                            class="fa-solid fa-search text-muted"></i></span>
+                    <input type="text" class="form-control border-0 py-2" id="triggerSearchInput"
+                        placeholder="ابحث باسم المنتج أو التصنيف...">
+                    <button class="btn btn-primary px-4" onclick="searchTriggerItems()">بحث</button>
+                </div>
+                <div id="triggerItemsList" class="list-group list-group-flush border rounded-3"
+                    style="max-height:400px;overflow-y:auto;">
+                    <div class="text-center p-4 text-muted">ابدأ البحث للعثور على العناصر</div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">إغلاق</button>
+                <button type="button" class="btn btn-primary px-4" onclick="confirmTriggerSelection()">تأكيد
+                    الاختيار</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== Reward Selection Modal ========== -->
+<div class="modal fade" id="rewardModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius:16px;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">اختيار منتجات المكافأة</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="input-group mb-3 shadow-sm rounded-3 overflow-hidden">
+                    <span class="input-group-text bg-white border-0 ps-3"><i
+                            class="fa-solid fa-search text-muted"></i></span>
+                    <input type="text" class="form-control border-0 py-2" id="rewardSearchInput"
+                        placeholder="ابحث باسم المنتج...">
+                    <button class="btn btn-success px-4" onclick="searchRewardItems()">بحث</button>
+                </div>
+                <div id="rewardItemsList" class="list-group list-group-flush border rounded-3"
+                    style="max-height:400px;overflow-y:auto;">
+                    <div class="text-center p-4 text-muted">ابدأ البحث للعثور على المنتجات</div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">إغلاق</button>
+                <button type="button" class="btn btn-success px-4" onclick="confirmRewardSelection()">تأكيد
+                    الاختيار</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== Preview Modal ========== -->
+<div class="modal fade" id="previewModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius:20px;">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">معاينة العرض للعميل</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center p-4">
+                <div class="preview-product-card">
+                    <div class="preview-product-img">
+                        <i class="fa-solid fa-shirt"></i>
+                        <div class="preview-badge" id="previewBadge">عرض خاص</div>
+                    </div>
+                    <div class="preview-product-body text-start">
+                        <h5 id="previewProductName">اسم المنتج</h5>
+                        <p class="text-muted small mb-2">وصف قصير للمنتج سيظهر هنا...</p>
+                        <div>
+                            <span class="preview-price-old">200 ر.س</span>
+                            <span class="preview-price-new" id="previewNewPrice">160 ر.س</span>
+                        </div>
+                        <div class="mt-3 p-2 rounded-2 text-center"
+                            style="background:linear-gradient(135deg,#fff5f5,#fed7d7);color:#c53030;font-weight:700;font-size:0.85rem;"
+                            id="previewOfferLabel">
+                            🔥 اشترِ 1 واحصل على خصم 20%
+                        </div>
+                    </div>
+                </div>
+                <p class="text-muted small mt-3">هذه معاينة تقريبية لشكل العرض على بطاقة المنتج</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const EDIT_BUNDLE_ID = "{% if bundle %}{{ bundle.id }}{% endif %}";
+</script>
+<script src="/static/js/marketing/bundles.js"></script>
+{% endblock %}

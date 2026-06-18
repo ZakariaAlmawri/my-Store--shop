@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+{% block title %}إعدادات الشحن - الخدمات اللوجستية{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/shipping-settings.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="ss-page-header">
+    <div>
+        <h2><i class="fa-solid fa-gear" style="color:var(--st-primary,#4f46e5);margin-left:8px"></i>إعدادات الشحن</h2>
+        <p>تخصيص الطرود والتغليف وقواعد الشحن المجاني ومحاولات التوصيل.</p>
+    </div>
+</div>
+
+<!-- Tabs -->
+<ul class="nav ss-tabs" id="ssTabNav" role="tablist">
+    <li class="nav-item"><button class="ss-tab active" data-bs-toggle="pill" data-bs-target="#ss-tab-package"
+            type="button" role="tab"><i class="fa-solid fa-box me-2"></i>الطرود الافتراضية</button></li>
+    <li class="nav-item"><button class="ss-tab" data-bs-toggle="pill" data-bs-target="#ss-tab-free" type="button"
+            role="tab"><i class="fa-solid fa-gift me-2"></i>الشحن المجاني</button></li>
+    <li class="nav-item"><button class="ss-tab" data-bs-toggle="pill" data-bs-target="#ss-tab-label" type="button"
+            role="tab"><i class="fa-solid fa-barcode me-2"></i>التغليف والبوالص</button></li>
+    <li class="nav-item"><button class="ss-tab" data-bs-toggle="pill" data-bs-target="#ss-tab-delivery" type="button"
+            role="tab"><i class="fa-solid fa-truck me-2"></i>محاولات التوصيل</button></li>
+</ul>
+
+<div class="tab-content" id="ssTabContent">
+
+    <!-- ═══ TAB 1: Default Package Settings ═══ -->
+    <div class="tab-pane fade show active" id="ss-tab-package" role="tabpanel">
+        <div class="ss-card">
+            <div class="ss-card-header">
+                <h6><i class="fa-solid fa-ruler-combined me-2 text-primary"></i>وحدات القياس</h6>
+            </div>
+            <div class="ss-card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label ss-label">وحدة الوزن</label>
+                        <select class="form-select ss-input" data-key="package.weight_unit">
+                            <option value="kg">كيلوجرام (kg)</option>
+                            <option value="g">جرام (g)</option>
+                            <option value="lb">رطل (lb)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label ss-label">وحدة الأبعاد</label>
+                        <select class="form-select ss-input" data-key="package.dimension_unit">
+                            <option value="cm">سنتيمتر (cm)</option>
+                            <option value="in">بوصة (in)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ss-card">
+            <div class="ss-card-header">
+                <h6><i class="fa-solid fa-box me-2 text-primary"></i>أحجام الصناديق الافتراضية</h6>
+            </div>
+            <div class="ss-card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label ss-label">الطول (الافتراضي)</label>
+                        <input type="number" class="form-control ss-input" data-key="package.default_length" value="30"
+                            min="0" step="0.1">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label ss-label">العرض (الافتراضي)</label>
+                        <input type="number" class="form-control ss-input" data-key="package.default_width" value="20"
+                            min="0" step="0.1">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label ss-label">الارتفاع (الافتراضي)</label>
+                        <input type="number" class="form-control ss-input" data-key="package.default_height" value="15"
+                            min="0" step="0.1">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label ss-label">الوزن الافتراضي</label>
+                        <input type="number" class="form-control ss-input" data-key="package.default_weight" value="0.5"
+                            min="0" step="0.01">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ss-card">
+            <div class="ss-card-header">
+                <h6><i class="fa-solid fa-coins me-2 text-primary"></i>الرسوم الإضافية</h6>
+            </div>
+            <div class="ss-card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label ss-label">رسوم المناولة الثابتة (ر.س)</label>
+                        <input type="number" class="form-control ss-input" data-key="package.handling_fee" value="0"
+                            min="0" step="0.01">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label ss-label">هامش ربح الشحن (%)</label>
+                        <input type="number" class="form-control ss-input" data-key="package.shipping_margin" value="0"
+                            min="0" max="100" step="0.1">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ss-save-bar">
+            <button class="btn btn-primary rounded-pill px-4 shadow-sm" onclick="ssSaveSettings('package')">
+                <i class="fa-solid fa-floppy-disk me-1"></i> حفظ إعدادات الطرود
+            </button>
+        </div>
+    </div>
+
+    <!-- ═══ TAB 2: Free Shipping Rules ═══ -->
+    <div class="tab-pane fade" id="ss-tab-free" role="tabpanel">
+        <div class="ss-card">
+            <div class="ss-card-header">
+                <h6><i class="fa-solid fa-gift me-2 text-primary"></i>قواعد الشحن المجاني</h6>
+                <button class="btn btn-sm btn-primary rounded-pill" onclick="ssOpenAddRule()">
+                    <i class="fa-solid fa-plus me-1"></i> إضافة قاعدة
+                </button>
+            </div>
+            <div class="ss-card-body">
+                <div class="table-responsive">
+                    <table class="table align-middle" id="ss-rules-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th>اسم القاعدة</th>
+                                <th>الشرط</th>
+                                <th>القيمة</th>
+                                <th>الأولوية</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ss-rules-tbody"></tbody>
+                    </table>
+                </div>
+                <div id="ss-rules-empty" class="text-center py-4" style="display:none">
+                    <i class="fa-solid fa-gift fa-2x mb-2 text-muted"></i>
+                    <p class="text-muted">لا توجد قواعد شحن مجاني. أضف قاعدة لتقديم شحن مجاني بشروط معينة.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ TAB 3: Packaging & Labeling ═══ -->
+    <div class="tab-pane fade" id="ss-tab-label" role="tabpanel">
+        <div class="ss-card">
+            <div class="ss-card-header">
+                <h6><i class="fa-solid fa-store me-2 text-primary"></i>معلومات المتجر على البوليصة</h6>
+            </div>
+            <div class="ss-card-body">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label ss-label">اسم المتجر</label>
+                        <input type="text" class="form-control ss-input" data-key="label.store_name"
+                            placeholder="اسم متجرك">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label ss-label">رقم الجوال</label>
+                        <input type="text" class="form-control ss-input" data-key="label.store_phone"
+                            placeholder="+966501234567">
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        <label class="form-label ss-label">عنوان المرسل</label>
+                        <textarea class="form-control ss-input" data-key="label.sender_address" rows="2"
+                            placeholder="العنوان الكامل..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ss-card">
+            <div class="ss-card-header">
+                <h6><i class="fa-solid fa-barcode me-2 text-primary"></i>إعدادات البوليصة</h6>
+            </div>
+            <div class="ss-card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label ss-label">حجم البوليصة</label>
+                        <select class="form-select ss-input" data-key="label.size">
+                            <option value="a4">A4</option>
+                            <option value="a5">A5</option>
+                            <option value="4x6">4×6 بوصة</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label ss-label">لغة البوليصة</label>
+                        <select class="form-select ss-input" data-key="label.language">
+                            <option value="ar">العربية</option>
+                            <option value="en">الإنجليزية</option>
+                            <option value="both">كلاهما</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label ss-label">نوع الباركود</label>
+                        <select class="form-select ss-input" data-key="label.barcode_type">
+                            <option value="code128">Code 128</option>
+                            <option value="qr">QR Code</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ss-save-bar">
+            <button class="btn btn-primary rounded-pill px-4 shadow-sm" onclick="ssSaveSettings('label')">
+                <i class="fa-solid fa-floppy-disk me-1"></i> حفظ إعدادات البوالص
+            </button>
+        </div>
+    </div>
+
+    <!-- ═══ TAB 4: Delivery Attempt Rules ═══ -->
+    <div class="tab-pane fade" id="ss-tab-delivery" role="tabpanel">
+        <div class="ss-card">
+            <div class="ss-card-header">
+                <h6><i class="fa-solid fa-rotate me-2 text-primary"></i>إعدادات محاولات التوصيل</h6>
+            </div>
+            <div class="ss-card-body">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label ss-label">الحد الأقصى للمحاولات</label>
+                        <input type="number" class="form-control ss-input" data-key="delivery.max_attempts" value="3"
+                            min="1" max="10">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label ss-label">ساعات بين المحاولات</label>
+                        <input type="number" class="form-control ss-input" data-key="delivery.hours_between" value="24"
+                            min="1" max="168">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label ss-label">الإجراء بعد فشل المحاولات</label>
+                        <select class="form-select ss-input" data-key="delivery.fail_action">
+                            <option value="return">إرجاع للمتجر</option>
+                            <option value="hold">تعليق بمركز التوزيع</option>
+                            <option value="cancel">إلغاء الطلب</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ss-card">
+            <div class="ss-card-header">
+                <h6><i class="fa-solid fa-bell me-2 text-primary"></i>إشعارات التوصيل</h6>
+            </div>
+            <div class="ss-card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" data-key="delivery.notify_sms"
+                                id="ss-notify-sms">
+                            <label class="form-check-label" for="ss-notify-sms">إرسال SMS عند محاولة التوصيل</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" data-key="delivery.notify_email"
+                                id="ss-notify-email">
+                            <label class="form-check-label" for="ss-notify-email">إرسال بريد إلكتروني عند محاولة
+                                التوصيل</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" data-key="delivery.notify_fail"
+                                id="ss-notify-fail">
+                            <label class="form-check-label" for="ss-notify-fail">إشعار المتجر عند فشل جميع
+                                المحاولات</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" data-key="delivery.auto_reschedule"
+                                id="ss-auto-reschedule">
+                            <label class="form-check-label" for="ss-auto-reschedule">إعادة جدولة تلقائية بعد
+                                الفشل</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ss-save-bar">
+            <button class="btn btn-primary rounded-pill px-4 shadow-sm" onclick="ssSaveSettings('delivery')">
+                <i class="fa-solid fa-floppy-disk me-1"></i> حفظ إعدادات التوصيل
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Free Shipping Rule Modal -->
+<div class="modal fade" id="ssRuleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border:none;border-radius:16px">
+            <div class="modal-header" style="border-bottom:1px solid #f1f5f9;padding:20px 24px">
+                <h5 class="modal-title fw-bold" id="ssRuleTitle">إضافة قاعدة شحن مجاني</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="padding:24px">
+                <input type="hidden" id="ss-rule-id" value="">
+                <div class="mb-3">
+                    <label class="form-label ss-label">اسم القاعدة</label>
+                    <input type="text" class="form-control ss-input" id="ss-rule-name"
+                        placeholder="مثال: شحن مجاني فوق 200 ر.س">
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label ss-label">نوع الشرط</label>
+                        <select class="form-select ss-input" id="ss-rule-condition">
+                            <option value="min_order">حد أدنى للطلب</option>
+                            <option value="product">منتج محدد</option>
+                            <option value="category">فئة محددة</option>
+                            <option value="customer_group">مجموعة عملاء</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label ss-label">القيمة</label>
+                        <input type="text" class="form-control ss-input" id="ss-rule-value" placeholder="مثال: 200">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label ss-label">الأولوية (رقم أعلى = أولوية أعلى)</label>
+                    <input type="number" class="form-control ss-input" id="ss-rule-priority" value="0" min="0">
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="ss-rule-active" checked>
+                    <label class="form-check-label" for="ss-rule-active">مفعّلة</label>
+                </div>
+            </div>
+            <div class="modal-footer" style="border-top:1px solid #f1f5f9;padding:16px 24px">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-primary rounded-pill px-4 shadow-sm" onclick="ssSaveRule()">
+                    <i class="fa-solid fa-check me-1"></i> حفظ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/shipping_settings.js') }}"></script>
+{% endblock %}

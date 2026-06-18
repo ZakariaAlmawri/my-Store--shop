@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}سجل الشحنات{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/shipments.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="content-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i>سجل الشحنات</h1>
+        <p class="text-muted mb-0">أرشيف الشحنات المكتملة، الملغاة والمرتجعة</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-secondary rounded-pill" type="button" data-bs-toggle="collapse"
+            data-bs-target="#filterPanel">
+            <i class="fa-solid fa-filter me-1"></i> فلاتر متقدمة
+        </button>
+        <div class="dropdown">
+            <button class="btn btn-primary rounded-pill dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                <i class="fa-solid fa-file-export me-1"></i> تصدير البيانات
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="javascript:void(0)" onclick="exportData('excel')"><i
+                            class="fa-solid fa-file-excel text-success me-2"></i> إكسل (Excel)</a></li>
+                <li><a class="dropdown-item" href="javascript:void(0)" onclick="exportData('pdf')"><i
+                            class="fa-solid fa-file-pdf text-danger me-2"></i> ملف PDF</a></li>
+                <li><a class="dropdown-item" href="javascript:void(0)" onclick="exportData('csv')"><i
+                            class="fa-solid fa-file-csv text-info me-2"></i> ملف CSV</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Summary Bar -->
+<div class="row g-3 mb-3">
+    <div class="col-md-3 col-sm-6">
+        <div class="kpi-card p-3">
+            <h6 class="text-muted font-size-13 mb-1">إجمالي شحنات الفترة</h6>
+            <h3 class="fw-bold mb-0" id="stat-total">0</h3>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="kpi-card p-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <h6 class="text-success font-size-13 mb-0">تم التوصيل بنجاح</h6>
+                <span class="badge bg-success bg-opacity-10 text-success rounded-pill" id="stat-delivered-pct">0%</span>
+            </div>
+            <h3 class="fw-bold mb-0 text-success" id="stat-delivered">0</h3>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="kpi-card p-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <h6 class="text-danger font-size-13 mb-0">مرتجعات</h6>
+                <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill" id="stat-returned-pct">0%</span>
+            </div>
+            <h3 class="fw-bold mb-0 text-danger" id="stat-returned">0</h3>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="kpi-card p-3">
+            <h6 class="text-primary font-size-13 mb-1">إجمالي تكاليف الشحن</h6>
+            <h3 class="fw-bold mb-0 text-primary"><span id="stat-revenue">0</span> <span
+                    class="fs-6 text-muted fw-normal">ر.س</span></h3>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Panel -->
+<div class="collapse mb-3" id="filterPanel">
+    <div class="card card-custom card-body bg-light border-0">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">نطاق التاريخ</label>
+                <select class="form-select" id="dateRange" onchange="fetchHistory()">
+                    <option value="today">اليوم</option>
+                    <option value="week">هذا الأسبوع</option>
+                    <option value="month" selected>هذا الشهر</option>
+                    <option value="all">الكل</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold">الشركة الناقلة</label>
+                <select class="form-select" id="filterCompany" onchange="fetchHistory()">
+                    <option value="">الكل</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold">الحالة</label>
+                <select class="form-select" id="filterStatus" onchange="fetchHistory()">
+                    <option value="">الكل</option>
+                    <option value="delivered">تم التوصيل ✅</option>
+                    <option value="returned">مرتجع ↩️</option>
+                    <option value="cancelled">ملغي ❌</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold">السائق</label>
+                <select class="form-select" id="filterDriver" onchange="fetchHistory()">
+                    <option value="">الكل</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">بحث</label>
+                <input type="text" class="form-control" id="searchHistory" placeholder="رقم، عميل، هاتف..."
+                    oninput="localFilter()">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- History Table -->
+<div class="card card-custom">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover shipments-table mb-0" id="historyTable">
+                <thead class="bg-light">
+                    <tr>
+                        <th>رقم التتبع / الطلب</th>
+                        <th>العميل</th>
+                        <th>الشركة الناقلة</th>
+                        <th>الوجهة</th>
+                        <th>السائق</th>
+                        <th>تاريخ الإنجاز</th>
+                        <th>تكلفة الشحن</th>
+                        <th>الحالة المنهية</th>
+                    </tr>
+                </thead>
+                <tbody id="historyList">
+                    <tr>
+                        <td colspan="8" class="text-center py-5">
+                            <div class="spinner-border text-primary"></div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <!-- Pagination Mockup for UI -->
+        <div class="p-3 border-top d-flex justify-content-between align-items-center bg-light">
+            <div class="small text-muted">عرض <span id="visibleCount">0</span> من <span id="totalCount">0</span> شحنة
+            </div>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item disabled"><a class="page-link" href="#">السابق</a></li>
+                <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                <li class="page-item disabled"><a class="page-link" href="#">التالي</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/shipments_history.js') }}"></script>
+{% endblock %}

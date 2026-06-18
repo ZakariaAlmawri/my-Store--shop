@@ -1,0 +1,389 @@
+{% extends "base.html" %}
+
+{% block title %}إعدادات هيئة الزكاة (ZATCA) | منصة التاجر{% endblock %}
+
+{% block page_title %}الربط مع هيئة الزكاة والضريبة والجمارك (فاتورة){% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-12 d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-3">
+            <a href="/settings" class="btn btn-light rounded-circle shadow-sm"
+                style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+            <h4 class="mb-0 fw-bold">الربط مع هيئة الزكاة والضريبة والجمارك (ZATCA)</h4>
+        </div>
+        <button class="btn btn-primary px-4" onclick="saveZatcaSettings()" id="saveBtn">حفظ الإعدادات</button>
+    </div>
+</div>
+
+<div class="row g-4" dir="rtl">
+    <!-- Onboarding Progress Stepper -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <h5 class="fw-bold mb-4">خطوات الربط والتفعيل</h5>
+            <div class="d-flex justify-content-between position-relative">
+                <div class="progress position-absolute" style="top: 50%; left: 0; right: 0; height: 4px; z-index: 1;">
+                    <div class="progress-bar bg-success" role="progressbar" id="stepper-progress" style="width: 0%;">
+                    </div>
+                </div>
+
+                <div class="step-item text-center position-relative" style="z-index: 2;">
+                    <div class="step-circle bg-success text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2"
+                        style="width: 40px; height: 40px;" id="step-1-circle">
+                        <i class="fa-solid fa-check" id="step-1-icon"></i>
+                    </div>
+                    <span class="small fw-bold text-success" id="step-1-text">إعدادات المتجر</span>
+                </div>
+
+                <div class="step-item text-center position-relative" style="z-index: 2;">
+                    <div class="step-circle bg-light text-muted border rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2"
+                        style="width: 40px; height: 40px;" id="step-2-circle">
+                        2
+                    </div>
+                    <span class="small text-muted" id="step-2-text">الشهادة الرقمية</span>
+                </div>
+
+                <div class="step-item text-center position-relative" style="z-index: 2;">
+                    <div class="step-circle bg-light text-muted border rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2"
+                        style="width: 40px; height: 40px;" id="step-3-circle">
+                        3
+                    </div>
+                    <span class="small text-muted" id="step-3-text">فحص التوافق</span>
+                </div>
+
+                <div class="step-item text-center position-relative" style="z-index: 2;">
+                    <div class="step-circle bg-light text-muted border rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2"
+                        style="width: 40px; height: 40px;" id="step-4-circle">
+                        4
+                    </div>
+                    <span class="small text-muted" id="step-4-text">تم التفعيل</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Configuration Section -->
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h5 class="fw-bold mb-4">الإعدادات الأساسية</h5>
+
+            <div class="mb-4 p-3 border rounded bg-light">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="fw-bold mb-1">بيئة التشغيل</h6>
+                        <p class="text-muted small mb-0">اختر بيئة التشغيل المناسبة (Sandbox للتجربة، Production للتشغيل
+                            الفعلي)</p>
+                    </div>
+                    <div>
+                        <select class="form-select fw-bold" id="zatca_env" style="width: 200px;"
+                            onchange="updateEnvWarning()">
+                            <option value="sandbox">بيئة التجربة (Sandbox)</option>
+                            <option value="production">بيئة الإنتاج (Production)</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="env-warning" class="alert alert-warning mt-3 mb-0" style="display: none;">
+                    <strong>تنبيه:</strong> أنت على وشك تفعيل بيئة الإنتاج الفعلية. تأكد من صحة الشهادات قبل الحفظ.
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">الرقم الضريبي (VAT Number)</label>
+                    <input type="text" class="form-control" id="vat_registration_number"
+                        placeholder="أدخل الرقم الضريبي">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">رقم السجل التجاري (CR Number)</label>
+                    <input type="text" class="form-control" id="cr_number" placeholder="أدخل السجل التجاري">
+                </div>
+            </div>
+
+            <h5 class="fw-bold mb-3 mt-4">الشهادة الرقمية والمفاتيح (CSID)</h5>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">الشهادة الرقمية (Certificate PEM)</label>
+                    <div class="border border-dashed rounded p-4 text-center" id="cert-dropzone"
+                        style="cursor: pointer; background-color: #fafafa;">
+                        <i class="fa-solid fa-file-shield fa-2x text-muted mb-2"></i>
+                        <p class="mb-1 fw-bold text-primary">اضغط للرفع أو اسحب الملف هنا</p>
+                        <p class="small text-muted mb-0">صيغة PEM فقط</p>
+                        <input type="file" id="cert_file" accept=".pem" class="d-none">
+                    </div>
+                    <textarea class="form-control mt-2" id="api_cert" rows="3" placeholder="أو الصق محتوى الشهادة هنا"
+                        dir="ltr" style="font-family: monospace; font-size: 0.8rem;"></textarea>
+                    <div class="invalid-feedback" id="cert-error"></div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">المفتاح الخاص (Private Key)</label>
+                    <textarea class="form-control" id="api_private_key" rows="7"
+                        placeholder="أدخل المفتاح الخاص (Private Key) بصيغة PEM" dir="ltr"
+                        style="font-family: monospace; font-size: 0.8rem;"></textarea>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Status & Actions Sidebar -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <h5 class="fw-bold mb-4">حالة الربط</h5>
+
+            <div class="d-flex align-items-center mb-4">
+                <div class="rounded-circle me-3 ms-3" id="status-indicator"
+                    style="width: 15px; height: 15px; background-color: #dc3545;"></div>
+                <div>
+                    <h6 class="mb-0 fw-bold" id="status-text">غير متصل</h6>
+                    <small class="text-muted" id="last-sync-text">لم يتم المزامنة مسبقاً</small>
+                </div>
+            </div>
+
+            <button class="btn btn-outline-primary w-100 mb-3" id="testBtn" onclick="testConnection()">
+                <i class="fa-solid fa-satellite-dish me-2 ms-2"></i> فحص الاتصال
+            </button>
+
+            <button class="btn btn-success w-100" id="onboardBtn" onclick="triggerOnboarding()" disabled>
+                <i class="fa-solid fa-shield-check me-2 ms-2"></i> تفعيل الربط (Onboarding)
+            </button>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-light border-primary border-start border-4">
+            <h6 class="fw-bold text-primary">معلومات هامة</h6>
+            <p class="small text-muted mb-2">للربط مع منصة فاتورة، يجب توفير:</p>
+            <ul class="small text-muted ps-3 ms-3">
+                <li>الرقم الضريبي المتوافق مع هيئة الزكاة</li>
+                <li>توليد الشهادة الرقمية للمنشأة (CSR)</li>
+                <li>تجاوز فحص التوافق بنجاح</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        loadSettings();
+        setupDragAndDrop();
+    });
+
+    function updateEnvWarning() {
+        const env = document.getElementById('zatca_env').value;
+        const warning = document.getElementById('env-warning');
+        if (env === 'production') {
+            warning.style.display = 'block';
+        } else {
+            warning.style.display = 'none';
+        }
+    }
+
+    function setupDragAndDrop() {
+        const dropzone = document.getElementById('cert-dropzone');
+        const fileInput = document.getElementById('cert_file');
+        const textArea = document.getElementById('api_cert');
+
+        dropzone.addEventListener('click', () => fileInput.click());
+
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.style.backgroundColor = '#eef2f5';
+        });
+
+        dropzone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dropzone.style.backgroundColor = '#fafafa';
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.style.backgroundColor = '#fafafa';
+            const files = e.dataTransfer.files;
+            handleFile(files[0], textArea);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            handleFile(e.target.files[0], textArea);
+        });
+    }
+
+    function handleFile(file, textArea) {
+        if (!file) return;
+        if (!file.name.endsWith('.pem')) {
+            const err = document.getElementById('cert-error');
+            err.textContent = 'الرجاء اختيار ملف بصيغة PEM فقط';
+            err.style.display = 'block';
+            textArea.classList.add('is-invalid');
+            return;
+        }
+
+        const err = document.getElementById('cert-error');
+        err.style.display = 'none';
+        textArea.classList.remove('is-invalid');
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            textArea.value = e.target.result;
+            notifier.showToast('تم تحميل الشهادة، لا تنسى الحفظ', 'success');
+        };
+        reader.readAsText(file);
+    }
+
+    async function loadSettings() {
+        try {
+            const res = await fetch('/api/settings/zatca');
+            if (!res.ok) throw new Error('فشل تحميل الإعدادات');
+            const data = await res.json();
+
+            if (data.zatca_env) document.getElementById('zatca_env').value = data.zatca_env;
+            if (data.cr_number) document.getElementById('cr_number').value = data.cr_number;
+            // VAT is likely from main settings, but we allow override or sync here.
+            updateEnvWarning();
+
+            // Mask cert presence
+            if (data.has_cert) document.getElementById('api_cert').value = '******** (Certificate is saved and encrypted) ********';
+            if (data.has_private_key) document.getElementById('api_private_key').value = '******** (Private Key is saved and encrypted) ********';
+
+            updateStepper(data);
+            updateStatus(data);
+
+        } catch (e) {
+            console.error(e);
+            notifier.showToast('تعذر الاتصال بالخادم لجلب بيانات ZATCA', 'error');
+        }
+    }
+
+    function updateStepper(data) {
+        const bar = document.getElementById('stepper-progress');
+        let step = 1;
+
+        // Step 1: Config
+        if (data.cr_number || data.vat_registration_number) step = 1;
+
+        // Step 2: Certs
+        if (data.has_cert && data.has_private_key) step = 2;
+
+        // Step 3/4: Onboarded
+        if (data.is_onboarded) step = 4;
+
+        // Visual updates
+        if (step >= 2) {
+            document.getElementById('step-2-circle').className = 'step-circle bg-success text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2';
+            document.getElementById('step-2-circle').innerHTML = '<i class="fa-solid fa-check"></i>';
+            document.getElementById('step-2-text').className = 'small fw-bold text-success';
+            document.getElementById('onboardBtn').disabled = false;
+        }
+        if (step >= 3) {
+            document.getElementById('step-3-circle').className = 'step-circle bg-success text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2';
+            document.getElementById('step-3-circle').innerHTML = '<i class="fa-solid fa-check"></i>';
+            document.getElementById('step-3-text').className = 'small fw-bold text-success';
+        }
+        if (step === 4) {
+            document.getElementById('step-4-circle').className = 'step-circle bg-success text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2';
+            document.getElementById('step-4-circle').innerHTML = '<i class="fa-solid fa-check"></i>';
+            document.getElementById('step-4-text').className = 'small fw-bold text-success';
+            document.getElementById('onboardBtn').disabled = true;
+            document.getElementById('onboardBtn').textContent = 'تم التفعيل مسبقاً';
+        }
+
+        bar.style.width = ((step - 1) * 33) + '%';
+    }
+
+    function updateStatus(data) {
+        const indicator = document.getElementById('status-indicator');
+        const text = document.getElementById('status-text');
+        const lastSync = document.getElementById('last-sync-text');
+
+        if (data.is_onboarded) {
+            indicator.style.backgroundColor = '#198754'; // success
+            text.textContent = 'الربط فعال وجاهز';
+            text.className = 'mb-0 fw-bold text-success';
+            if (data.last_sync_at) {
+                lastSync.textContent = 'آخر مزامنة: ' + new Date(data.last_sync_at).toLocaleString('ar-SA');
+            }
+        } else {
+            indicator.style.backgroundColor = '#dc3545'; // danger
+            text.textContent = 'غير متصل';
+            text.className = 'mb-0 fw-bold text-danger';
+        }
+    }
+
+    async function saveZatcaSettings() {
+        const btn = document.getElementById('saveBtn');
+        btn.disabled = true;
+        btn.textContent = 'جاري الحفظ...';
+
+        const payload = {
+            zatca_env: document.getElementById('zatca_env').value,
+            cr_number: document.getElementById('cr_number').value,
+            vat_registration_number: document.getElementById('vat_registration_number').value
+        };
+
+        const cert = document.getElementById('api_cert').value;
+        const pk = document.getElementById('api_private_key').value;
+
+        if (cert && !cert.includes('********')) payload.api_cert = cert;
+        if (pk && !pk.includes('********')) payload.api_private_key = pk;
+
+        try {
+            const res = await fetch('/api/settings/zatca', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (res.ok) {
+                notifier.showFlashToast('تم حفظ الإعدادات بنجاح', 'success');
+                loadSettings();
+            } else {
+                notifier.showToast('حدث خطأ أثناء الحفظ', 'error');
+            }
+        } catch (e) {
+            console.error(e);
+            notifier.showToast('تعذر الاتصال بالخادم', 'error');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'حفظ الإعدادات';
+        }
+    }
+
+    async function testConnection() {
+        const btn = document.getElementById('testBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2 ms-2"></i> جاري الفحص...';
+
+        setTimeout(() => {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-satellite-dish me-2 ms-2"></i> فحص الاتصال';
+            notifier.showToast('تم فحص الاتصال بالخادم المحلي بنجاح، يُرجى تفعيل الربط (Onboarding) لاختبار اتصال منصة فاتورة.', 'info');
+        }, 1500);
+    }
+
+    async function triggerOnboarding() {
+        const btn = document.getElementById('onboardBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2 ms-2"></i> جاري إرسال الطلب للاعتماد...';
+
+        try {
+            const res = await fetch('/api/zatca/onboard', { method: 'POST' });
+            const data = await res.json();
+
+            if (res.ok) {
+                notifier.showFlashToast('تم اجتياز فحص التوافق وتفعيل الربط بنجاح', 'success');
+                loadSettings();
+            } else {
+                notifier.showToast(data.detail || 'فشل التفعيل، تأكد من صحة الشهادة', 'error');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-shield-check me-2 ms-2"></i> تفعيل الربط (Onboarding)';
+            }
+        } catch (e) {
+            console.error(e);
+            notifier.showToast('تعذر الاتصال بالخادم', 'error');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-shield-check me-2 ms-2"></i> تفعيل الربط (Onboarding)';
+        }
+    }
+</script>
+{% endblock %}

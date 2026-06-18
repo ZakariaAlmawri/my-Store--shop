@@ -7,19 +7,41 @@
 <div class="content-header">
     <div>
         <h1>الحقول المخصصة</h1>
-        <p style="color:#64748b; margin-top:5px">إضافة بيانات إضافية للمنتجات مثل "المؤلف"، "الخامة"، "فترة الضمان"
-            وغيرها.</p>
+        <p style="color:#64748b; margin-top:5px">إضافة بيانات إضافية للمنتجات، التصنيفات، والصفحات.</p>
     </div>
     <div class="actions">
-        <button class="action-btn primary" onclick="CustomFieldsManager.openModal()">
+        <!-- The Create button now opens a selection modal -->
+        <button class="action-btn primary" data-bs-toggle="modal" data-bs-target="#entitySelectModal">
             <i class="fa-solid fa-plus"></i> حقل جديد
         </button>
     </div>
 </div>
 
-<div class="card table-card">
+<!-- Tabs Navigation -->
+<ul class="nav nav-tabs mt-4" id="customFieldsTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="products-tab" data-bs-toggle="tab" data-bs-target="#products" type="button"
+            role="tab" onclick="CustomFieldsManager.filter('product')">
+            المنتجات
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="categories-tab" data-bs-toggle="tab" data-bs-target="#categories" type="button"
+            role="tab" onclick="CustomFieldsManager.filter('category')">
+            التصنيفات
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="pages-tab" data-bs-toggle="tab" data-bs-target="#pages" type="button" role="tab"
+            onclick="CustomFieldsManager.filter('page')">
+            الصفحات الإضافية
+        </button>
+    </li>
+</ul>
+
+<div class="card table-card" style="border-top-left-radius: 0; border-top-right-radius: 0;">
     <div class="table-responsive">
-        <table id="fieldsTable">
+        <table id="fieldsTable" class="table">
             <thead>
                 <tr>
                     <th>الاسم الظاهر</th>
@@ -35,11 +57,46 @@
         </table>
     </div>
     <div id="loadingState" style="text-align:center; padding: 40px; display:none;">
-        <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+        <i class="fa-solid fa-spinner fa-spin fa-2x text-primary"></i>
+    </div>
+    <div id="emptyState" style="text-align:center; padding: 40px; display:none;">
+        <p class="text-muted">لا توجد حقول مخصصة لهذا القسم.</p>
     </div>
 </div>
 
-<!-- Modal -->
+<!-- Entity Selection Modal (Step 1) -->
+<div class="modal fade" id="entitySelectModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title">إضافة حقل مخصص</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center pt-4 pb-5">
+                <p class="mb-4 text-muted">اضغط على الخيار الذي يطابق نوع تصنيفك الجديد</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <button class="btn btn-outline-primary py-3 px-4"
+                        onclick="CustomFieldsManager.openCreateModal('product')">
+                        <i class="fa-solid fa-box mb-2 d-block fa-2x"></i>
+                        المنتجات
+                    </button>
+                    <button class="btn btn-outline-primary py-3 px-4"
+                        onclick="CustomFieldsManager.openCreateModal('category')">
+                        <i class="fa-solid fa-tags mb-2 d-block fa-2x"></i>
+                        التصنيفات
+                    </button>
+                    <button class="btn btn-outline-primary py-3 px-4"
+                        onclick="CustomFieldsManager.openCreateModal('page')">
+                        <i class="fa-regular fa-file-lines mb-2 d-block fa-2x"></i>
+                        الصفحات الإضافية
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Field Form Modal (Step 2) -->
 <div class="modal fade" id="fieldModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -50,10 +107,16 @@
             <div class="modal-body">
                 <form id="fieldForm">
                     <input type="hidden" id="fieldId">
+                    <input type="hidden" id="fieldEntity"> <!-- Stores selected entity type -->
+
+                    <div class="alert alert-info py-2" id="entityTypeDisplay">
+                        <!-- Shows user what they are creating for -->
+                    </div>
+
                     <div class="mb-3">
                         <label class="form-label">الاسم الظاهر</label>
                         <input type="text" id="fieldName" class="form-control input-style" required
-                            placeholder="e.g. Author">
+                            placeholder="مثال: اسم المؤلف">
                     </div>
                     <div class="mb-3">
                         <label class="form-label">المفتاح (Key)</label>
@@ -68,7 +131,6 @@
                             <option value="number">رقم (Number)</option>
                             <option value="date">تاريخ (Date)</option>
                             <option value="boolean">نعم/لا (Boolean)</option>
-                            <!-- <option value="select">قائمة (Select)</option> Not fully implemented in UI yet -->
                         </select>
                     </div>
                     <div class="form-check mb-3">

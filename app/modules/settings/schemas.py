@@ -60,6 +60,37 @@ class OrderSettingsUpdate(BaseModel):
     max_order_limit_enabled: Optional[bool] = None
     max_order_limit: Optional[float] = None
 
+class AbandonedCartConfigUpdate(BaseModel):
+    is_enabled: Optional[bool] = None
+    first_reminder_hours: Optional[int] = None
+    second_reminder_hours: Optional[int] = None
+    third_reminder_hours: Optional[int] = None
+    discount_code_id: Optional[int] = None
+    template_id_1: Optional[int] = None
+    template_id_2: Optional[int] = None
+    template_id_3: Optional[int] = None
+    target_registered_only: Optional[bool] = None
+
+class AbandonedCartConfigResponse(AbandonedCartConfigUpdate):
+    id: int
+    store_id: Optional[int] = None
+
+    class Config:
+        from_attributes = True
+
+class ReviewRequestConfigUpdate(BaseModel):
+    is_enabled: Optional[bool] = None
+    send_after_delivery_days: Optional[int] = None
+    template_id: Optional[int] = None
+    include_product_specific_links: Optional[bool] = None
+
+class ReviewRequestConfigResponse(ReviewRequestConfigUpdate):
+    id: int
+    store_id: Optional[int] = None
+
+    class Config:
+        from_attributes = True
+
 class ProductSettingsUpdate(BaseModel):
     show_similar_products: Optional[bool] = None
     return_cancelled_quantity: Optional[bool] = None
@@ -178,6 +209,10 @@ class StoreSettingsUpdate(BaseModel):
     is_manager_owner: Optional[bool] = None
     owner_name: Optional[str] = None
     owner_phone: Optional[str] = None
+    seo_title_ar: Optional[str] = None
+    seo_title_en: Optional[str] = None
+    seo_desc_ar: Optional[str] = None
+    seo_desc_en: Optional[str] = None
     show_address_in_storefront: Optional[bool] = None
     use_google_maps_location: Optional[bool] = None
     timezone: Optional[str] = None
@@ -198,6 +233,23 @@ class StoreSettingsUpdate(BaseModel):
     bank_certificate_image: Optional[str] = None
     activity_license_image: Optional[str] = None
     commercial_registration_image_url: Optional[str] = None
+    # Brand Identity
+    primary_color: Optional[str] = None
+    secondary_color: Optional[str] = None
+    logo_ar_url: Optional[str] = None
+    logo_en_url: Optional[str] = None
+    favicon_url: Optional[str] = None
+    cover_image_url: Optional[str] = None
+    copyright_text_ar: Optional[str] = None
+    copyright_text_en: Optional[str] = None
+    browser_title: Optional[str] = None
+    social_instagram: Optional[str] = None
+    social_facebook: Optional[str] = None
+    social_twitter: Optional[str] = None
+    social_tiktok: Optional[str] = None
+    social_snapchat: Optional[str] = None
+    social_maroof: Optional[str] = None
+    social_website: Optional[str] = None
 
 # Notification Template Schemas
 class NotificationTemplateBase(BaseModel):
@@ -266,6 +318,12 @@ class WorkGroupResponse(WorkGroupBase):
     class Config:
         from_attributes = True
 
+class WorkGroupSimpleResponse(WorkGroupBase):
+    id: int
+    
+    class Config:
+        from_attributes = True
+
 # ----------------------------------------------------------------------
 # Team Member Schemas
 # ----------------------------------------------------------------------
@@ -292,7 +350,7 @@ class TeamMemberUpdate(BaseModel):
 
 class TeamMemberResponse(TeamMemberBase):
     id: int
-    group: Optional["WorkGroupResponse"] = None   # To show group name
+    group: Optional[WorkGroupSimpleResponse] = None   # To show group name
     created_at: datetime
     updated_at: datetime
 
@@ -351,5 +409,102 @@ class LegalPageResponse(LegalPageBase):
     created_at: datetime
     updated_at: datetime
 
+    class Config:
+        from_attributes = True
+
+
+# ------------------------------------------------------------------
+# Menu Item Schemas
+# ------------------------------------------------------------------
+
+class MenuItemCreate(BaseModel):
+    label_ar: str
+    label_en: Optional[str] = None
+    link_type: str  # product, category, legal_page, custom_page, external
+    link_value: Optional[str] = None
+    link_label: Optional[str] = None
+    parent_id: Optional[int] = None
+    is_active: bool = True
+
+class MenuItemUpdate(BaseModel):
+    label_ar: Optional[str] = None
+    label_en: Optional[str] = None
+    link_type: Optional[str] = None
+    link_value: Optional[str] = None
+    link_label: Optional[str] = None
+    parent_id: Optional[int] = None
+    is_active: Optional[bool] = None
+
+class MenuItemResponse(BaseModel):
+    id: int
+    parent_id: Optional[int] = None
+    label_ar: str
+    label_en: Optional[str] = None
+    link_type: str
+    link_value: Optional[str] = None
+    link_label: Optional[str] = None
+    sort_order: int
+    is_active: bool
+    children: List["MenuItemResponse"] = []
+
+    class Config:
+        from_attributes = True
+
+class MenuReorderItem(BaseModel):
+    id: int
+    sort_order: int
+    parent_id: Optional[int] = None
+
+class MenuReorderRequest(BaseModel):
+    items: List[MenuReorderItem]
+
+class MenuTogglesUpdate(BaseModel):
+    menu_show_home: Optional[bool] = None
+    menu_show_all_products: Optional[bool] = None
+    menu_show_all_categories: Optional[bool] = None
+
+# --- Custom Fields Schemas ---
+from .models import CustomEntity, CustomFieldType
+
+class CustomFieldBase(BaseModel):
+    entity_type: CustomEntity
+    key: str
+    label_ar: str
+    label_en: Optional[str] = None
+    field_type: CustomFieldType
+    options: Optional[List[str]] = None 
+    sort_order: int = 0
+    is_required: bool = False
+    is_active: bool = True
+
+class CustomFieldCreate(CustomFieldBase):
+    pass
+
+class CustomFieldUpdate(BaseModel):
+    label_ar: Optional[str] = None
+    label_en: Optional[str] = None
+    field_type: Optional[CustomFieldType] = None
+    options: Optional[List[str]] = None
+    sort_order: Optional[int] = None
+    is_required: Optional[bool] = None
+    is_active: Optional[bool] = None
+
+class CustomFieldResponse(CustomFieldBase):
+    id: int
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class CustomFieldValueCreate(BaseModel):
+    field_id: int
+    entity_id: str
+    entity_type: CustomEntity
+    value: dict # JSON value
+
+class CustomFieldValueResponse(CustomFieldValueCreate):
+    id: int
+    
     class Config:
         from_attributes = True

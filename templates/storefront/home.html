@@ -1,0 +1,566 @@
+{% extends "storefront/base.html" %}
+
+{% block title %}{{ request.state.store_settings.store_name or 'المتجر' }} — الرئيسية{% endblock %}
+
+{% block styles %}
+<style>
+    /* ─── Hero ─────────────────────────── */
+    .sf-hero {
+        background: linear-gradient(135deg, #4f46e5 0%, #312e81 100%);
+        color: #fff;
+        padding: 5rem 0 4.5rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .sf-hero::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+    }
+
+    .sf-hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .sf-hero h1 {
+        font-size: 2.8rem;
+        font-weight: 800;
+        margin-bottom: .6rem;
+        letter-spacing: -.02em;
+    }
+
+    .sf-hero p {
+        font-size: 1.1rem;
+        opacity: .9;
+        max-width: 520px;
+        margin: 0 auto 2rem;
+        line-height: 1.7;
+    }
+
+    .sf-hero-btns {
+        display: flex;
+        gap: .75rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: 2rem;
+    }
+
+    .sf-hero .sf-btn-primary {
+        background: #fff;
+        color: var(--sf-primary);
+        font-size: 1rem;
+        padding: .8rem 2rem;
+    }
+
+    .sf-hero .sf-btn-primary:hover {
+        background: #f1f5f9;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, .15);
+    }
+
+    .sf-hero .sf-btn-outline {
+        border-color: rgba(255, 255, 255, .5);
+        color: #fff;
+        font-size: 1rem;
+        padding: .75rem 2rem;
+    }
+
+    .sf-hero .sf-btn-outline:hover {
+        background: rgba(255, 255, 255, .15);
+        border-color: #fff;
+    }
+
+    .sf-trust-strip {
+        display: flex;
+        gap: 2rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        font-size: .88rem;
+        opacity: .85;
+    }
+
+    .sf-trust-strip span {
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+    }
+
+    /* ─── Categories ──────────────────── */
+    .sf-cat-scroll {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+        gap: 1rem;
+    }
+
+    .sf-cat-card {
+        background: var(--sf-card-bg);
+        border: 1px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+        padding: 1.5rem 1rem;
+        text-align: center;
+        text-decoration: none;
+        color: var(--sf-text);
+        transition: var(--sf-transition);
+    }
+
+    .sf-cat-card:hover {
+        border-color: var(--sf-primary);
+        box-shadow: var(--sf-shadow-md);
+        transform: translateY(-4px) scale(1.02);
+        color: var(--sf-primary);
+    }
+
+    .sf-cat-card img {
+        width: 56px;
+        height: 56px;
+        object-fit: cover;
+        border-radius: 50%;
+        margin-bottom: .6rem;
+    }
+
+    .sf-cat-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: var(--sf-primary-light);
+        color: var(--sf-primary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        margin-bottom: .6rem;
+    }
+
+    .sf-cat-card h6 {
+        font-weight: 700;
+        font-size: .92rem;
+        margin: 0;
+    }
+
+    /* ─── Product Card ────────────────── */
+    .sf-products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .sf-product-card {
+        background: var(--sf-card-bg);
+        border: 1px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+        overflow: hidden;
+        transition: var(--sf-transition);
+        text-decoration: none;
+        color: var(--sf-text);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+    }
+
+    .sf-product-card:hover {
+        border-color: var(--sf-primary);
+        box-shadow: var(--sf-shadow-md);
+        transform: translateY(-4px);
+        color: var(--sf-text);
+    }
+
+    .sf-product-card:hover .sf-product-img-wrap img {
+        transform: scale(1.05);
+    }
+
+    .sf-product-card:hover .sf-quick-add {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .sf-product-img-wrap {
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 1;
+        background: #f1f5f9;
+    }
+
+    .sf-product-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform .4s ease;
+    }
+
+    .sf-wishlist-btn {
+        position: absolute;
+        top: .6rem;
+        left: .6rem;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, .9);
+        backdrop-filter: blur(4px);
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: #cbd5e1;
+        font-size: .9rem;
+        transition: var(--sf-transition);
+        z-index: 5;
+    }
+
+    .sf-wishlist-btn:hover,
+    .sf-wishlist-btn.wishlisted {
+        color: var(--sf-danger);
+    }
+
+    .sf-sale-badge {
+        position: absolute;
+        top: .6rem;
+        right: .6rem;
+        background: var(--sf-danger);
+        color: #fff;
+        font-size: .72rem;
+        font-weight: 700;
+        padding: .2rem .5rem;
+        border-radius: 6px;
+        z-index: 5;
+    }
+
+    .sf-product-body {
+        padding: .9rem 1rem 1rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: .3rem;
+    }
+
+    .sf-product-cat {
+        font-size: .75rem;
+        color: var(--sf-text-muted);
+        font-weight: 500;
+    }
+
+    .sf-product-name {
+        font-weight: 700;
+        font-size: .95rem;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .sf-product-price {
+        font-weight: 800;
+        font-size: 1.05rem;
+        color: var(--sf-primary);
+    }
+
+    .sf-product-old-price {
+        text-decoration: line-through;
+        color: var(--sf-text-muted);
+        font-size: .82rem;
+        font-weight: 500;
+    }
+
+    .sf-quick-add {
+        opacity: 0;
+        transform: translateY(8px);
+        transition: var(--sf-transition);
+        margin-top: auto;
+        padding-top: .5rem;
+    }
+
+    .sf-quick-add .sf-btn-primary {
+        width: 100%;
+        font-size: .88rem;
+        padding: .5rem;
+    }
+
+    /* ─── Trust Section ────────────────── */
+    .sf-trust-section {
+        background: var(--sf-card-bg);
+        border-top: 1px solid var(--sf-border);
+        border-bottom: 1px solid var(--sf-border);
+    }
+
+    .sf-trust-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .sf-trust-box {
+        text-align: center;
+        padding: 1.5rem 1rem;
+    }
+
+    .sf-trust-box i {
+        font-size: 2rem;
+        color: var(--sf-primary);
+        margin-bottom: .75rem;
+        display: block;
+    }
+
+    .sf-trust-box h5 {
+        font-weight: 700;
+        font-size: 1rem;
+        margin-bottom: .3rem;
+    }
+
+    .sf-trust-box p {
+        font-size: .85rem;
+        color: var(--sf-text-muted);
+        margin: 0;
+    }
+
+    /* ─── Newsletter ──────────────────── */
+    .sf-newsletter {
+        background: linear-gradient(135deg, #4f46e5, #312e81);
+        color: #fff;
+        border-radius: var(--sf-radius);
+        padding: 2.5rem;
+        text-align: center;
+    }
+
+    .sf-newsletter h3 {
+        font-weight: 800;
+        margin-bottom: .5rem;
+    }
+
+    .sf-newsletter p {
+        opacity: .85;
+        margin-bottom: 1.5rem;
+        font-size: .95rem;
+    }
+
+    .sf-newsletter-form {
+        display: flex;
+        gap: .5rem;
+        max-width: 420px;
+        margin: 0 auto;
+    }
+
+    .sf-newsletter-form input {
+        flex: 1;
+        padding: .65rem 1rem;
+        border: none;
+        border-radius: var(--sf-radius-sm);
+        font-family: inherit;
+        font-size: .92rem;
+        outline: none;
+    }
+
+    .sf-newsletter-form button {
+        background: #fff;
+        color: var(--sf-primary);
+        border: none;
+        padding: .65rem 1.5rem;
+        border-radius: var(--sf-radius-sm);
+        font-family: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: var(--sf-transition);
+    }
+
+    .sf-newsletter-form button:hover {
+        background: #f1f5f9;
+    }
+
+    @media (max-width: 640px) {
+        .sf-hero h1 {
+            font-size: 1.8rem;
+        }
+
+        .sf-hero p {
+            font-size: .95rem;
+        }
+
+        .sf-hero {
+            padding: 3rem 0 2.5rem;
+        }
+
+        .sf-products-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: .75rem;
+        }
+
+        .sf-product-body {
+            padding: .65rem .7rem .75rem;
+        }
+
+        .sf-product-name {
+            font-size: .85rem;
+        }
+
+        .sf-product-price {
+            font-size: .92rem;
+        }
+
+        .sf-newsletter-form {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="sf-hero">
+    <div class="container sf-hero-content">
+        <h1>تسوّق بثقة، نوصّل بسرعة 🚀</h1>
+        <p>{{ request.state.store_settings.store_desc or 'آلاف المنتجات بأفضل الأسعار مع توصيل سريع لباب منزلك' }}</p>
+        <div class="sf-hero-btns">
+            <a href="/shop" class="sf-btn-primary">
+                <i class="fas fa-shopping-bag"></i> تسوق الآن
+            </a>
+            <a href="/track" class="sf-btn-outline">
+                <i class="fas fa-truck-fast"></i> تتبع طلبك
+            </a>
+        </div>
+        <div class="sf-trust-strip">
+            <span>🔒 دفع آمن</span>
+            <span>🚚 توصيل سريع</span>
+            <span>↩️ إرجاع مجاني 30 يوم</span>
+        </div>
+    </div>
+</section>
+
+<!-- Categories -->
+{% if categories %}
+<section class="sf-section">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="sf-section-title mb-0">تصفح الأقسام 🏷️</h2>
+            <a href="/shop" class="sf-btn-outline" style="font-size:.85rem;padding:.4rem .9rem;">عرض الكل <i
+                    class="fas fa-arrow-left ms-1"></i></a>
+        </div>
+        <div class="sf-cat-scroll">
+            {% for cat in categories %}
+            <a href="/category/{{ cat.slug }}" class="sf-cat-card">
+                {% if cat.image_url %}
+                <img src="{{ cat.image_url }}" alt="{{ cat.name }}">
+                {% else %}
+                <div class="sf-cat-icon"><i class="fas fa-box"></i></div>
+                {% endif %}
+                <h6>{{ cat.name }}</h6>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Featured Products -->
+{% if products %}
+<section class="sf-section"
+    style="background:var(--sf-card-bg);border-top:1px solid var(--sf-border);border-bottom:1px solid var(--sf-border);">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="sf-section-title mb-0">منتجات مميزة ⭐</h2>
+            <a href="/shop" class="sf-btn-outline" style="font-size:.85rem;padding:.4rem .9rem;">عرض جميع المنتجات <i
+                    class="fas fa-arrow-left ms-1"></i></a>
+        </div>
+        <div class="sf-products-grid">
+            {% for product in products %}
+            <div class="sf-product-card">
+                <a href="/product/{{ product.slug }}" class="sf-product-img-wrap">
+                    {% if product.images %}
+                    <img src="{{ product.images[0].image_url }}" alt="{{ product.name }}">
+                    {% else %}
+                    <div
+                        style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#f1f5f9;">
+                        <i class="fas fa-image fa-3x" style="color:#cbd5e1;"></i>
+                    </div>
+                    {% endif %}
+                    {% if product.variants and product.variants[0].compare_at_price and
+                    product.variants[0].compare_at_price > product.variants[0].price %}
+                    {% set disc = ((product.variants[0].compare_at_price - product.variants[0].price) /
+                    product.variants[0].compare_at_price * 100)|int %}
+                    <span class="sf-sale-badge">-{{ disc }}%</span>
+                    {% endif %}
+                </a>
+                <button class="sf-wishlist-btn"
+                    onclick="event.preventDefault();toggleWishlist('{{ product.id }}', this)" title="أضف للمفضلة">
+                    <i class="far fa-heart"></i>
+                </button>
+                <div class="sf-product-body">
+                    {% if product.category %}
+                    <span class="sf-product-cat">{{ product.category.name if product.category else '' }}</span>
+                    {% endif %}
+                    <a href="/product/{{ product.slug }}" style="text-decoration:none;color:inherit;">
+                        <div class="sf-product-name">{{ product.name }}</div>
+                    </a>
+                    {% if product.variants %}
+                    {% set v = product.variants[0] %}
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <span class="sf-product-price">{{ "%.2f"|format(v.price) }} ر.س</span>
+                        {% if v.compare_at_price and v.compare_at_price > v.price %}
+                        <span class="sf-product-old-price">{{ "%.2f"|format(v.compare_at_price) }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="sf-quick-add">
+                        {% if v.quantity > 0 %}
+                        <button class="sf-btn-primary" onclick="event.preventDefault();addToCart('{{ v.id }}')">
+                            <i class="fas fa-cart-plus"></i> أضف للسلة
+                        </button>
+                        {% else %}
+                        <span class="sf-badge sf-badge-danger" style="font-size:.78rem;">نفدت الكمية</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Trust / Why Us -->
+<section class="sf-section sf-trust-section">
+    <div class="container">
+        <h2 class="sf-section-title" style="text-align:center;">لماذا تتسوق معنا؟</h2>
+        <div class="sf-trust-grid">
+            <div class="sf-trust-box">
+                <i class="fas fa-truck-fast"></i>
+                <h5>شحن سريع</h5>
+                <p>توصيل سريع لجميع مدن المملكة خلال 2-4 أيام عمل</p>
+            </div>
+            <div class="sf-trust-box">
+                <i class="fas fa-shield-halved"></i>
+                <h5>دفع آمن</h5>
+                <p>جميع عمليات الدفع مشفرة ومحمية بأعلى معايير الأمان</p>
+            </div>
+            <div class="sf-trust-box">
+                <i class="fas fa-rotate-left"></i>
+                <h5>إرجاع مجاني</h5>
+                <p>سياسة إرجاع مرنة خلال 30 يوم من تاريخ الاستلام</p>
+            </div>
+            <div class="sf-trust-box">
+                <i class="fas fa-headset"></i>
+                <h5>دعم 24/7</h5>
+                <p>فريق دعم متواجد على مدار الساعة لمساعدتك</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Newsletter -->
+<section class="sf-section">
+    <div class="container">
+        <div class="sf-newsletter">
+            <h3>📬 اشترك في نشرتنا البريدية</h3>
+            <p>احصل على أحدث العروض والخصومات مباشرة في بريدك الإلكتروني</p>
+            <div class="sf-newsletter-form">
+                <input type="email" placeholder="أدخل بريدك الإلكتروني" dir="ltr">
+                <button onclick="showToast('تم الاشتراك بنجاح 🎉')">اشترك الآن</button>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

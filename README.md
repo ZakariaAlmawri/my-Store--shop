@@ -1,96 +1,71 @@
-# Demo Shop - E-Commerce Platform
+# متجر ديمو (Demo Shop) - منصة تجارة إلكترونية متكاملة
 
-🛒 **Complete e-commerce store** built with FastAPI, SQLite/PostgreSQL, and modern web technologies.
+**وصف المشروع:**
+متجر إلكتروني متكامل مبني باستخدام تقنيات الويب الحديثة وإطار عمل FastAPI. يحل النظام مشكلة إدارة المبيعات والمنتجات والعملاء بشكل يدوي أو عبر أنظمة منفصلة، حيث يقدم منصة مركزية سريعة وموثوقة تشمل نقاط البيع (POS)، تتبع المخزون، إدارة الطلبات، والتقارير التحليلية بطريقة سلسة وواجهة مستخدم احترافية تدعم اللغة العربية بالكامل.
 
-## 🌐 Live Demo
-- **URL**: https://demo-shop.onrender.com
-- **Admin Login**: `admin@store.com` / `admin123`
+## التقنيات المستخدمة (Tech Stack)
+تم بناء النظام باستخدام أحدث التقنيات لضمان الأداء العالي والقابلية للتوسع:
+- **الواجهة الخلفية (Backend):** Python 3.11 مع إطار عمل FastAPI.
+- **قواعد البيانات (Database):** SQLite (لبيئة التطوير المحلية) / PostgreSQL (لبيئة الإنتاج).
+- **إدارة البيانات (ORM):** SQLAlchemy (يدعم العمليات غير المتزامنة Asynchronous).
+- **الواجهة الأمامية (Frontend):** قوالب Jinja2، JavaScript (Vanilla JS).
+- **التصميم وتنسيق الواجهات (Styling):** إطار عمل Bootstrap 5 مع تنسيقات CSS مخصصة (تدعم RTL).
+- **الاستضافة (Deployment):** Render.com
 
-## ✨ Features
+## المتطلبات الأساسية (Prerequisites)
+قبل البدء بتثبيت النظام، تأكد من توفر البرامج التالية على جهازك:
+- تثبيت لغة [Python](https://www.python.org/downloads/) (إصدار 3.11 أو أحدث).
+- تثبيت نظام إدارة النسخ [Git](https://git-scm.com/downloads).
+- يفضل وجود محرر أكواد مثل Visual Studio Code.
 
-### 🏪 Core E-Commerce
-- **POS System**: Point of Sale for quick orders
-- **Product Management**: Full catalog with variants, options, images
-- **Order Management**: Complete order lifecycle
-- **Customer Management**: CRM with advanced filtering
-- **Inventory Tracking**: Multi-warehouse stock management
+## طريقة التثبيت (Installation)
+لتحميل المشروع وتشغيله محلياً، اتبع الخطوات والأوامر التالية بدقة:
 
-### 📊 Business Tools
-- **Reports & Analytics**: Sales, inventory, customer reports
-- **Settings Management**: Store configuration, taxes, shipping
-- **Team Management**: User roles and permissions
-- **Notifications**: Email/SMS alerts for orders
-
-### 🎨 User Interface
-- **RTL Arabic Support**: Fully localized
-- **Responsive Design**: Works on all devices
-- **Modern UI**: Clean, professional interface
-
-## 🚀 Quick Start
-
-### Local Development
+1. سحب الكود من المستودع:
 ```bash
-# Clone
 git clone https://github.com/YOUR_USERNAME/demo-shop.git
 cd demo-shop
+```
 
-# Setup
+2. إنشاء بيئة عمل افتراضية (Virtual Environment) وتفعيلها:
+```bash
+# إنشاء البيئة الافتراضية
 python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
 
-# Run
+# تفعيل البيئة (في نظام Windows)
+venv\Scripts\activate
+
+# تفعيل البيئة (في نظام Linux / Mac)
+source venv/bin/activate
+```
+
+3. تحميل وتثبيت الحزم البرمجية المطلوبة:
+```bash
+pip install -r requirements.txt
+```
+
+## طريقة الاستخدام (Usage)
+بعد تثبيت كافة المتطلبات، يمكنك تشغيل خادم التطوير للاستخدام المحلي عبر الأمر التالي:
+
+```bash
 python -m uvicorn app.main:app --reload
 ```
 
-Visit: http://localhost:8000
+- سيتم تشغيل النظام ويمكنك تصفحه عبر الرابط: `http://localhost:8000`
+- **بيانات تسجيل الدخول للمدير:** 
+  - البريد الإلكتروني: `admin@store.com`
+  - كلمة المرور: `admin123`
 
-### Deploy to Render.com
-See [DEPLOY_CHEATSHEET.md](DEPLOY_CHEATSHEET.md) for full guide.
-
-```bash
-git push
-# Auto-deploys! 🚀
-```
-
-## 📁 Project Structure
-```
-demo-shop/
-├── app/
-│   ├── modules/        # Feature modules
-│   │   ├── auth/       # Authentication
-│   │   ├── catalog/    # Products & categories
-│   │   ├── sales/      # Orders & POS
-│   │   ├── customers/  # CRM
-│   │   ├── inventory/  # Stock management
-│   │   └── settings/   # Configuration
-│   ├── core/           # Database, schemas
-│   └── main.py         # FastAPI app
-├── static/             # CSS, JS, images
-├── templates/          # Jinja2 HTML templates
-└── requirements.txt    # Python dependencies
-```
-
-## 🔧 Tech Stack
-- **Backend**: FastAPI (Python 3.11)
-- **Database**: SQLite (local) / PostgreSQL (production)
-- **ORM**: SQLAlchemy (async)
-- **Frontend**: Jinja2 templates, Vanilla JS
-- **Styling**: Bootstrap 5 + Custom CSS
-- **Deployment**: Render.com
-
-## 🔐 Security
-- JWT Authentication
-- Password hashing (Argon2)
-- CSRF protection
-- SQL injection prevention
-
-## 📝 License
-MIT License
-
-## 👨‍💻 Author
-Built with ❤️ for e-commerce solutions
+## المميزات (Features)
+- 🛒 **نظام نقاط البيع (POS):** واجهة سريعة وسهلة لتسجيل الطلبات المباشرة.
+- 📦 **إدارة المنتجات والمخزون:** تتبع شامل للكميات، المستودعات المتعددة، وإدارة متغيرات وخيارات المنتجات.
+- 🧾 **إدارة الطلبات:** دورة حياة كاملة للطلب من الإنشاء حتى التسليم.
+- 👥 **إدارة العملاء وفريق العمل:** نظام متكامل لإدارة بيانات العملاء (CRM) مع تحديد صلاحيات وأدوار الموظفين.
+- 📊 **تقارير وتحليلات:** لوحة تحكم تعرض تقارير مفصلة عن المبيعات، المخزون، ونشاط العملاء.
+- 🔔 **نظام الإشعارات:** تنبيهات للطلبات وتحديثات النظام.
+- 🎨 **واجهة عصرية متجاوبة:** تصميم يدعم كافة الأجهزة والشاشات مع دعم كامل للغة العربية (RTL).
+- 🔐 **حماية أمنية عالية:** توثيق متقدم عبر JWT وتشفير كلمات المرور وحماية من ثغرات SQL Injection و CSRF.
 
 ---
 
-**Need help?** Check the [deployment guide](render_deployment_guide.md)
+**إعداد وتطوير المهندس زكريا الماوري**

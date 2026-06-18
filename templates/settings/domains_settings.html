@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}إدارة النطاقات - الإعدادات{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a href="/settings" class="text-decoration-none text-muted">الإعدادات</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">النطاقات</li>
+            </ol>
+        </nav>
+        <h2 class="h4 fw-bold mb-0">إدارة النطاقات</h2>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <!-- Add Domain -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom-0 pt-4 px-4">
+                <h6 class="fw-bold mb-0"><i class="fa-solid fa-globe me-2 text-primary"></i>إضافة نطاق جديد</h6>
+            </div>
+            <div class="card-body px-4 pb-4">
+                <div class="input-group">
+                    <input type="text" class="form-control" id="newDomain" placeholder="example.com" dir="ltr">
+                    <button class="btn btn-primary" onclick="addDomain()"><i
+                            class="fa-solid fa-plus me-1"></i>إضافة</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Domain List -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr class="text-muted small">
+                                <th class="px-4 py-3">النطاق</th>
+                                <th class="text-center">أساسي</th>
+                                <th class="text-center">التحقق</th>
+                                <th class="text-center">SSL</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="domainsBody">
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">جاري التحميل...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom-0 pt-4 px-4">
+                <h6 class="fw-bold mb-0"><i class="fa-solid fa-circle-question me-2 text-info"></i>خطوات التحقق</h6>
+            </div>
+            <div class="card-body px-4 pb-4 small">
+                <ol class="ps-3">
+                    <li class="mb-2">أضف النطاق المخصص أعلاه</li>
+                    <li class="mb-2">انتقل إلى إعدادات DNS الخاصة بالنطاق عند مزود الخدمة</li>
+                    <li class="mb-2">أضف سجل <strong>TXT</strong> جديد بالقيمة:<br><code
+                            id="verifyInstructions">store-verify=TOKEN</code></li>
+                    <li class="mb-2">انتظر 5-10 دقائق لانتشار DNS</li>
+                    <li>اضغط على زر "تحقق" بجانب النطاق</li>
+                </ol>
+                <div class="alert alert-info border small py-2 mb-0">
+                    <i class="fa-solid fa-shield-halved me-1"></i>
+                    <strong>SSL:</strong> يتم إدارة شهادات SSL تلقائياً على مستوى Nginx/Reverse Proxy.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Verification Token Modal -->
+<div class="modal fade" id="tokenModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-key me-2 text-warning"></i>سجل TXT للتحقق</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted">أضف السجل التالي إلى إعدادات DNS الخاصة بنطاقك:</p>
+                <div class="input-group">
+                    <input type="text" class="form-control font-monospace small" id="tokenDisplay" readonly>
+                    <button class="btn btn-outline-primary"
+                        onclick="navigator.clipboard.writeText(document.getElementById('tokenDisplay').value)"><i
+                            class="fa-regular fa-copy"></i></button>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button class="btn btn-primary rounded-pill px-4" data-bs-dismiss="modal">فهمت</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function loadDomains() {
+        const res = await fetch('/api/settings/domains');
+        const data = await res.json();
+        const tbody = document.getElementById('domainsBody');
+        if (!data.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4"><i class="fa-solid fa-globe fs-3 d-block mb-2 opacity-25"></i>لا توجد نطاقات مضافة</td></tr>';
+            return;
+        }
+        tbody.innerHTML = data.map(d => `
+        <tr>
+            <td class="px-4">
+                <span class="fw-bold" dir="ltr">${d.domain}</span>
+                ${d.is_primary ? '<span class="badge bg-primary ms-2">أساسي</span>' : ''}
+            </td>
+            <td class="text-center">
+                ${d.is_primary ? '<i class="fa-solid fa-star text-warning"></i>' : `<button class="btn btn-sm btn-outline-primary" onclick="setPrimary(${d.id})">تعيين</button>`}
+            </td>
+            <td class="text-center">
+                ${d.is_verified
+                ? '<span class="badge bg-success"><i class="fa-solid fa-check me-1"></i>مُتحقق</span>'
+                : `<button class="btn btn-sm btn-outline-warning" onclick="verifyDomain(${d.id})"><i class="fa-solid fa-rotate me-1"></i>تحقق</button>
+                       <button class="btn btn-sm btn-outline-secondary ms-1" onclick="showToken('store-verify=${d.verification_token}')"><i class="fa-solid fa-key"></i></button>`
+            }
+            </td>
+            <td class="text-center">
+                ${d.ssl_status === 'active'
+                ? '<span class="badge bg-success"><i class="fa-solid fa-lock me-1"></i>فعال</span>'
+                : '<span class="badge bg-secondary">معلق</span>'
+            }
+            </td>
+            <td class="text-end">
+                <button class="btn btn-sm btn-outline-danger" onclick="deleteDomain(${d.id})"><i class="fa-solid fa-trash-can"></i></button>
+            </td>
+        </tr>
+    `).join('');
+    }
+
+    async function addDomain() {
+        const domain = document.getElementById('newDomain').value.trim();
+        if (!domain) return;
+        const res = await fetch('/api/settings/domains', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ domain })
+        });
+        if (res.ok) {
+            const data = await res.json();
+            showToken('store-verify=' + data.verification_token);
+            document.getElementById('newDomain').value = '';
+            loadDomains();
+        }
+    }
+
+    async function verifyDomain(id) {
+        const res = await fetch(`/api/settings/domains/${id}/verify`, { method: 'POST' });
+        const data = await res.json();
+        alert(data.message);
+        loadDomains();
+    }
+
+    async function setPrimary(id) {
+        await fetch(`/api/settings/domains/${id}/set-primary`, { method: 'PUT' });
+        loadDomains();
+    }
+
+    async function deleteDomain(id) {
+        if (!confirm('حذف هذا النطاق؟')) return;
+        await fetch(`/api/settings/domains/${id}`, { method: 'DELETE' });
+        loadDomains();
+    }
+
+    function showToken(value) {
+        document.getElementById('tokenDisplay').value = value;
+        new bootstrap.Modal(document.getElementById('tokenModal')).show();
+    }
+
+    document.addEventListener('DOMContentLoaded', loadDomains);
+</script>
+{% endblock %}

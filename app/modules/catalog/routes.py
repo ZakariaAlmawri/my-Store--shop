@@ -22,6 +22,7 @@ from app.modules.catalog.models import (
     ProductTypeEnum, ProductStatusEnum, ProductCustomFieldValue,
     generate_variants_from_options, generate_sku
 )
+from app.modules.settings.models import CustomFieldValue, CustomEntity
 from app.modules.catalog.schemas import (
     ProductCreate, ProductUpdate, ProductResponse, ProductListResponse,
     ProductListItem, ProductFilters, BulkProductOperation,
@@ -71,8 +72,16 @@ async def product_editor_new(request: Request):
 
 
 @router.get("/products/{product_id}/edit")
-async def product_editor_edit(request: Request, product_id: str):
+async def product_editor_edit(request: Request, product_id: str, db: AsyncSession = Depends(get_db)):
     """Render the product editor for editing an existing product"""
+    # Create a minimal product object with custom fields attached
+    # We can fetch the real product here to populate server-side, 
+    # but the frontend might be fetching it via API.
+    # Checking product_editor.js, it seems to fetch via API /api/products/{id}.
+    # However, for custom fields bootstrapping, it is helpful to pass them.
+    # For now, let's keep it simple and just render template. 
+    # The frontend fetches product data via API, so we should ensure API returns custom fields (done in get_product).
+    
     return templates.TemplateResponse("catalog/product_editor.html", {
         "request": request,
         "mode": "edit",
@@ -289,28 +298,30 @@ async def create_product(
 
 
     # Add Custom Fields
+    # Add Custom Fields
     if product_data.custom_fields:
         for field_id, value in product_data.custom_fields.items():
-            # Ensure value is string
-            str_val = str(value) if value is not None else ""
-            cf = ProductCustomFieldValue(
-                product_id=product.id,
-                field_id=field_id,
-                value=str_val
+            cf = CustomFieldValue(
+                entity_type=CustomEntity.PRODUCT,
+                entity_id=str(product.id),
+                field_id=int(field_id),
+                value={"value": value}
             )
             db.add(cf)
     
     await db.commit()
     
-    # Re-fetch with all relationships to avoid MissingGreenlet error during serialization
+    # Re-fetch with all relationships
     stmt = select(Product).where(Product.id == product.id).options(
         selectinload(Product.variants),
         selectinload(Product.images),
-        selectinload(Product.options),
-        selectinload(Product.custom_field_values)
+        selectinload(Product.options)
     )
     result = await db.execute(stmt)
     product = result.scalar_one()
+    
+    # Attach custom fields for response
+    product.custom_fields = product_data.custom_fields
 
     return product
 
@@ -394,14 +405,25 @@ async def get_product(
     query = select(Product).where(Product.id == product_id).options(
         selectinload(Product.variants),
         selectinload(Product.images),
-        selectinload(Product.options),
-        selectinload(Product.custom_field_values)
+        selectinload(Product.options)
     )
     result = await db.execute(query)
     product = result.scalar_one_or_none()
     
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
+    
+    # Fetch Custom Fields
+    stmt = select(CustomFieldValue).where(
+        CustomFieldValue.entity_type == CustomEntity.PRODUCT,
+        CustomFieldValue.entity_id == str(product.id)
+    )
+    result = await db.execute(stmt)
+    custom_values = result.scalars().all()
+    
+    # Map to simple dict
+    cf_data = {str(cv.field_id): cv.value.get("value") for cv in custom_values if cv.value}
+    product.custom_fields = cf_data
     
     return product
 
@@ -473,33 +495,40 @@ async def update_product(
         setattr(product, field, value)
     
     # Update Custom Fields (Delete All & Re-insert strategy for simplicity)
+    # Update Custom Fields (Delete All & Re-insert strategy)
     if custom_fields_data is not None:
         from sqlalchemy import delete
         # 1. Delete existing
-        await db.execute(delete(ProductCustomFieldValue).where(ProductCustomFieldValue.product_id == product_id))
+        await db.execute(
+            delete(CustomFieldValue).where(
+                CustomFieldValue.entity_type == CustomEntity.PRODUCT,
+                CustomFieldValue.entity_id == str(product.id)
+            )
+        )
         
         # 2. Insert new
         for field_id, value in custom_fields_data.items():
-            str_val = str(value) if value is not None else ""
-            cf = ProductCustomFieldValue(
-                product_id=product.id,
-                field_id=field_id,
-                value=str_val
+            cf = CustomFieldValue(
+                entity_type=CustomEntity.PRODUCT,
+                entity_id=str(product.id),
+                field_id=int(field_id),
+                value={"value": value}
             )
             db.add(cf)
     
-    await db.commit()
     await db.commit()
     
     # Reload product with all relationships
     query = select(Product).where(Product.id == product_id).options(
         selectinload(Product.variants),
         selectinload(Product.images),
-        selectinload(Product.options),
-        selectinload(Product.custom_field_values)
+        selectinload(Product.options)
     )
     result = await db.execute(query)
     product = result.scalar_one()
+    
+    # Use input data for custom_fields since we just saved it (or fetch if preferred)
+    product.custom_fields = custom_fields_data if custom_fields_data is not None else {}
     
     return product
 

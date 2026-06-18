@@ -975,3 +975,601 @@ Facebook Pixel: حقل لوضع "معرّف البكسل" الخاص بفيسب�
 قنوات البيع المتقدمة: أدوات التوسع والانتشار.
 نقاط البيع: دمج العالم الرقمي مع الواقعي.
 وأخيراً، الإعدادات: الأساس الذي يقوم عليه كل شيء.
+
+
+
+
+	اريد منك ان تقوم بتنفيذه هذه المهمه بالكامل 
+
+
+Comprehensive Achievement Report & Verification Protocol
+Objective:
+Generate a detailed completion report documenting all work accomplished in this task, remaining items, and provide step-by-step verification procedures for quality assurance.
+
+Part 1: Detailed Achievement Documentation
+1. Executive Summary
+Provide a high-level overview:
+
+Total tasks completed: [X out of Y]
+Overall progress increase: [From X% to Y%]
+Time spent: [Actual hours]
+Modules affected: [List modules]
+Critical achievements: [Top 3-5 accomplishments]
+2. Completed Work Breakdown
+For each completed task/feature, document:
+
+Feature: [Feature Name]
+Module: [Module Name]
+Priority: [Critical/High/Medium/Low]
+
+✅ What was completed:
+- [Detailed description of implementation]
+- [Technologies/libraries used]
+- [Design patterns applied]
+
+📁 Files Created/Modified:
+- Path: /path/to/file.js
+  Changes: [Brief description]
+- Path: /path/to/component.tsx
+  Changes: [Brief description]
+
+🗄️ Database Changes:
+- Tables created: [table names]
+- Tables modified: [table names with fields added/changed]
+- Migrations created: [migration file names]
+- Indexes added: [index details]
+
+🔌 API Endpoints Created/Modified:
+- POST /api/admin/payment-methods
+  Purpose: [description]
+  Request body: [structure]
+  Response: [structure]
+- [Additional endpoints...]
+
+🎨 UI Components:
+- Component name: [name]
+  Location: [path]
+  Features: [list features]
+  Responsive: [Yes/No]
+
+🔒 Security Implementations:
+- [List security measures added]
+
+📝 Code Examples:
+```javascript
+// Key implementation snippet
+[Show important code if applicable]
+Integration Points:
+
+Integrates with: [other modules/services]
+Dependencies: [list dependencies]
+
+### 3. Module-Specific Completion Report
+
+#### 💳 Payment System Module
+
+**Completed Components:**
+| Component | Status | Completion % | Notes |
+|-----------|--------|--------------|-------|
+| Payment Gateway Configuration UI | ✅ Complete | 100% | Supports multiple gateways |
+| Payment Methods CRUD | ✅ Complete | 100% | Full admin interface |
+| Transaction Logs | ✅ Complete | 100% | With filtering & export |
+| Refund Management | ⚠️ Partial | 70% | Missing bulk refunds |
+| Webhook Handlers | ❌ Pending | 0% | Not started |
+
+**Technical Details:**
+- Database tables created: [list with schema]
+- API endpoints: [list all]
+- Frontend pages: [list all]
+- Integration status: [description]
+
+#### 🚚 Logistics & Shipping Module
+
+[Same detailed format as Payment System]
+
+#### [Other Affected Modules]
+
+[Continue for each module worked on]
+
+---
+
+## Part 2: Remaining Work Analysis
+
+### 1. Incomplete Tasks Inventory
+
+For **each remaining task**, provide:
+
+Task: [Task Name] Module: [Module Name] Current Status: [Not Started / 25% / 50% / 75%] Priority: [Critical/High/Medium/Low]
+
+❌ What's Missing:
+
+[Specific missing feature/functionality]
+[Required components]
+📋 Requirements to Complete:
+
+[Detailed requirements]
+🛠️ Estimated Effort:
+
+Time: [X hours/days]
+Complexity: [Low/Medium/High]
+Blockers: [Any dependencies or blockers]
+📌 Recommended Next Steps:
+
+[Step 1]
+[Step 2]
+[Step 3]
+
+### 2. Dependency Map
+Create a visual or textual dependency tree:
+To complete Feature X, we need: ├── Feature Y (completed ✅) ├── Feature Z (pending ❌) │ ├── Sub-feature Z1 (pending ❌) │ └── Sub-feature Z2 (completed ✅) └── External Integration A (pending ❌)
+
+
+### 3. Risk Assessment
+Identify potential issues:
+- **Technical Risks**: [List risks in completed work]
+- **Integration Risks**: [Potential integration issues]
+- **Security Risks**: [Security concerns to address]
+- **Performance Risks**: [Scalability or performance concerns]
+
+---
+
+## Part 3: Comprehensive Verification Protocol
+
+### 🔍 Quality Assurance Checklist
+
+For **each completed feature**, provide **detailed step-by-step verification instructions**:
+
+---
+
+#### Verification Protocol Template:
+
+Feature: [Feature Name] Module: [Module]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 🧪 TEST CASE #1: [Test Case Name] ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Objective: [What this test verifies] Priority: [Critical/High/Medium/Low]
+
+📝 Pre-requisites:
+
+[Required setup/data]
+[User roles needed]
+[System state required]
+🔢 Step-by-Step Verification:
+
+Step 1: [Action] → How: [Detailed instructions] → Where: [URL/Location: /admin/payments/methods] → Expected Result: [What should happen] → Screenshot Reference: [If applicable]
+
+Step 2: [Action] → How: [Detailed instructions] → Input Data: • Field 1: [Value] • Field 2: [Value] → Expected Result: [What should happen]
+
+Step 3: [Validation] → Check: [What to verify] → Expected Outcome: [Specific expected result] → Where to Verify: [Database/UI/API/Logs]
+
+✅ Success Criteria:
+
+[Criterion 1]
+[Criterion 2]
+[Criterion 3]
+❌ Common Issues to Check:
+
+[Potential issue 1 and how to identify it]
+[Potential issue 2 and how to identify it]
+🗄️ Database Verification: SQL Query to run:
+
+CopySELECT * FROM payment_methods WHERE id = [test_id];
+-- Expected result: [description]
+🔌 API Verification: Request:
+
+Copycurl -X POST https://your-domain.com/api/admin/payment-methods \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Test Gateway",
+    "type": "stripe"
+  }'
+Expected Response:
+
+Copy{
+  "success": true,
+  "data": { ... }
+}
+📊 Log Verification:
+
+Check logs at: [log location]
+Expected log entries: [description]
+⚠️ Edge Cases to Test:
+
+[Edge case 1] → How to test: [steps] → Expected behavior: [description]
+[Edge case 2] → How to test: [steps] → Expected behavior: [description]
+
+---
+
+#### Example: Payment Gateway Configuration Verification
+
+Feature: Payment Gateway Configuration Module: Payment System
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 🧪 TEST CASE #1: Add New Payment Gateway ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Objective: Verify admin can successfully add and configure a new payment gateway
+
+📝 Pre-requisites:
+
+Logged in as admin user
+At least one payment gateway type available in the system
+Test API credentials for Stripe/PayPal sandbox
+🔢 Step-by-Step Verification:
+
+Step 1: Navigate to Payment Methods → How: Click on "Settings" → "Payment Methods" in admin sidebar → Where: URL should be /admin/settings/payment-methods → Expected Result: • Page loads successfully • "Add Payment Method" button is visible • Existing payment methods are listed (if any)
+
+Step 2: Click Add Payment Method → How: Click the "Add Payment Method" or "+ New Gateway" button → Expected Result: • Modal or new page opens • Form displays with required fields: ✓ Gateway Name (text input) ✓ Gateway Type (dropdown: Stripe, PayPal, etc.) ✓ Status (toggle: Active/Inactive) ✓ API Credentials section
+
+Step 3: Fill in Gateway Details → How: Enter the following test data → Input Data: • Gateway Name: "Stripe Test Gateway" • Gateway Type: Select "Stripe" • Status: Toggle to "Active" • API Public Key: "pk_test_xxxxxxxxxxxx" • API Secret Key: "sk_test_xxxxxxxxxxxx" • Webhook Secret: "whsec_xxxxxxxxxxxx" → Expected Result: • All fields accept input without errors • Real-time validation shows success indicators (green checkmarks) • Password field masks the secret key
+
+Step 4: Submit Form → How: Click "Save" or "Create Gateway" button → Expected Result: • Form submits without errors • Success message appears: "Payment gateway created successfully" • Redirects to payment methods list • New gateway appears in the list
+
+Step 5: Verify Gateway in List → Check: New gateway is displayed with: • Correct name "Stripe Test Gateway" • Status badge showing "Active" (green) • Gateway type icon/label "Stripe" • Action buttons (Edit, Delete, Test) → Expected Outcome: All information matches what was entered
+
+✅ Success Criteria:
+
+Gateway created without errors
+Data persisted correctly in database
+Gateway appears in list with correct information
+Status toggle works (can activate/deactivate)
+Credentials are encrypted in database
+❌ Common Issues to Check:
+
+Form validation errors if required fields are empty
+Duplicate gateway name should be rejected with clear error
+API credentials should be validated format (not necessarily connection)
+Inactive gateways should not process payments (check in checkout)
+🗄️ Database Verification:
+
+Copy-- Check if gateway was created
+SELECT 
+  id, 
+  name, 
+  gateway_type, 
+  is_active, 
+  created_at,
+  LENGTH(api_secret_key) as secret_length -- Should be encrypted (longer than input)
+FROM payment_gateways 
+WHERE name = 'Stripe Test Gateway';
+
+-- Expected result: 
+-- 1 row with is_active = true
+-- secret_length > 50 (encrypted)
+🔌 API Verification:
+
+Copy# Test GET endpoint
+curl -X GET https://your-domain.com/api/admin/payment-gateways \
+  -H "Authorization: Bearer YOUR_ADMIN_TOKEN"
+
+# Expected Response should include:
+{
+  "success": true,
+  "data": [
+    {
+      "id": "uuid",
+      "name": "Stripe Test Gateway",
+      "gateway_type": "stripe",
+      "is_active": true,
+      "api_public_key": "pk_test_xxxx",
+      "api_secret_key": "***hidden***", // Should be masked
+      "created_at": "2026-02-22T..."
+    }
+  ]
+}
+📊 Log Verification:
+
+Check application logs at: /var/log/app/admin.log
+Expected log entries: ✓ "Payment gateway created: Stripe Test Gateway by admin@example.com" ✓ "Encrypted API credentials for gateway ID: xxxx" ✓ No error messages
+⚠️ Edge Cases to Test:
+
+Duplicate Gateway Name → How: Try to create another gateway with same name → Expected: Error message "Gateway name already exists"
+
+Invalid API Credentials Format → How: Enter "invalid_key" as public key → Expected: Validation error "Invalid Stripe public key format"
+
+Deactivate Gateway → How: Toggle status to inactive → Expected: • Status changes to "Inactive" (gray badge) • Gateway not available in customer checkout • Database is_active = false
+
+Delete Gateway with Existing Transactions → How: Try to delete gateway that has processed payments → Expected: • Warning message or soft delete • "Cannot delete gateway with existing transactions. Deactivate instead?"
+
+Test Connection (if available) → How: Click "Test Connection" button → Expected: • Makes test API call to payment provider • Shows success/failure message • Logs test result
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 🧪 TEST CASE #2: Edit Existing Payment Gateway ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[Follow same detailed format...]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 🧪 TEST CASE #3: Payment Gateway Integration Test ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[Testing actual payment processing...]
+
+
+---
+
+### Verification Checklist by Category
+
+#### 🎨 Frontend Verification
+
+For each UI component:
+Component: [Component Name]
+
+Visual Checks: □ Responsive on desktop (1920x1080, 1366x768) □ Responsive on tablet (768x1024) □ Responsive on mobile (375x667, 414x896) □ All buttons are properly styled and clickable □ Form fields have proper labels and placeholders □ Error states display correctly (red borders, error messages) □ Success states display correctly (green indicators, success messages) □ Loading states show spinners/skeletons □ Icons and images load correctly □ Text is readable (proper contrast, font sizes) □ Proper spacing and alignment □ Consistent with design system
+
+Functional Checks: □ Form validation works (client-side) □ Required field indicators are visible □ Submit button disabled during processing □ Error messages are user-friendly □ Success messages appear after actions □ Navigation works correctly □ Breadcrumbs/back buttons function □ Search/filter features work □ Pagination works □ Sort functionality works □ Modals open and close properly □ Dropdowns work correctly □ Date pickers function properly
+
+Accessibility Checks: □ Tab navigation works in logical order □ Focus indicators are visible □ ARIA labels present where needed □ Color contrast meets WCAG standards □ Works with screen readers (if applicable) □ Keyboard shortcuts work (if implemented)
+
+Browser Compatibility: □ Chrome (latest) □ Firefox (latest) □ Safari (latest) □ Edge (latest)
+
+Performance Checks: □ Page loads in < 3 seconds □ No console errors □ No console warnings (or documented if unavoidable) □ Images optimized (lazy loading if applicable) □ Smooth animations (60fps)
+
+
+#### 🔌 Backend/API Verification
+
+For each API endpoint:
+Endpoint: [METHOD] /api/path Module: [Module Name]
+
+Authentication & Authorization: □ Requires valid JWT token □ Rejects expired tokens (401) □ Rejects invalid tokens (401) □ Checks user permissions (403 if unauthorized) □ Rate limiting applied (if applicable)
+
+Request Validation: □ Validates request body schema □ Returns 400 with clear error for invalid data □ Handles missing required fields □ Validates data types □ Validates string lengths/ranges □ Sanitizes inputs (XSS prevention) □ Validates file uploads (if applicable)
+
+Business Logic: □ Performs intended operation correctly □ Handles edge cases appropriately □ Prevents duplicate operations (if applicable) □ Implements proper transaction handling □ Rollback on errors (if multi-step)
+
+Response: □ Returns correct HTTP status codes □ Response matches documented schema □ Includes appropriate data □ Error responses are descriptive □ Response time < 500ms (or acceptable for operation)
+
+Database Operations: □ Data persisted correctly □ Relationships maintained □ Constraints enforced □ Indexes used efficiently (check query plan) □ No N+1 queries □ Proper use of transactions
+
+Security: □ SQL injection prevention (parameterized queries) □ XSS prevention (input sanitization) □ CSRF protection (if applicable) □ Sensitive data encrypted □ Passwords hashed (bcrypt/argon2) □ API keys not exposed in logs/responses □ Proper CORS configuration
+
+Error Handling: □ Try-catch blocks present □ Errors logged appropriately □ User-friendly error messages returned □ Stack traces not exposed in production □ Graceful degradation
+
+Testing Commands:
+
+Success case
+curl -X [METHOD] https://domain.com/api/path
+-H "Authorization: Bearer TOKEN"
+-H "Content-Type: application/json"
+-d '{ "valid": "data" }' Expected: 200/201 with correct response
+
+Missing auth
+curl -X [METHOD] https://domain.com/api/path Expected: 401 Unauthorized
+
+Invalid data
+curl -X [METHOD] https://domain.com/api/path
+-H "Authorization: Bearer TOKEN"
+-d '{ "invalid": "data" }' Expected: 400 Bad Request with error details
+
+Unauthorized user
+curl -X [METHOD] https://domain.com/api/path
+-H "Authorization: Bearer NON_ADMIN_TOKEN" Expected: 403 Forbidden
+
+
+#### 🗄️ Database Verification
+
+Table: [table_name]
+
+Schema Verification: □ Table exists in database □ All required columns present □ Correct data types □ Proper default values □ NOT NULL constraints where needed □ UNIQUE constraints where needed □ CHECK constraints (if applicable) □ Foreign key relationships correct □ Indexes created on: □ Primary key □ Foreign keys □ Frequently queried columns □ Columns used in WHERE clauses □ Columns used in JOINs
+
+Data Integrity: □ Sample data inserts successfully □ Foreign key constraints enforced □ Cascade deletes work (if configured) □ Timestamps auto-populate (created_at, updated_at) □ Soft deletes work (if implemented) □ Unique constraints prevent duplicates
+
+Verification Queries: -- Check table structure DESCRIBE [table_name]; -- or \d [table_name] -- PostgreSQL
+
+-- Check indexes SHOW INDEXES FROM [table_name];
+
+-- Check constraints SELECT * FROM information_schema.table_constraints WHERE table_name = '[table_name]';
+
+-- Check foreign keys SELECT * FROM information_schema.key_column_usage WHERE table_name = '[table_name]';
+
+-- Test insert INSERT INTO [table_name] (col1, col2) VALUES ('test1', 'test2');
+
+-- Test query performance EXPLAIN ANALYZE SELECT * FROM [table_name] WHERE frequently_queried_col = 'value'; -- Should use index, not full table scan
+
+-- Test relationships SELECT t1., t2. FROM [table_name] t1 LEFT JOIN [related_table] t2 ON t1.fk_id = t2.id;
+
+
+#### 🔐 Security Verification
+
+Feature: [Feature Name]
+
+Security Checklist: □ Input validation on all user inputs □ Output encoding to prevent XSS □ SQL injection prevention (ORM/parameterized queries) □ CSRF tokens on state-changing operations □ Authentication required for protected routes □ Authorization checks for role-based access □ Sensitive data encrypted at rest □ Sensitive data encrypted in transit (HTTPS) □ API keys/secrets not in source code □ Environment variables used for config □ Password complexity requirements enforced □ Password hashing with strong algorithm □ Session management secure (httpOnly, secure cookies) □ Rate limiting on authentication endpoints □ Account lockout after failed attempts □ Audit logging for sensitive operations □ No sensitive data in logs □ No sensitive data in error messages □ File upload validation (type, size) □ File upload virus scanning (if applicable) □ Proper CORS configuration □ Security headers set (CSP, X-Frame-Options, etc.)
+
+PCI DSS Considerations (for payment processing): □ Never store full card numbers □ Never store CVV/CVC □ Use payment gateway tokenization □ PCI-compliant hosting (if applicable) □ Regular security audits planned
+
+
+#### 🔗 Integration Verification
+
+Integration: [System A] ↔️ [System B]
+
+Connectivity: □ API endpoints accessible □ Authentication works □ SSL/TLS certificate valid □ Network connectivity stable
+
+Data Flow: □ Data sent in correct format □ Data received correctly □ Data transformations accurate □ Mapping between systems correct
+
+Error Handling: □ Handles API downtime gracefully □ Retries failed requests (with backoff) □ Timeout handling implemented □ Error logging comprehensive □ User notified of integration failures
+
+Webhooks (if applicable): □ Webhook endpoint accessible (public URL) □ Webhook signature verification implemented □ Webhook payload parsing correct □ Idempotency handling (duplicate events) □ Failed webhook retry logic
+
+Test Scenarios:
+
+Successful Integration □ [Steps to test successful flow]
+
+External System Down □ [Steps to simulate and verify handling]
+
+Network Timeout □ [Steps to test timeout handling]
+
+Invalid Response Format □ [Steps to test error handling]
+
+
+---
+
+## Part 4: Summary & Recommendations
+
+### 1. Achievement Summary
+📊 Overall Statistics:
+
+Total Features Completed: [X]
+Total API Endpoints Created: [X]
+Total Database Tables Created/Modified: [X]
+Total Frontend Components Created: [X]
+Total Lines of Code: [~X]
+Total Files Created/Modified: [X]
+🎯 Completion by Module:
+
+Payment System: [X%] (+Y% from start)
+Logistics System: [X%] (+Y% from start)
+[Other modules...]
+⏱️ Time Tracking:
+
+Estimated Time: [X hours]
+Actual Time: [Y hours]
+Variance: [+/- Z hours]
+
+### 2. Quality Metrics
+Code Quality:
+
+Test Coverage: [X%] (target: 80%)
+Code Complexity: [Low/Medium/High]
+Documentation: [X% of functions documented]
+Code Review Status: [Pending/Completed]
+Performance:
+
+Average API Response Time: [Xms]
+Database Query Performance: [Good/Needs Optimization]
+Frontend Load Time: [Xs]
+Security:
+
+Security Issues Found: [X]
+Security Issues Resolved: [Y]
+Vulnerabilities: [None/Low/Medium/High]
+
+### 3. Recommendations
+
+#### Immediate Actions Required:
+1. [Critical action 1]
+   - Why: [Reason]
+   - Impact if not done: [Consequence]
+   
+2. [Critical action 2]
+
+#### Next Sprint Priorities:
+1. [Priority 1]
+2. [Priority 2]
+3. [Priority 3]
+
+#### Technical Debt:
+- [Technical debt item 1]
+  - Impact: [Low/Medium/High]
+  - Effort to fix: [X hours]
+  
+#### Improvements Suggested:
+- [Improvement 1]
+- [Improvement 2]
+
+#### Dependencies & Blockers:
+- [External dependency 1]
+- [Blocker 1 - needs resolution]
+
+---
+
+## Part 5: Documentation Links
+
+Provide links or references to:
+- [ ] API documentation (Swagger/Postman collection)
+- [ ] Database schema diagrams
+- [ ] Component documentation (Storybook/similar)
+- [ ] User guides for new features
+- [ ] Deployment notes
+- [ ] Environment configuration guide
+- [ ] Troubleshooting guide
+
+---
+
+## 📋 Final Deliverable Format
+
+Please structure the report as:
+
+1. **Executive Summary** (1-2 pages)
+   - Quick overview for stakeholders
+   
+2. **Detailed Achievement Report** (Technical)
+   - Complete breakdown of work done
+   
+3. **Verification Manual** (QA Guide)
+   - Step-by-step testing procedures
+   
+4. **Remaining Work Plan** (Roadmap)
+   - What's next with priorities
+   
+5. **Appendices**
+   - Code snippets
+   - Database schemas
+   - API contracts
+   - Screenshots
+
+---
+
+**Important Notes:**
+- Be extremely detailed in verification steps - assume the tester has no prior knowledge
+- Include actual commands, SQL queries, and curl requests
+- Provide expected vs actual result comparisons
+- Document any known issues or limitations
+- Include screenshots or describe visual elements where helpful
+- Make the verification steps reproducible by anyone
+
+**Format:** Please provide this report in a well-structured markdown document with clear sections, tables, code blocks, and checklists.
+
+---
+
+
+| Refund Management | ❌ Pending | 0% | Not y
+
+Component | Status | Completion % | Notes |
+|-----------|--------|--------------|-------|
+| Aramex Provider Setup | ⚠️ Partial | 60% | Scaffolded in `aramex.py` |
+| Shipping Services Logic| ⚠️ Partial | 50% | `services.py` routing pending |
+| Rates Calculation UI | ⚠️ Partial | 20% | Template created `rates.html` |
+| Driver Management | ❌ Pending | 0% | Not yet stated |
+
+❌ **What's Missing**:
+- Parsing the real-time API response from Aramex locally and persisting Airway Bills (AWB).
+- Completing the frontend UI loop for choosing Aramex delivery times in `rates.html`.
+
+📋 **Requirements to Complete**:
+- Test credentials from the Aramex sandbox.
+- Finalizing `app/modules/logistics/providers/aramex.py`.
+
+🛠️ **Estimated Effort**:
+- **Time**: 6-8 hours
+- **Complexity**: High
+- **Blockers**: Awaiting sandbox account activation.
+
+📌 **Recommended Next Steps**:
+1. Integrate AWB creation endpoint.
+2. Link the checkout cart data to weight calculation.
+3. Update `rates.html` to fetch dynamically from API.
+
+
+**Task 2: Dynamic Webhook Handlers**
+**Module**: Payment System
+**Current Status**: 40%
+**Priority**: Critical
+
+❌ **What's Missing**:
+- Strict verification logic for Moyasar / Stripe webhook signatures to prevent fraud.
+- Actioning the order status dynamically upon receiving `paid` vs `failed` state.
+
+📋 **Requirements to Complete**:
+- Implement signature verification helper.
+- Ensure Idempotency (prevent processing exact same webhook twice).
+
+🛠️ **Estimated Effort**:
+- **Time**: 5 hours
+- **Complexity**: High
+
+📌 **Recommended Next Steps**:
+1. Write HMAC validation middleware.
+2. Connect `payment_intent.succeeded` event to complete internal `Order` logic.
+
+### 2. Dependency Map
+─ Webhook Handlers (pending ❌)
+└── Logistics Integration (pending ❌)
+    ├── Aramex Auth Service (completed ✅)
+    ├── Live Rates Calculation (pending ❌)
+    └── AWB Generation (pending ❌)
+```

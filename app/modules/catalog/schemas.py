@@ -25,7 +25,6 @@ class CategoryBase(BaseModel):
     sort_order: int = 0
     parent_id: Optional[str] = None
     seo_title: Optional[str] = Field(None, max_length=255)
-    seo_title: Optional[str] = Field(None, max_length=255)
     seo_description: Optional[str] = Field(None, max_length=512)
     is_dynamic: bool = False
     rules: Optional[str] = None # JSON string
@@ -75,7 +74,7 @@ class CategoryTreeItem(CategoryResponse):
     children: List['CategoryTreeItem'] = []
 
 # Update forward reference for recursive schema
-CategoryTreeItem.update_forward_refs()
+CategoryTreeItem.model_rebuild()
 
 
 # ----------------------------------------------------------------------
@@ -248,7 +247,7 @@ class ProductResponse(ProductBase):
     variants: List[ProductVariantResponse] = Field(default_factory=list)
     images: List[ProductImageResponse] = Field(default_factory=list)
     options: List[ProductOptionResponse] = Field(default_factory=list)
-    custom_field_values: List[ProductCustomFieldValueResponse] = Field(default_factory=list)
+    custom_fields: Dict[str, Any] = Field(default_factory=dict)
 
     class Config:
         from_attributes = True

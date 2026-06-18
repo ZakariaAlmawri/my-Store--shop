@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}إعدادات طلب التقييم{% endblock %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col">
+        <h2 class="h3 mb-0 text-gray-800">طلب التقييم تلقائياً</h2>
+        <p class="text-muted mb-0">تفعيل وجدولة رسائل طلب التقييم للعملاء بعد استلام طلباتهم.</p>
+    </div>
+    <div class="col-auto">
+        <button type="button" class="btn btn-primary shadow-sm" onclick="saveSettings()">
+            <i class="fas fa-save fa-sm text-white-50 me-1"></i> حفظ الإعدادات
+        </button>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Left column: Settings -->
+    <div class="col-lg-8">
+        <div class="card shadow mb-4 border-left-success">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-success">إعدادات الأتمتة</h6>
+                <div class="custom-control custom-switch">
+                    <input type="checkbox" class="custom-control-input" id="isEnabled">
+                    <label class="custom-control-label" for="isEnabled">تفعيل التذكير التلقائي</label>
+                </div>
+            </div>
+            <div class="card-body">
+                <form id="reviewRequestForm">
+                    <div class="form-group mb-4">
+                        <div class="custom-control custom-checkbox border rounded p-3 bg-light">
+                            <input type="checkbox" class="custom-control-input" id="includeProductLinks" checked>
+                            <label class="custom-control-label font-weight-bold" for="includeProductLinks">
+                                تضمين روابط التقييم المباشر للمنتجات
+                            </label>
+                            <small class="form-text text-muted mt-2">
+                                في حال التفعيل، ستتضمن رسالة طلب التقييم قائمة بالمنتجات مع زر تقييم لكل منتج لزيادة
+                                احتمالية تقييم العميل للمنتجات الفردية.
+                            </small>
+                        </div>
+                    </div>
+
+                    <h5 class="mb-3">توقيت وإرسال الرسالة <i class="fas fa-paper-plane text-muted"></i></h5>
+
+                    <div class="border rounded p-3 mb-3 bg-white">
+                        <div class="row align-items-center mb-3">
+                            <div class="col-md-5">
+                                <label for="sendAfterDays" class="font-weight-bold">تأخير الإرسال (بالأيام)</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="sendAfterDays" min="0" max="30"
+                                        value="7">
+                                    <div class="input-group-append">
+                                        <span class="input-group-text">أيام بعد التسليم</span>
+                                    </div>
+                                </div>
+                                <small class="text-muted d-block mt-1">اختر 0 للإرسال فور توصيل الطلب مباشرة.</small>
+                            </div>
+                            <div class="col-md-7">
+                                <label for="templateId" class="font-weight-bold">قالب الرسالة</label>
+                                <select class="form-control" id="templateId">
+                                    <option value="">اختر القالب...</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info py-2 px-3 mb-0" style="font-size: 0.9em;">
+                            <i class="fas fa-info-circle me-1"></i> يتم إنشاء روابط التقييم بتشفير آمن (HMAC) وتنتهي
+                            صلاحيتها بعد 30 يوماً لحماية منصتك.
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right column: Stats -->
+    <div class="col-lg-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-success">إحصائيات التقييمات (آخر 30 يوم)</h6>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4 mt-2">
+                    <div class="chart-pie pt-4 pb-2" style="height: 120px; position:relative;">
+                        <canvas id="reviewsChart"></canvas>
+                        <div style="position:absolute; top:40%; left:0; right:0; text-align:center;">
+                            <h3 class="mb-0 text-gray-800 font-weight-bold">4.8</h3>
+                            <div class="text-warning small text-nowrap">
+                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                                    class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>الرسائل المرسلة:</span>
+                    <strong class="text-primary" id="statSent">0</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>التقييمات المضافة:</span>
+                    <strong class="text-success" id="statReviews">0</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>نسبة التجاوب:</span>
+                    <strong class="text-info" id="statConversion">0%</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Load config on page init
+    document.addEventListener("DOMContentLoaded", async () => {
+        await loadTemplates();
+        await loadSettings();
+        initChart();
+    });
+
+    function initChart() {
+        const ctx = document.getElementById('reviewsChart');
+        if (!ctx) return;
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ["5 نجوم", "4 نجوم", "3 نجوم وما دون"],
+                datasets: [{
+                    data: [70, 20, 10],
+                    backgroundColor: ['#1cc88a', '#36b9cc', '#e74a3b'],
+                    hoverBackgroundColor: ['#17a673', '#2c9faf', '#e74a3b'],
+                    hoverBorderColor: "rgba(234, 236, 244, 1)",
+                }],
+            },
+            options: {
+                maintainAspectRatio: false,
+                cutout: '75%',
+                plugins: {
+                    legend: { display: false }
+                }
+            },
+        });
+    }
+
+    async function loadTemplates() {
+        try {
+            const response = await fetch('/api/settings/notifications/templates');
+            if (response.ok) {
+                const templates = await response.json();
+                const select = document.getElementById('templateId');
+                templates.forEach(t => {
+                    const option = document.createElement('option');
+                    option.value = t.id;
+                    option.textContent = `[${t.channel}] ${t.message_template_ar?.substring(0, 30) || 'قالب بدون محتوى'}...`;
+                    select.appendChild(option);
+                });
+            }
+        } catch (e) {
+            console.error("Error loading templates", e);
+        }
+    }
+
+    async function loadSettings() {
+        try {
+            const response = await fetch('/api/settings/review-requests');
+            if (response.ok) {
+                const config = await response.json();
+
+                document.getElementById('isEnabled').checked = config.is_enabled || false;
+                document.getElementById('includeProductLinks').checked = config.include_product_specific_links ?? true;
+                if (config.send_after_delivery_days !== null) document.getElementById('sendAfterDays').value = config.send_after_delivery_days;
+                if (config.template_id) document.getElementById('templateId').value = config.template_id;
+            }
+        } catch (error) {
+            console.error("Error fetching config:", error);
+            showToast("حدث خطأ أثناء تحميل الإعدادات.", "error");
+        }
+    }
+
+    async function saveSettings() {
+        const payload = {
+            is_enabled: document.getElementById('isEnabled').checked,
+            include_product_specific_links: document.getElementById('includeProductLinks').checked,
+            send_after_delivery_days: parseInt(document.getElementById('sendAfterDays').value),
+            template_id: document.getElementById('templateId').value ? parseInt(document.getElementById('templateId').value) : null,
+        };
+
+        try {
+            const response = await fetch('/api/settings/review-requests', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+                showToast("تم حفظ الإعدادات بنجاح!", "success");
+            } else {
+                throw new Error("API Error");
+            }
+        } catch (error) {
+            showToast("حدث خطأ أثناء حفظ الإعدادات.", "error");
+        }
+    }
+</script>
+{% endblock %}

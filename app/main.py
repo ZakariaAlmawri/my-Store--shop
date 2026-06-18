@@ -1,34 +1,121 @@
+"""
+Enterprise Store Platform — Application Entry Point
+Slim configuration: app creation, middleware, routing, startup.
+All seed/startup logic lives in app/startup.py.
+"""
 import asyncio
 import sys
 
-# FIX: Windows Selector Event Loop Policy for preventing freezes with SQLAlchemy/aiosqlite
-if sys.platform == 'win32':
-    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
-
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-# Import Routers
+from app.core.config import settings
+from app.core.startup_checks import verify_production_secrets
+
+# ── Startup Validation ────────────────────────────────────────────────────
+verify_production_secrets()
+
+# ── Import Routers ────────────────────────────────────────────────────────
 from app.modules.auth.routes import router as auth_router
 from app.modules.inventory.routes import router as inventory_router
 from app.modules.sales.routes import router as sales_router
 from app.modules.settings.routes import router as settings_router
 from app.modules.catalog.routes import router as catalog_router
 from app.modules.customers.routes import router as customers_router
-from app.modules.marketing.routes import router as marketing_router
+from app.modules.marketing.routes import router as marketing_router, page_router as marketing_page_router
+from app.modules.loyalty.routes import router as loyalty_router, page_router as loyalty_page_router
+from app.modules.store.routes import page_router as store_page_router, router as store_api_router, root_router as store_root_router
+from app.modules.storefront.routes import router as storefront_router
+from app.modules.analytics.routes import router as analytics_router
+from app.modules.payments.routes import router as payments_router
+from app.modules.logistics.routes import router as logistics_router
+from app.modules.zatca.routes import router as zatca_router
+from app.modules.invoices.routes import router as invoices_router
 
+# ── App Creation ──────────────────────────────────────────────────────────
 app = FastAPI(title="Enterprise Store Platform", version="2.0.0")
 
-# Add Middleware
-from app.middlewares.maintenance import MaintenanceMiddleware
-app.add_middleware(MaintenanceMiddleware)
+# ── Rate Limiter & Exceptions ─────────────────────────────────────────────
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from app.core.rate_limit import limiter
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from app.core.exceptions import global_exception_handler, http_exception_handler, validation_exception_handler
 
-# Mount Static
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+app.add_exception_handler(Exception, global_exception_handler)
+app.add_exception_handler(StarletteHTTPException, http_exception_handler)
+app.add_exception_handler(RequestValidationError, validation_exception_handler)
+
+# ── Middleware ────────────────────────────────────────────────────────────
+from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.sessions import SessionMiddleware
+from app.middlewares.maintenance import MaintenanceMiddleware
+from app.middlewares.settings_context import StoreSettingsMiddleware
+from app.core.currency_middleware import CurrencyMiddleware
+from app.middlewares.security_headers import SecurityHeadersMiddleware
+from app.middlewares.csrf import CSRFMiddleware
+from app.middlewares.csrf import CSRFMiddleware
+from app.middlewares.correlation import CorrelationIdMiddleware
+from app.middlewares.force_password_change import ForcePasswordChangeMiddleware
+from app.middlewares.session_timeout import SessionTimeoutMiddleware
+from slowapi.errors import RateLimitExceeded
+from slowapi import _rate_limit_exceeded_handler
+from app.core.rate_limit import limiter
+
+
+
+
+# Note: Middlewares execute in reverse order of addition. The last added runs first.
+# Session must be below CSRF so that CSRF can read request.session.
+app.add_middleware(MaintenanceMiddleware)
+app.add_middleware(MaintenanceMiddleware)
+app.add_middleware(StoreSettingsMiddleware)
+app.add_middleware(CurrencyMiddleware)
+
+# Enforce password change for users with default passwords
+app.add_middleware(ForcePasswordChangeMiddleware)
+
+
+# Cross-Site Request Forgery Protection (Executes after Session is loaded)
+app.add_middleware(CSRFMiddleware, secret=settings.csrf_secret)
+
+# Session Timeout (Executes after Session is loaded)
+app.add_middleware(SessionTimeoutMiddleware)
+
+app.add_middleware(SessionMiddleware, 
+                   secret_key=settings.session_secret_key,
+                   https_only=settings.cookie_secure,
+                   same_site=settings.cookie_samesite)
+
+
+# Correlation ID (Very early in the stack so all downstream logs capture it)
+app.add_middleware(CorrelationIdMiddleware)
+
+# Security Response Headers
+app.add_middleware(SecurityHeadersMiddleware, is_production=settings.is_production())
+
+# CORS Restrictions
+app.add_middleware(CORSMiddleware,
+                   allow_origins=[origin.strip() for origin in settings.cors_origins.split(",")],
+                   allow_credentials=True,
+                   allow_methods=["*"],
+                   allow_headers=["*"])
+
+# ── Static Files ──────────────────────────────────────────────────────────
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
-# Include Routers
+# ── Exports Directory (async export job outputs) ──────────────────────────
+import os
+_exports_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "exports")
+os.makedirs(_exports_dir, exist_ok=True)
+app.mount("/exports", StaticFiles(directory=_exports_dir), name="exports")
+
+# ── Include Routers ───────────────────────────────────────────────────────
 app.include_router(auth_router)
 app.include_router(inventory_router)
 app.include_router(sales_router)
@@ -36,196 +123,61 @@ app.include_router(settings_router)
 app.include_router(catalog_router)
 app.include_router(customers_router)
 app.include_router(marketing_router)
+app.include_router(marketing_page_router)
+app.include_router(loyalty_router)
+app.include_router(loyalty_page_router)
+app.include_router(store_page_router)
+app.include_router(store_api_router)
+app.include_router(store_root_router)
+app.include_router(analytics_router)
+app.include_router(payments_router)
+app.include_router(logistics_router)
+app.include_router(storefront_router)
+app.include_router(zatca_router)
+app.include_router(invoices_router)
 
-@app.get("/")
-async def root():
+# ── Admin Redirect ────────────────────────────────────────────────────────
+@app.get("/admin")
+async def admin_redirect():
     return RedirectResponse(url="/login")
 
-from fastapi import Request
+# ── Templates ─────────────────────────────────────────────────────────────
 templates = Jinja2Templates(directory="templates")
 
 @app.get("/dashboard")
 async def main_dashboard(request: Request):
-    return templates.TemplateResponse("dashboard.html", {"request": request})
+    return templates.TemplateResponse("dashboard/index.html", {"request": request})
 
-# Startup Event (Optional: Database Check)
-from app.core.database import engine, Base, AsyncSessionLocal
+# ── Placeholder Routes (Under Development) ────────────────────────────────
+@app.get("/channels/amazon")
+async def channels_amazon(request: Request):
+    return templates.TemplateResponse("coming_soon.html", {"request": request, "page_title": "الربط مع أمازون"})
+
+@app.get("/channels/mobile-app")
+async def channels_mobile_app(request: Request):
+    return templates.TemplateResponse("coming_soon.html", {"request": request, "page_title": "تطبيق المتجر"})
+
+@app.get("/financials/wallet")
+async def financials_wallet(request: Request):
+    return templates.TemplateResponse("coming_soon.html", {"request": request, "page_title": "المحفظة"})
+
+@app.get("/financials/billing")
+async def financials_billing(request: Request):
+    return templates.TemplateResponse("coming_soon.html", {"request": request, "page_title": "الفوترة"})
+
+@app.get("/services/integrations/whatsapp")
+async def integrations_whatsapp(request: Request):
+    return templates.TemplateResponse("coming_soon.html", {"request": request, "page_title": "رسائل الوتساب"})
+
+@app.get("/services/integrations/financing")
+async def integrations_financing(request: Request):
+    return templates.TemplateResponse("coming_soon.html", {"request": request, "page_title": "التمويل"})
+
+
+# ── Startup Event ─────────────────────────────────────────────────────────
+from app.startup import run_startup
+
 @app.on_event("startup")
 async def startup():
-    async with engine.begin() as conn:
-        # Create tables if not exist (for dev convenience)
-        # Note: In Modular Monolith, Base only knows about imported models.
-        # Ideally, we should import all models here or allow migrations to handle it.
-        # For this prototype to work immediately:
-        from app.modules.inventory import models as inv_models
-        from app.modules.sales import models as sales_models
-        from app.modules.marketing import models as mkt_models
-        from app.modules.settings import models as set_models
-        from app.modules.auth import models as auth_models
-        from app.modules.catalog import models as catalog_models
-        from app.modules.customers import models as customers_models
-        await conn.run_sync(Base.metadata.create_all)
-    
-    # Seed default admin user if not exists
-    from app.modules.auth.models import User, UserRole, SecuritySettings
-    from app.core.security import get_password_hash
-    from sqlalchemy import select
-    
-    async with AsyncSessionLocal() as session:
-        stmt = select(User).where(User.username == "admin")
-        result = await session.execute(stmt)
-        admin_user = result.scalar_one_or_none()
-        
-        if not admin_user:
-            print("Creating default admin user...")
-            admin_user = User(
-                username="admin",
-                email="admin@store.com",
-                password_hash=get_password_hash("admin123"),
-                role=UserRole.ADMIN,
-                full_name="System Administrator",
-                is_active=True,
-                token_version=1
-            )
-            admin_user.security_settings = SecuritySettings()
-            session.add(admin_user)
-            await session.commit()
-            print("✅ Default admin user created successfully!")
-        else:
-            print("ℹ️  Admin user already exists, skipping seed.")
-        
-        # Seed notification templates if not exist
-        from app.modules.settings.models import NotificationTemplate, NotificationEventType, NotificationChannel
-        
-        stmt = select(NotificationTemplate)
-        result = await session.execute(stmt)
-        existing_templates = result.scalars().all()
-        
-        if not existing_templates:
-            print("📧 Seeding notification templates...")
-            templates = [
-                # SMS Templates
-                {
-                    "event_type": NotificationEventType.ORDER_CREATED,
-                    "channel": NotificationChannel.SMS,
-                    "message_template_ar": "مرحباً {customer_name}، تم استلام طلبك #{order_id} بنجاح. شكراً لثقتك بنا!",
-                    "message_template_en": "Hello {customer_name}, your order #{order_id} has been received successfully. Thank you!"
-                },
-                {
-                    "event_type": NotificationEventType.ORDER_PROCESSING,
-                    "channel": NotificationChannel.SMS,
-                    "message_template_ar": "طلبك #{order_id} قيد التجهيز الآن. سنقوم بإشعارك عند شحنه.",
-                    "message_template_en": "Your order #{order_id} is now being processed. We'll notify you when it ships."
-                },
-                {
-                    "event_type": NotificationEventType.ORDER_READY,
-                    "channel": NotificationChannel.SMS,
-                    "message_template_ar": "طلبك #{order_id} جاهز للشحن!",
-                    "message_template_en": "Your order #{order_id} is ready for shipping!"
-                },
-                {
-                    "event_type": NotificationEventType.ORDER_SHIPPED,
-                    "channel": NotificationChannel.SMS,
-                    "message_template_ar": "تم شحن طلبك #{order_id}. سيصلك قريباً!",
-                    "message_template_en": "Your order #{order_id} has been shipped. It will arrive soon!"
-                },
-                {
-                    "event_type": NotificationEventType.ORDER_COMPLETED,
-                    "channel": NotificationChannel.SMS,
-                    "message_template_ar": "تم تسليم طلبك #{order_id} بنجاح. نتمنى أن تكون راضياً عن تجربتك!",
-                    "message_template_en": "Your order #{order_id} has been delivered successfully. We hope you enjoyed your experience!"
-                },
-                {
-                    "event_type": NotificationEventType.ORDER_CANCELLED,
-                    "channel": NotificationChannel.SMS,
-                    "message_template_ar": "تم إلغاء طلبك #{order_id}. إذا كان لديك أي استفسار، يرجى التواصل معنا.",
-                    "message_template_en": "Your order #{order_id} has been cancelled. If you have any questions, please contact us."
-                },
-                
-                # WhatsApp Templates
-                {
-                    "event_type": NotificationEventType.ORDER_CREATED,
-                    "channel": NotificationChannel.WHATSAPP,
-                    "message_template_ar": "🎉 مرحباً {customer_name}!\n\nتم استلام طلبك #{order_id} بنجاح.\nسنقوم بمعالجته في أقرب وقت.\n\nشكراً لاختيارك {store_name}",
-                    "message_template_en": "🎉 Hello {customer_name}!\n\nYour order #{order_id} has been received.\nWe'll process it shortly.\n\nThank you for choosing {store_name}"
-                },
-                {
-                    "event_type": NotificationEventType.ORDER_PROCESSING,
-                    "channel": NotificationChannel.WHATSAPP,
-                    "message_template_ar": "⏳ طلبك #{order_id} قيد التجهيز\n\nنحن نعمل على تجهيز طلبك الآن.\nسنشعرك عندما يكون جاهزاً للشحن!",
-                    "message_template_en": "⏳ Your order #{order_id} is being processed\n\nWe're working on preparing your order.\nWe'll notify you when it's ready to ship!"
-                },
-                {
-                    "event_type": NotificationEventType.ORDER_READY,
-                    "channel": NotificationChannel.WHATSAPP,
-                    "message_template_ar": "✅ طلبك #{order_id} جاهز!\n\nطلبك جاهز الآن للشحن.\nسيتم إرساله قريباً.",
-                    "message_template_en": "✅ Your order #{order_id} is ready!\n\nYour order is now ready for shipping.\nIt will be sent soon."
-                },
-                {
-                    "event_type": NotificationEventType.ORDER_SHIPPED,
-                    "channel": NotificationChannel.WHATSAPP,
-                    "message_template_ar": "🚚 تم شحن طلبك #{order_id}!\n\nطلبك في الطريق إليك.\nسيصلك خلال الأيام القادمة.",
-                    "message_template_en": "🚚 Your order #{order_id} has shipped!\n\nYour order is on its way.\nIt will arrive in the coming days."
-                },
-                {
-                    "event_type": NotificationEventType.ORDER_COMPLETED,
-                    "channel": NotificationChannel.WHATSAPP,
-                    "message_template_ar": "🎁 تم تسليم طلبك #{order_id}\n\nنأمل أن تكون راضياً عن طلبك!\nشكراً لثقتك بنا.",
-                    "message_template_en": "🎁 Your order #{order_id} delivered\n\nWe hope you're satisfied with your order!\nThank you for trusting us."
-                },
-                {
-                    "event_type": NotificationEventType.ORDER_CANCELLED,
-                    "channel": NotificationChannel.WHATSAPP,
-                    "message_template_ar": "❌ تم إلغاء طلبك #{order_id}\n\nإذا كان لديك أي استفسار، لا تتردد في التواصل معنا.",
-                    "message_template_en": "❌ Your order #{order_id} cancelled\n\nIf you have any questions, don't hesitate to contact us."
-                },
-                
-                # Email Templates (disabled by default)
-                {
-                    "event_type": NotificationEventType.ORDER_CREATED,
-                    "channel": NotificationChannel.EMAIL,
-                    "is_enabled": False,
-                    "message_template_ar": "مرحباً {customer_name}، تم استلام طلبك #{order_id}",
-                    "message_template_en": "Hello {customer_name}, your order #{order_id} received"
-                },
-                {
-                    "event_type": NotificationEventType.ORDER_PROCESSING,
-                    "channel": NotificationChannel.EMAIL,
-                    "is_enabled": False,
-                    "message_template_ar": "طلبك #{order_id} قيد التجهيز",
-                    "message_template_en": "Your order #{order_id} is processing"
-                },
-                {
-                    "event_type": NotificationEventType.ORDER_SHIPPED,
-                    "channel": NotificationChannel.EMAIL,
-                    "is_enabled": False,
-                    "message_template_ar": "تم شحن طلبك #{order_id}",
-                    "message_template_en": "Your order #{order_id} shipped"
-                },
-                {
-                    "event_type": NotificationEventType.ORDER_COMPLETED,
-                    "channel": NotificationChannel.EMAIL,
-                    "is_enabled": False,
-                    "message_template_ar": "تم تسليم طلبك #{order_id}",
-                    "message_template_en": "Your order #{order_id} delivered"
-                },
-                {
-                    "event_type": NotificationEventType.ORDER_CANCELLED,
-                    "channel": NotificationChannel.EMAIL,
-                    "is_enabled": False,
-                    "message_template_ar": "تم إلغاء طلبك #{order_id}",
-                    "message_template_en": "Your order #{order_id} cancelled"
-                },
-            ]
-            
-            # Create templates
-            for template_data in templates:
-                template = NotificationTemplate(**template_data)
-                session.add(template)
-            
-            await session.commit()
-            print(f"✅ Created {len(templates)} notification templates!")
-        else:
-            print(f"ℹ️  Notification templates already exist ({len(existing_templates)} templates)")
-
-
+    await run_startup()
+# trigger reload

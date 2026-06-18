@@ -160,3 +160,88 @@
     border: 1px solid #e2e8f0;
     padding: 24px;
 }
+
+/* ---------------------------------------------------------------------- */
+/* SEO Preview Card (Google Style)                                        */
+/* ---------------------------------------------------------------------- */
+.seo-preview-container {
+    background: #f8fafc;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+.seo-preview-card {
+    background: #fff;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    font-family: arial, sans-serif;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.seo-site-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.seo-favicon-mock {
+    width: 26px;
+    height: 26px;
+    background: #f1f5f9;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: #64748b;
+}
+
+.seo-site-url {
+    font-size: 14px;
+    color: #202124;
+    line-height: 1.3;
+}
+
+.seo-site-url span {
+    color: #5f6368;
+}
+
+.seo-title {
+    font-size: 20px;
+    line-height: 1.3;
+    color: #1a0dab;
+    cursor: pointer;
+    margin-bottom: 3px;
+    text-decoration: none;
+    font-weight: 400;
+}
+
+.seo-title:hover {
+    text-decoration: underline;
+}
+
+.seo-description {
+    font-size: 14px;
+    line-height: 1.58;
+    color: #4d5156;
+    word-wrap: break-word;
+}
+
+.char-counter {
+    font-size: 0.8rem;
+    color: #64748b;
+    margin-top: 4px;
+    text-align: right;
+}
+
+.char-counter.warning {
+    color: #f59e0b;
+}
+
+.char-counter.danger {
+    color: #ef4444;
+}

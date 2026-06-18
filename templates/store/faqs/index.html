@@ -1,0 +1,380 @@
+{% extends "base.html" %}
+
+{% block title %}الأسئلة الشائعة — المتجر الإلكتروني{% endblock %}
+
+{% block content %}
+{% set header_actions %}
+<button onclick="openModal()" class="btn btn-primary">
+    <i class="fa-solid fa-plus"></i> سؤال جديد
+</button>
+{% endset %}
+{% include "partials/page_header.html" %}
+
+<!-- Empty State -->
+<div id="emptyState" style="display: none;">
+    {% set empty_icon = "fa-comment-dots" %}
+    {% set empty_title = "لا توجد أسئلة مضافة" %}
+    {% set empty_message = "أضف الأسئلة الشائعة لمساعدة عملائك في العثور على الإجابات بسرعة." %}
+    {% set empty_action %}
+    <button onclick="openModal()" class="btn btn-outline-primary mt-2">
+        إضافة السؤال الأول
+    </button>
+    {% endset %}
+    {% include "partials/empty_state.html" %}
+</div>
+
+<!-- Loading State -->
+<div id="loadingState" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+</div>
+
+<!-- FAQ List (Accordion) -->
+<div id="faqListContainer" class="accordion custom-accordion" style="display: none;">
+    <!-- Items will be injected here -->
+</div>
+
+<!-- Create/Edit Modal -->
+<div class="modal fade" id="faqModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">إضافة سؤال جديد</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="faqId">
+
+                <!-- Helper Tabs -->
+                <ul class="nav nav-tabs mb-3" id="langTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="ar-tab" data-bs-toggle="tab" data-bs-target="#ar-panel"
+                            type="button" role="tab">العربية</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="en-tab" data-bs-toggle="tab" data-bs-target="#en-panel"
+                            type="button" role="tab">English</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <!-- Arabic Panel -->
+                    <div class="tab-pane fade show active" id="ar-panel" role="tabpanel">
+                        <div class="mb-3">
+                            <label class="form-label required">السؤال (بالعربية)</label>
+                            <input type="text" class="form-control" id="question_ar"
+                                placeholder="مثال: ما هي طرق الدفع المتاحة؟">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label required">الإجابة (بالعربية)</label>
+                            <textarea class="form-control" id="answer_ar" rows="4"
+                                placeholder="اكتب الإجابة هنا..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- English Panel -->
+                    <div class="tab-pane fade" id="en-panel" role="tabpanel">
+                        <div class="mb-3">
+                            <label class="form-label">Question (English)</label>
+                            <input type="text" class="form-control" id="question_en"
+                                placeholder="e.g. What payment methods are available?">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Answer (English)</label>
+                            <textarea class="form-control" id="answer_en" rows="4"
+                                placeholder="Write the answer here..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-check form-switch mt-3">
+                    <input class="form-check-input" type="checkbox" id="is_active" checked>
+                    <label class="form-check-label" for="is_active">تفعيل السؤال</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-primary" onclick="saveFAQ()">حفظ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .custom-accordion .accordion-item {
+        border: 1px solid #e5e7eb;
+        margin-bottom: 0.5rem;
+        border-radius: 0.5rem;
+        overflow: hidden;
+        background: #fff;
+    }
+
+    .custom-accordion .accordion-header {
+        background: #fff;
+    }
+
+    .custom-accordion .accordion-button {
+        background: #fff;
+        box-shadow: none;
+        padding: 1rem;
+    }
+
+    .custom-accordion .accordion-button:not(.collapsed) {
+        background-color: #f9fafb;
+        color: var(--bs-accordion-btn-color);
+    }
+
+    .custom-accordion .accordion-button::after {
+        margin-left: 0;
+        margin-right: auto;
+    }
+
+    .drag-handle {
+        cursor: move;
+        color: #9ca3af;
+        padding: 0.5rem;
+        margin-left: 0.5rem;
+    }
+
+    .drag-handle:hover {
+        color: #4b5563;
+    }
+
+    .faq-actions {
+        display: flex;
+        align-items: center;
+        margin-right: auto;
+        /* Push to left in RTL */
+    }
+
+    /* Ghost class for SortableJS */
+    .sortable-ghost {
+        opacity: 0.5;
+        background: #f3f4f6;
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    let faqs = [];
+    let sortable;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadFAQs();
+    });
+
+    async function loadFAQs() {
+        const container = document.getElementById('faqListContainer');
+        const emptyState = document.getElementById('emptyState');
+        const loadingState = document.getElementById('loadingState');
+
+        container.style.display = 'none';
+        emptyState.style.display = 'none';
+        loadingState.style.display = 'block';
+
+        try {
+            const res = await axios.get('/api/store/faqs');
+            faqs = res.data;
+
+            loadingState.style.display = 'none';
+
+            if (faqs.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            renderFAQs();
+            container.style.display = 'block';
+
+            // Init Sortable
+            if (!sortable) {
+                sortable = new Sortable(container, {
+                    animation: 150,
+                    handle: '.drag-handle',
+                    ghostClass: 'sortable-ghost',
+                    onEnd: function (evt) {
+                        saveOrder();
+                    }
+                });
+            }
+
+        } catch (error) {
+            console.error(error);
+            loadingState.innerHTML = '<div class="text-danger">حدث خطأ أثناء تحميل البيانات</div>';
+        }
+    }
+
+    function renderFAQs() {
+        const container = document.getElementById('faqListContainer');
+        container.innerHTML = faqs.map((faq, index) => `
+            <div class="accordion-item" data-id="${faq.id}">
+                <div class="accordion-header d-flex align-items-center bg-white p-2">
+                    <div class="drag-handle">
+                        <i class="fa-solid fa-grip-vertical"></i>
+                    </div>
+                    <div class="flex-grow-1" class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse${faq.id}" aria-expanded="false" aria-controls="collapse${faq.id}" style="cursor: pointer;">
+                        <div class="fw-bold text-dark mb-1">${faq.question_ar}</div>
+                        ${faq.question_en ? `<div class="text-muted small">${faq.question_en}</div>` : ''}
+                    </div>
+                    <div class="faq-actions gap-2 px-2">
+                         <span class="badge ${faq.is_active ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}">
+                            ${faq.is_active ? 'منشور' : 'مسودة'}
+                        </span>
+                        <div class="btn-group">
+                            <button onclick="editFAQ(${faq.id})" class="btn btn-sm btn-outline-secondary border-0" title="تعديل">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button onclick="deleteFAQ(${faq.id})" class="btn btn-sm btn-outline-danger border-0" title="حذف">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button class="btn btn-link text-decoration-none text-muted p-2" type="button" data-bs-toggle="collapse" data-bs-target="#collapse${faq.id}">
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                </div>
+                <div id="collapse${faq.id}" class="accordion-collapse collapse" data-bs-parent="#faqListContainer">
+                    <div class="accordion-body bg-light">
+                        <div class="row">
+                            <div class="col-md-6 border-end">
+                                <h6 class="text-primary small mb-2">العربية</h6>
+                                <div class="text-muted">${faq.answer_ar}</div>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-primary small mb-2">English</h6>
+                                <div class="text-muted" dir="ltr">${faq.answer_en || '-'}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function openModal() {
+        document.getElementById('faqId').value = '';
+        document.getElementById('question_ar').value = '';
+        document.getElementById('question_en').value = '';
+        document.getElementById('answer_ar').value = '';
+        document.getElementById('answer_en').value = '';
+        document.getElementById('is_active').checked = true;
+        document.getElementById('modalTitle').innerText = 'إضافة سؤال جديد';
+
+        const modal = new bootstrap.Modal(document.getElementById('faqModal'));
+        modal.show();
+    }
+
+    function editFAQ(id) {
+        const faq = faqs.find(f => f.id === id);
+        if (!faq) return;
+
+        document.getElementById('faqId').value = faq.id;
+        document.getElementById('question_ar').value = faq.question_ar;
+        document.getElementById('question_en').value = faq.question_en || '';
+        document.getElementById('answer_ar').value = faq.answer_ar;
+        document.getElementById('answer_en').value = faq.answer_en || '';
+        document.getElementById('is_active').checked = faq.is_active;
+        document.getElementById('modalTitle').innerText = 'تعديل السؤال';
+
+        const modal = new bootstrap.Modal(document.getElementById('faqModal'));
+        modal.show();
+    }
+
+    async function saveFAQ() {
+        const id = document.getElementById('faqId').value;
+        const data = {
+            question_ar: document.getElementById('question_ar').value,
+            question_en: document.getElementById('question_en').value || null,
+            answer_ar: document.getElementById('answer_ar').value,
+            answer_en: document.getElementById('answer_en').value || null,
+            is_active: document.getElementById('is_active').checked
+        };
+
+        if (!data.question_ar || !data.answer_ar) {
+            Swal.fire('تنبيه', 'يرجى ملء الحقول المطلوبة (السؤال والإجابة بالعربية)', 'warning');
+            return;
+        }
+
+        try {
+            if (id) {
+                await axios.put(`/api/store/faqs/${id}`, data);
+            } else {
+                await axios.post('/api/store/faqs', data);
+            }
+
+            // Close modal
+            const modalEl = document.getElementById('faqModal');
+            const modal = bootstrap.Modal.getInstance(modalEl);
+            modal.hide();
+
+            loadFAQs();
+            Swal.fire({
+                title: 'تم الحفظ',
+                icon: 'success',
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000
+            });
+
+        } catch (error) {
+            console.error(error);
+            Swal.fire('خطأ', 'حدث خطأ أثناء الحفظ', 'error');
+        }
+    }
+
+    async function deleteFAQ(id) {
+        const result = await Swal.fire({
+            title: 'هل أنت متأكد؟',
+            text: "لن تتمكن من التراجع عن هذا الإجراء!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'نعم، احذف',
+            cancelButtonText: 'إلغاء'
+        });
+
+        if (result.isConfirmed) {
+            try {
+                await axios.delete(`/api/store/faqs/${id}`);
+                loadFAQs();
+                Swal.fire(
+                    'تم الحذف!',
+                    'تم حذف السؤال بنجاح.',
+                    'success'
+                );
+            } catch (error) {
+                console.error(error);
+                Swal.fire('خطأ', 'حدث خطأ أثناء الحذف', 'error');
+            }
+        }
+    }
+
+    async function saveOrder() {
+        const container = document.getElementById('faqListContainer');
+        const items = Array.from(container.children).map((item, index) => ({
+            id: parseInt(item.dataset.id),
+            sort_order: index + 1
+        }));
+
+        try {
+            await axios.post('/api/store/faqs/reorder', { items });
+        } catch (error) {
+            console.error('Error saving order:', error);
+            Swal.fire({
+                title: 'خطأ في الترتيب',
+                text: 'لم يتم حفظ الترتيب الجديد',
+                icon: 'error',
+                toast: true
+            });
+        }
+    }
+</script>
+{% endblock %}

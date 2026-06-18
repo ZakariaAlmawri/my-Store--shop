@@ -1,7 +1,7 @@
 
 from typing import List, Optional
 from enum import Enum as PyEnum
-from sqlalchemy import String, Integer, Float, Boolean, ForeignKey, Text, Enum, JSON, UniqueConstraint
+from sqlalchemy import String, Integer, Float, Boolean, ForeignKey, Text, Enum, JSON, UniqueConstraint, CheckConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.models import TimeStampedModel
 
@@ -50,7 +50,10 @@ class Warehouse(TimeStampedModel):
 
 class InventoryItem(TimeStampedModel):
     __tablename__ = "inventory_items"
-    __table_args__ = (UniqueConstraint('variant_id', 'warehouse_id', name='uq_variant_warehouse'),)
+    __table_args__ = (
+        UniqueConstraint('variant_id', 'warehouse_id', name='uq_variant_warehouse'),
+        CheckConstraint("quantity >= 0", name="chk_inventory_quantity_non_negative"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     variant_id: Mapped[str] = mapped_column(String(36), ForeignKey("product_variants.id"))

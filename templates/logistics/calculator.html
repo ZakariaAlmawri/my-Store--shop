@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}حاسبة الشحن — محاكي{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="mb-1"><i class="fa-solid fa-calculator me-2 text-primary"></i>حاسبة تكاليف الشحن</h4>
+            <p class="text-muted mb-0">أدخل بيانات الطلب لمعرفة خيارات الشحن المتاحة وأسعارها</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left: Input Form -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h6 class="mb-0"><i class="fa-solid fa-sliders me-2"></i>بيانات الاختبار</h6>
+                </div>
+                <div class="card-body">
+                    <form id="calcForm">
+                        <!-- Zone Selection -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">المنطقة <span class="text-danger">*</span></label>
+                            <select class="form-select" id="zoneSelect" required>
+                                <option value="">اختر المنطقة...</option>
+                            </select>
+                        </div>
+
+                        <!-- Weight -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">الوزن (كجم)</label>
+                            <input type="number" class="form-control" id="weightInput" value="1.0" min="0.1" step="0.1">
+                        </div>
+
+                        <!-- Order Amount -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">قيمة الطلب (ر.س)</label>
+                            <input type="number" class="form-control" id="amountInput" value="100" min="0" step="1">
+                        </div>
+
+                        <!-- Customer Group -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">مجموعة العميل</label>
+                            <select class="form-select" id="customerGroup">
+                                <option value="">بدون مجموعة</option>
+                                <option value="vip">VIP</option>
+                                <option value="wholesale">جملة</option>
+                                <option value="retail">تجزئة</option>
+                            </select>
+                        </div>
+
+                        <!-- Categories -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">فئات المنتجات (اختياري)</label>
+                            <input type="text" class="form-control" id="categoriesInput"
+                                placeholder="مثال: electronics, fashion">
+                            <small class="text-muted">أدخل الفئات مفصولة بفاصلة</small>
+                        </div>
+
+                        <!-- Coupon -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">كود الخصم (اختياري)</label>
+                            <input type="text" class="form-control" id="couponInput" placeholder="FREE_SHIP">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 rounded-pill py-2" id="calculateBtn">
+                            <i class="fa-solid fa-bolt me-2"></i>احسب خيارات الشحن
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Results -->
+        <div class="col-lg-7">
+            <!-- Loading -->
+            <div id="loadingState" class="text-center py-5 d-none">
+                <div class="spinner-border text-primary mb-3" role="status"></div>
+                <p class="text-muted">جاري حساب خيارات الشحن...</p>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="text-center py-5">
+                <i class="fa-solid fa-truck-ramp-box fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">أدخل بيانات الطلب لعرض النتائج</h5>
+                <p class="text-muted small">ستظهر هنا جميع خيارات الشحن المتاحة مع التسعير المفصّل</p>
+            </div>
+
+            <!-- Error State -->
+            <div id="errorState" class="d-none">
+                <div class="alert alert-warning border-0 shadow-sm">
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                    <span id="errorMessage"></span>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div id="resultsContainer" class="d-none">
+                <!-- Summary -->
+                <div class="alert alert-info border-0 shadow-sm mb-3" id="resultSummary"></div>
+
+                <!-- Options List -->
+                <div id="optionsList"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/shipping_calculator.js"></script>
+{% endblock %}

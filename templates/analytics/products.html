@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="h3 fw-bold text-gray-800">{{ page_title }}</h2>
+        <p class="text-gray-500 mb-0">تحليل أداء المبيعات حسب كل منتج وسلوك العملاء</p>
+    </div>
+    <div class="actions">
+        <!-- Default to last 90 days -->
+        <div class="dropdown d-inline-block">
+            <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="dateFilterBtn"
+                data-bs-toggle="dropdown" aria-expanded="False">
+                <i class="fa-solid fa-calendar-day me-1"></i>
+                <span id="dateFilterLabel">آخر 90 يوم</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="dateFilterBtn">
+                <li><a class="dropdown-item" href="#" onclick="applyDateFilter('7')">آخر 7 أيام</a></li>
+                <li><a class="dropdown-item" href="#" onclick="applyDateFilter('30')">آخر 30 يوم</a></li>
+                <li><a class="dropdown-item" href="#" onclick="applyDateFilter('90')">آخر 90 يوم</a></li>
+            </ul>
+        </div>
+        <button class="btn btn-outline-primary ms-2" onclick="window.print()"><i
+                class="fa-solid fa-file-export me-1"></i>تصدير</button>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <input type="text" class="form-control" placeholder="البحث بالمنتج (الاسم أو رمز المنتج SKU)" id="searchInput"
+            oninput="filterTable()">
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="text-muted small text-uppercase">المنتج <i class="fa-solid fa-sort ms-1"
+                            style="cursor:pointer;"></i></th>
+                    <th class="text-muted small text-uppercase text-end">إجمالي المبيعات (قبل الخصم)</th>
+                    <th class="text-muted small text-uppercase text-end">الضريبة</th>
+                    <th class="text-muted small text-uppercase text-end">إجمالي الخصومات</th>
+                    <th class="text-muted small text-uppercase text-end">إجمالي المبيعات (بعد الخصم)</th>
+                    <th class="text-muted small text-uppercase text-center">الكمية المباعة</th>
+                    <th class="text-muted small text-uppercase text-center">عدد مرات الطلب</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr id="emptyState" style="display: none;">
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-box-open fa-3x mb-3 opacity-50"></i>
+                        <p class="mb-0">لا توجد بيانات متاحة حالياً</p>
+                    </td>
+                </tr>
+                <tr id="loadingState">
+                    <td colspan="7" class="text-center py-5">
+                        <div class="spinner-border text-primary" role="status"></div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let rowsData = [];
+
+    function applyDateFilter(days) {
+        const labels = { '7': 'آخر 7 أيام', '30': 'آخر 30 يوم', '90': 'آخر 90 يوم' };
+        document.getElementById('dateFilterLabel').innerText = labels[days];
+        const end = new Date();
+        const start = new Date();
+        start.setDate(end.getDate() - parseInt(days));
+        loadData(start.toISOString().split('T')[0], end.toISOString().split('T')[0]);
+    }
+
+    async function loadData(sd, ed) {
+        document.getElementById('loadingState').style.display = 'table-row';
+        document.getElementById('emptyState').style.display = 'none';
+        document.getElementById('tableBody').innerHTML = document.getElementById('emptyState').outerHTML + document.getElementById('loadingState').outerHTML;
+
+        let url = '/analytics/api/products';
+        if (sd && ed) url += `?start_date=${sd}&end_date=${ed}`;
+
+        try {
+            const res = await fetch(url);
+            const data = await res.json();
+            rowsData = data.data;
+            renderTable();
+        } catch (e) { }
+    }
+
+    function renderTable() {
+        document.getElementById('loadingState').style.display = 'none';
+        const tb = document.getElementById('tableBody');
+
+        if (!rowsData.length) {
+            document.getElementById('emptyState').style.display = 'table-row';
+            return;
+        }
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const filtered = rowsData.filter(r => (r.name || '').toLowerCase().includes(query) || (r.sku || '').toLowerCase().includes(query));
+
+        if (!filtered.length) {
+            document.getElementById('emptyState').style.display = 'table-row';
+            // clean previous
+            Array.from(tb.children).forEach(c => {
+                if (c.id !== 'emptyState' && c.id !== 'loadingState') c.remove();
+            });
+        } else {
+            document.getElementById('emptyState').style.display = 'none';
+            // clean previous
+            Array.from(tb.children).forEach(c => {
+                if (c.id !== 'emptyState' && c.id !== 'loadingState') c.remove();
+            });
+            filtered.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>
+                        <div class="fw-bold text-dark">${r.name}</div>
+                        <div class="small text-muted">${r.sku ? 'SKU: ' + r.sku : ''}</div>
+                    </td>
+                    <td class="text-end fw-semibold text-muted">${r.rev_before.toFixed(2)}</td>
+                    <td class="text-end text-muted">${r.tax.toFixed(2)}</td>
+                    <td class="text-end text-danger">${r.discount.toFixed(2)}</td>
+                    <td class="text-end fw-bold text-primary">${r.rev_after.toFixed(2)}</td>
+                    <td class="text-center h5 mb-0 text-success"><span class="badge bg-light text-success">${r.qty}</span></td>
+                    <td class="text-center">${r.orders}</td>
+                `;
+                tb.appendChild(tr);
+            });
+        }
+    }
+
+    function filterTable() { renderTable(); }
+    document.addEventListener('DOMContentLoaded', () => applyDateFilter('90'));
+</script>
+{% endblock %}

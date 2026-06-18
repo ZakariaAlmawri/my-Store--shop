@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+{% block title %}شركات الشحن - الخدمات اللوجستية{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/shipping-companies.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- ── Page Header ─────────────────────────────────────────────── -->
+<div class="sc-page-header">
+    <div>
+        <h2><i class="fa-solid fa-truck-fast" style="color:var(--st-primary,#4f46e5);margin-left:8px"></i>شركات الشحن
+        </h2>
+        <p>إدارة شركات الشحن والعقود والربط مع واجهات API.</p>
+    </div>
+    <button class="sc-btn-add" onclick="scOpenAdd()" id="sc-add-btn">
+        <i class="fa-solid fa-plus"></i> إضافة شركة شحن
+    </button>
+</div>
+
+<!-- ── Toolbar ─────────────────────────────────────────────────── -->
+<div class="sc-toolbar">
+    <div class="sc-search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="sc-search" placeholder="بحث بالاسم أو رقم العقد..." aria-label="بحث">
+    </div>
+    <select class="sc-filter-select" id="sc-filter" aria-label="تصفية">
+        <option value="">الكل</option>
+        <option value="active">مفعّل</option>
+        <option value="inactive">معطّل</option>
+        <option value="api">API</option>
+        <option value="manual">يدوي</option>
+    </select>
+    <select class="sc-filter-select" id="sc-sort" aria-label="ترتيب">
+        <option value="id-desc">الأحدث</option>
+        <option value="id-asc">الأقدم</option>
+        <option value="name-asc">الاسم أ-ي</option>
+        <option value="name-desc">الاسم ي-أ</option>
+        <option value="expiry-asc">انتهاء العقد ↑</option>
+        <option value="expiry-desc">انتهاء العقد ↓</option>
+    </select>
+</div>
+
+<!-- ── Table Container ────────────────────────────────────────── -->
+<div id="sc-table-container">
+    <div class="sc-table-wrap">
+        <table class="sc-table">
+            <thead>
+                <tr>
+                    <th>الشركة</th>
+                    <th>التغطية</th>
+                    <th>نوع الربط</th>
+                    <th>رقم العقد</th>
+                    <th>انتهاء العقد</th>
+                    <th>الحالة</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody id="sc-tbody"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ── Pagination ──────────────────────────────────────────────── -->
+<div class="sc-pagination" id="sc-pagination"></div>
+
+<!-- ── Slide-Over Overlay ──────────────────────────────────────── -->
+<div class="sc-overlay" id="sc-overlay"></div>
+
+<!-- ── Slide-Over Panel ───────────────────────────────────────── -->
+<div class="sc-slideover" id="sc-slideover" role="dialog" aria-modal="true" aria-label="نموذج شركة الشحن">
+    <div class="sc-slideover-header">
+        <h3 id="sc-slideover-title">إضافة شركة شحن جديدة</h3>
+        <button class="sc-slideover-close" onclick="scClosePanel()" aria-label="إغلاق">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <div class="sc-slideover-body">
+        <!-- Step Indicator -->
+        <div class="sc-steps">
+            <div class="sc-step active" id="sc-step-1" onclick="scPrevStep()">
+                <span class="sc-step-number">1</span>
+                <span>معلومات الشركة</span>
+            </div>
+            <div class="sc-step-connector"></div>
+            <div class="sc-step" id="sc-step-2"
+                onclick="if(document.getElementById('sc-integration-type').value==='api')scNextStep()">
+                <span class="sc-step-number">2</span>
+                <span>إعدادات API</span>
+            </div>
+        </div>
+
+        <form id="sc-company-form" onsubmit="return false;" novalidate>
+            <input type="hidden" id="sc-integration-type" value="manual">
+
+            <!-- ═══ Phase 1: Company Information ═══ -->
+            <div id="sc-phase-1">
+                <!-- Company Name -->
+                <div class="sc-form-group">
+                    <label><span class="required">*</span> اسم الشركة</label>
+                    <input type="text" id="sc-name" class="sc-form-input" placeholder="مثال: Aramex, DHL, SMSA..."
+                        list="sc-name-suggestions" maxlength="100" aria-required="true">
+                    <datalist id="sc-name-suggestions">
+                        <option value="Aramex">
+                        <option value="DHL">
+                        <option value="SMSA">
+                        <option value="FedEx">
+                        <option value="UPS">
+                        <option value="Saudi Post">
+                        <option value="Naqel">
+                        <option value="Fetchr">
+                    </datalist>
+                    <div class="sc-form-error" id="sc-name-error"></div>
+                </div>
+
+                <!-- Country / Coverage -->
+                <div class="sc-form-group">
+                    <label><span class="required">*</span> التغطية الجغرافية</label>
+                    <div class="sc-multiselect">
+                        <div class="sc-multiselect-tags" id="sc-country-tags">
+                            <input type="text" id="sc-country-input" placeholder="ابحث عن دولة..."
+                                aria-label="اختر الدول">
+                        </div>
+                        <div class="sc-multiselect-dropdown" id="sc-country-dropdown"></div>
+                    </div>
+                    <div class="sc-form-error" id="sc-country-input-error"></div>
+                </div>
+
+                <!-- Integration Type -->
+                <div class="sc-form-group">
+                    <label><span class="required">*</span> نوع الربط</label>
+                    <div class="sc-radio-group">
+                        <div class="sc-radio-card" data-type="api" onclick="scSelectType('api')">
+                            <i class="fa-solid fa-link" style="color:var(--sc-blue)"></i>
+                            <span>ربط API</span>
+                        </div>
+                        <div class="sc-radio-card selected" data-type="manual" onclick="scSelectType('manual')">
+                            <i class="fa-solid fa-clipboard-list" style="color:var(--sc-purple)"></i>
+                            <span>يدوي</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contract Number -->
+                <div class="sc-form-group">
+                    <label><span class="required">*</span> رقم العقد</label>
+                    <input type="text" id="sc-contract-number" class="sc-form-input" placeholder="CONTRACT-XXXX-XXX"
+                        maxlength="50" aria-required="true">
+                    <div class="sc-form-error" id="sc-contract-number-error"></div>
+                </div>
+
+                <!-- Contract Dates -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+                    <div class="sc-form-group">
+                        <label><span class="required">*</span> بداية العقد</label>
+                        <input type="date" id="sc-contract-start" class="sc-form-input" aria-required="true">
+                        <div class="sc-form-error" id="sc-contract-start-error"></div>
+                    </div>
+                    <div class="sc-form-group">
+                        <label><span class="required">*</span> نهاية العقد</label>
+                        <input type="date" id="sc-contract-end" class="sc-form-input" aria-required="true">
+                        <div class="sc-form-error" id="sc-contract-end-error"></div>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="sc-form-group">
+                    <label>ملاحظات</label>
+                    <textarea id="sc-notes" class="sc-form-input sc-form-textarea" placeholder="ملاحظات اختيارية..."
+                        maxlength="500"></textarea>
+                    <div class="sc-form-hint">الحد الأقصى 500 حرف</div>
+                    <div class="sc-form-error" id="sc-notes-error"></div>
+                </div>
+            </div>
+
+            <!-- ═══ Phase 2: API Integration ═══ -->
+            <div id="sc-phase-2" style="display:none">
+                <!-- API Base URL -->
+                <div class="sc-form-group">
+                    <label><span class="required">*</span> عنوان API</label>
+                    <input type="url" id="sc-api-url" class="sc-form-input" placeholder="https://api.example.com/v1/"
+                        aria-required="true">
+                    <div class="sc-form-error" id="sc-api-url-error"></div>
+                </div>
+
+                <!-- API Key -->
+                <div class="sc-form-group">
+                    <label><span class="required">*</span> مفتاح API</label>
+                    <div class="sc-password-wrap">
+                        <input type="password" id="sc-api-key" class="sc-form-input"
+                            placeholder="مفتاح API (16 حرف على الأقل)" aria-required="true">
+                        <div class="sc-password-btns">
+                            <button type="button" class="sc-password-btn" title="إظهار/إخفاء"
+                                onclick="scTogglePwd('sc-api-key')">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            <button type="button" class="sc-password-btn" title="نسخ"
+                                onclick="scCopyField('sc-api-key')">
+                                <i class="fa-solid fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="sc-form-error" id="sc-api-key-error"></div>
+                </div>
+
+                <!-- API Secret -->
+                <div class="sc-form-group">
+                    <label><span class="required">*</span> كلمة سر API</label>
+                    <div class="sc-password-wrap">
+                        <input type="password" id="sc-api-secret" class="sc-form-input"
+                            placeholder="كلمة سر API (16 حرف على الأقل)" aria-required="true">
+                        <div class="sc-password-btns">
+                            <button type="button" class="sc-password-btn" title="إظهار/إخفاء"
+                                onclick="scTogglePwd('sc-api-secret')">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            <button type="button" class="sc-password-btn" title="نسخ"
+                                onclick="scCopyField('sc-api-secret')">
+                                <i class="fa-solid fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="sc-form-error" id="sc-api-secret-error"></div>
+                </div>
+
+                <!-- Account Number -->
+                <div class="sc-form-group">
+                    <label><span class="required">*</span> رقم الحساب</label>
+                    <input type="text" id="sc-account-number" class="sc-form-input" placeholder="رقم الحساب لدى الشركة"
+                        aria-required="true">
+                    <div class="sc-form-error" id="sc-account-number-error"></div>
+                </div>
+
+                <!-- Webhook URL -->
+                <div class="sc-form-group">
+                    <label><span class="required">*</span> رابط Webhook</label>
+                    <input type="url" id="sc-webhook-url" class="sc-form-input"
+                        placeholder="https://yourstore.com/webhooks/{company}" aria-required="true">
+                    <div class="sc-form-error" id="sc-webhook-url-error"></div>
+                </div>
+
+                <!-- Webhook Secret -->
+                <div class="sc-form-group">
+                    <label><span class="required">*</span> كلمة سر Webhook</label>
+                    <div class="sc-password-wrap">
+                        <input type="password" id="sc-webhook-secret" class="sc-form-input"
+                            placeholder="كلمة سر Webhook" aria-required="true">
+                        <div class="sc-password-btns">
+                            <button type="button" class="sc-password-btn" title="إظهار/إخفاء"
+                                onclick="scTogglePwd('sc-webhook-secret')">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            <button type="button" class="sc-password-btn" title="نسخ"
+                                onclick="scCopyField('sc-webhook-secret')">
+                                <i class="fa-solid fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="sc-form-error" id="sc-webhook-secret-error"></div>
+                </div>
+
+                <!-- Test Connection -->
+                <div class="sc-form-group" style="margin-top:24px">
+                    <button type="button" class="sc-test-btn" id="sc-test-btn" onclick="scTestConnection()">
+                        <i class="fa-solid fa-plug"></i> اختبار الاتصال
+                    </button>
+                    <div class="sc-test-result" id="sc-test-result"></div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="sc-slideover-footer" id="sc-slideover-footer">
+        <button class="sc-btn sc-btn-secondary" onclick="scClosePanel()">إلغاء</button>
+        <button class="sc-btn sc-btn-primary" onclick="scSubmitForm()">
+            <i class="fa-solid fa-check"></i> حفظ
+        </button>
+    </div>
+</div>
+
+<!-- ── API Keys Modal ─────────────────────────────────────────── -->
+<div class="modal fade" id="sc-keys-modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" style="border-radius:16px;border:none">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold" id="sc-keys-title">مفاتيح API</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+            </div>
+            <div class="modal-body" id="sc-keys-body" style="padding:20px 24px 28px"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/shipping_companies.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,311 @@
+<!-- Sidebar Navigation — Extracted from base.html -->
+<aside class="sidebar active">
+    <div class="sidebar-header">
+        <div class="logo">
+            {% if request.state.store_settings.logo_url %}
+            <img src="{{ request.state.store_settings.logo_url }}" alt="Logo"
+                style="height:28px;width:auto;border-radius:4px;">
+            {% else %}
+            <i class="fa-solid fa-layer-group"></i>
+            {% endif %}
+            <span>{{ request.state.store_settings.store_name or 'منصة التاجر' }}</span>
+        </div>
+        <button class="close-sidebar-btn" id="closeSidebar"><i class="fa-solid fa-times"></i></button>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="sidebar-nav-scroll">
+            <ul>
+                <!-- Dashboard -->
+                <li class="nav-item">
+                    <a href="/dashboard" class="nav-link">
+                        <i class="fa-solid fa-home"></i>
+                        <span>لوحة التحكم</span>
+                    </a>
+                </li>
+
+                <!-- Orders (Dropdown) -->
+                <li class="nav-item has-submenu" id="menu-orders">
+                    <a href="javascript:void(0)" class="nav-link toggle-submenu" aria-expanded="false">
+                        <div class="link-content">
+                            <i class="fa-solid fa-receipt"></i>
+                            <span>الطلبات</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-left arrow-icon"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li><a href="/orders">جميع الطلبات</a></li>
+                        <li><a href="/orders/returns">طلبات الإرجاع</a></li>
+                        <li><a href="/orders/drafts">مسودات الطلبات</a></li>
+                        <li><a href="/orders/abandoned">السلات المتروكة</a></li>
+                    </ul>
+                </li>
+
+                <!-- Products (Dropdown) -->
+                <li class="nav-item has-submenu" id="menu-products">
+                    <a href="javascript:void(0)" class="nav-link toggle-submenu" aria-expanded="false">
+                        <div class="link-content">
+                            <i class="fa-solid fa-box-open"></i>
+                            <span>المنتجات</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-left arrow-icon"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li><a href="/catalog/products">جميع المنتجات</a></li>
+                        <li><a href="/catalog/categories">التصنيفات</a></li>
+                        <li><a href="/catalog/options">خيارات المنتج</a></li>
+                        <li><a href="/catalog/custom-fields">الحقول المخصصة</a></li>
+                    </ul>
+                </li>
+
+                <!-- Inventory (Dropdown) -->
+                <li class="nav-item has-submenu" id="menu-inventory">
+                    <a href="javascript:void(0)" class="nav-link toggle-submenu" aria-expanded="false">
+                        <div class="link-content">
+                            <i class="fa-solid fa-warehouse"></i>
+                            <span>المخزون</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-left arrow-icon"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li><a href="/inventory/dashboard">إدارة المخزون</a></li>
+                        <li><a href="/inventory/management">التحكم بالمخزون (شامل)</a></li>
+                        <li><a href="/inventory/logs">سجل الحركات</a></li>
+                        <li><a href="/inventory/warehouses">المستودعات والفروع</a></li>
+                        <li><a href="/inventory/stock-taking">جرد المخزون</a></li>
+                        <li><a href="/inventory/transfer-requests">طلبات النقل</a></li>
+                    </ul>
+                </li>
+
+                <li class="nav-separator"></li>
+
+                <!-- Customers (Dropdown) -->
+                <li class="nav-item has-submenu" id="menu-customers">
+                    <a href="javascript:void(0)" class="nav-link toggle-submenu" aria-expanded="false">
+                        <div class="link-content">
+                            <i class="fa-solid fa-users"></i>
+                            <span>العملاء</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-left arrow-icon"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li><a href="/customers">جميع العملاء</a></li>
+                        <li><a href="/customers/groups/list">مجموعات العملاء</a></li>
+                        <li><a href="/customers/reviews">التقييمات</a></li>
+                        <li><a href="/customers/questions/intro">الأسئلة</a></li>
+                        <li><a href="/customers/stock-notifications">إشعارات المخزون</a></li>
+                    </ul>
+                </li>
+
+                <!-- Marketing (Dropdown) -->
+                <li class="nav-item has-submenu" id="menu-marketing">
+                    <a href="javascript:void(0)" class="nav-link toggle-submenu" aria-expanded="false">
+                        <div class="link-content">
+                            <i class="fa-solid fa-bullhorn"></i>
+                            <span>التسويق</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-left arrow-icon"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li><a href="/marketing/messaging">الرسائل والرصيد</a></li>
+                        <li><a href="/marketing/campaigns">الحملات التسويقية</a></li>
+                        <li><a href="/marketing/coupons">كوبونات التخفيض</a></li>
+                        <li><a href="/marketing/bundles">العروض الترويجية</a></li>
+                        <li><a href="/loyalty"><i class="fa-solid fa-gem me-1"></i>ولاء العملاء (حصاد)</a></li>
+                    </ul>
+                </li>
+
+                <li class="nav-separator"></li>
+
+                <!-- Sales Channels (Dropdown) -->
+                <li class="nav-item has-submenu" id="menu-sales">
+                    <a href="javascript:void(0)" class="nav-link toggle-submenu" aria-expanded="false">
+                        <div class="link-content">
+                            <i class="fa-solid fa-store"></i>
+                            <span>قنوات البيع</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-left arrow-icon"></i>
+                    </a>
+                    <ul class="submenu">
+
+                        <li><a href="/checkout"><i class="fa-solid fa-cart-shopping me-1"></i>صفحة الدفع</a></li>
+                        <li><a href="/channels/amazon">الربط مع أمازون</a></li>
+                        <li><a href="/channels/mobile-app"><i class="fa-solid fa-mobile-screen-button me-1"></i>تطبيق
+                                المتجر</a></li>
+                    </ul>
+                </li>
+
+                <!-- Online Store (Dropdown) -->
+                <li class="nav-item has-submenu" id="menu-store">
+                    <a href="javascript:void(0)" class="nav-link toggle-submenu" aria-expanded="false">
+                        <div class="link-content">
+                            <i class="fa-solid fa-globe"></i>
+                            <span>المتجر الإلكتروني</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-left arrow-icon"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li><a href="/store/themes"><i class="fa-solid fa-palette me-1"></i>القوالب</a></li>
+                        <li><a href="/store/themes/marketplace"><i class="fa-solid fa-store me-1"></i>سوق التطبيقات</a>
+                        </li>
+                        <li><a href="/store/landing-pages"><i class="fa-solid fa-pager me-1"></i>الصفحات الترويجية</a>
+                        </li>
+                        <li><a href="/store/identity"><i class="fa-solid fa-fingerprint me-1"></i>هوية المتجر</a></li>
+                        <li><a href="/store/menu"><i class="fa-solid fa-bars me-1"></i>القوائم</a></li>
+                        <li><a href="/store/pages"><i class="fa-solid fa-file-alt me-1"></i>الصفحات</a></li>
+                        <li><a href="/store/faqs"><i class="fa-solid fa-circle-question me-1"></i>الأسئلة الشائعة</a>
+                        </li>
+                        <li><a href="/store/seo"><i class="fa-solid fa-chart-line me-1"></i>تحسين محركات البحث</a></li>
+                    </ul>
+                </li>
+
+                <!-- Analytics (Dropdown) -->
+                <li class="nav-item has-submenu" id="menu-analytics">
+                    <a href="javascript:void(0)" class="nav-link toggle-submenu" aria-expanded="false">
+                        <div class="link-content">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <span>التقارير والتحليلات</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-left arrow-icon"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li><a href="/analytics/live"><i class="fa-solid fa-signal me-1"></i>التحليلات اللحظية</a></li>
+                        <li><a href="/analytics/sales">تقارير المبيعات</a></li>
+                        <li><a href="/analytics/reports/inventory"><i class="fa-solid fa-box me-1"></i>تقارير
+                                المخزون</a>
+                        </li>
+                        <li><a href="/analytics/reports/customers"><i class="fa-solid fa-users me-1"></i>تقارير
+                                العملاء</a>
+                        </li>
+                        <li><a href="/analytics/financial"><i class="fa-solid fa-money-bill me-1"></i>المالية</a></li>
+                        <li><a href="/analytics/marketing/summary"><i class="fa-solid fa-bullhorn me-1"></i>التسويق</a>
+                        </li>
+                        <li><a href="/analytics/operational"><i class="fa-solid fa-gear me-1"></i>العمليات</a></li>
+                        <li><a href="/analytics/products"><i class="fa-solid fa-tag me-1"></i>المنتجات</a></li>
+                        <li><a href="/analytics/payments"><i class="fa-solid fa-credit-card me-1"></i>المدفوعات</a></li>
+                        <li><a href="/analytics/logistics"><i class="fa-solid fa-truck me-1"></i>اللوجستيات</a></li>
+                    </ul>
+                </li>
+
+                <li class="nav-separator"></li>
+
+                <!-- Services (Nested Dropdown) -->
+                <li class="nav-item has-submenu" id="menu-services">
+                    <a href="javascript:void(0)" class="nav-link toggle-submenu" aria-expanded="false">
+                        <div class="link-content">
+                            <i class="fa-solid fa-puzzle-piece"></i>
+                            <span>الخدمات</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-left arrow-icon"></i>
+                    </a>
+                    <ul class="submenu">
+                        <!-- Logistics (Nested) -->
+                        <li class="has-nested-submenu" id="nested-logistics">
+                            <a href="javascript:void(0)" class="nested-toggle" aria-expanded="false"
+                                onclick="toggleNested(event, 'nested-logistics')">
+                                <span><i class="fa-solid fa-truck me-1"></i>الشحن والتوصيل</span>
+                                <i class="fa-solid fa-chevron-left arrow-icon"></i>
+                            </a>
+                            <ul class="nested-submenu">
+                                <li><a href="/services/logistics/dashboard"><i
+                                            class="fa-solid fa-chart-line me-1 text-primary"></i>لوحة التحكم</a></li>
+                                <li><a href="/services/logistics/companies">شركات الشحن</a></li>
+                                <li><a href="/services/logistics/zones">مناطق الشحن</a></li>
+                                <li><a href="/services/logistics/methods">طرق الشحن</a></li>
+                                <li><a href="/services/logistics/rates">جدول التسعير</a></li>
+                                <li>
+                                    <hr class="dropdown-divider border-secondary opacity-25 my-1">
+                                </li>
+                                <li><a href="/services/logistics/shipments/active"><i
+                                            class="fa-solid fa-truck-fast me-1 text-primary"></i>الشحنات النشطة</a></li>
+                                <li><a href="/services/logistics/shipments/history"><i
+                                            class="fa-solid fa-clock-rotate-left me-1"></i>أرشيف الشحنات</a></li>
+                                <li><a href="/services/logistics/tracking"><i
+                                            class="fa-solid fa-location-dot me-1"></i>تتبع
+                                        الشحنات</a></li>
+                                <li>
+                                    <hr class="dropdown-divider border-secondary opacity-25 my-1">
+                                </li>
+                                <li><a href="/services/logistics/calculator"><i
+                                            class="fa-solid fa-calculator me-1 text-info"></i>حاسبة الشحن</a></li>
+                                <li><a href="/services/logistics/notifications"><i
+                                            class="fa-solid fa-bell me-1 text-warning"></i>إشعارات الشحن</a></li>
+                                <li><a href="/services/logistics/drivers">المندوبون</a></li>
+                                <li><a href="/services/logistics/settings"><i class="fa-solid fa-gear me-1"></i>إعدادات
+                                        الشحن</a></li>
+                            </ul>
+                        </li>
+
+                        <!-- Payments (Nested) -->
+                        <li class="has-nested-submenu" id="nested-payments">
+                            <a href="javascript:void(0)" class="nested-toggle" aria-expanded="false"
+                                onclick="toggleNested(event, 'nested-payments')">
+                                <span><i class="fa-solid fa-credit-card me-1"></i>المدفوعات</span>
+                                <i class="fa-solid fa-chevron-left arrow-icon"></i>
+                            </a>
+                            <ul class="nested-submenu">
+                                <li><a href="/services/payments">طرق الدفع</a></li>
+                                <li><a href="/services/payments/settings"><i class="fa-solid fa-gear me-1"></i>إعدادات
+                                        الدفع</a></li>
+                                <li><a href="/services/payments/transactions">سجل المعاملات</a></li>
+                                <li><a href="/services/payments/payment-links">روابط الدفع</a></li>
+                                <li><a href="/services/payments/bank-accounts"><i
+                                            class="fa-solid fa-building-columns me-1"></i>الحسابات البنكية</a></li>
+                            </ul>
+                        </li>
+
+                        <!-- Integrations (Nested) -->
+                        <li class="has-nested-submenu" id="nested-integrations">
+                            <a href="javascript:void(0)" class="nested-toggle" aria-expanded="false"
+                                onclick="toggleNested(event, 'nested-integrations')">
+                                <span><i class="fa-solid fa-plug me-1"></i>الربط والتكاملات</span>
+                                <i class="fa-solid fa-chevron-left arrow-icon"></i>
+                            </a>
+                            <ul class="nested-submenu">
+                                <li><a href="/services/integrations/whatsapp">رسائل الوتساب</a></li>
+                                <li><a href="/services/integrations/financing">التمويل</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Financials (Section) -->
+                <li class="nav-item has-submenu" id="menu-financials">
+                    <a href="javascript:void(0)" class="nav-link toggle-submenu" aria-expanded="false">
+                        <div class="link-content">
+                            <i class="fa-solid fa-coins"></i>
+                            <span>المالية</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-left arrow-icon"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li><a href="/financials/wallet"><i class="fa-solid fa-wallet me-2"></i>المحفظة</a></li>
+                        <li><a href="/financials/billing"><i
+                                    class="fa-solid fa-file-invoice-dollar me-2"></i>الفوترة</a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="nav-separator"></li>
+
+                <!-- Settings (Dropdown) -->
+                <li class="nav-item has-submenu" id="menu-settings">
+                    <a href="javascript:void(0)" class="nav-link toggle-submenu" aria-expanded="false">
+                        <div class="link-content">
+                            <i class="fa-solid fa-cog"></i>
+                            <span>الإعدادات</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-left arrow-icon"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li><a href="/settings">الإعدادات العامة</a></li>
+                        <li><a href="/settings/notifications/orders">إشعارات الطلبات</a></li>
+                        <li><a href="/settings/custom-fields">الحقول المخصصة</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </nav>
+    <div class="sidebar-footer">
+        <a href="#"><i class="fa-solid fa-headset"></i> <span>مركز المساعدة</span></a>
+    </div>
+</aside>

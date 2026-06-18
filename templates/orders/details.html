@@ -237,8 +237,13 @@
                             <option value="completed">مكتمل</option>
                             <option value="cancelled">ملغي</option>
                         </select>
-                        <button onclick="window.print()" class="action-btn secondary"><i class="fa fa-print"></i>
-                            طباعة</button>
+                        <div id="shipmentActions" style="display:inline-block; margin-right:5px;"></div>
+                        <button onclick="window.open('/api/logistics/shipments/' + orderId + '/label', '_blank')"
+                            class="action-btn secondary"><i class="fa fa-print"></i>
+                            طباعة بوليصة الشحن</button>
+                        <button onclick="window.open('/api/orders/' + orderId + '/invoice', '_blank')"
+                            class="action-btn secondary"><i class="fa fa-file-invoice"></i>
+                            طباعة الفاتورة</button>
                     </div>
                 </div>
 
@@ -285,7 +290,7 @@
                             </div>
                         </div>
 
-                        <div class="card">
+                        <div class="card" style="margin-bottom: 20px;">
                             <h3>تفاصيل الدفع والشحن</h3>
                             <div class="info-group">
                                 <label>حالة الدفع</label>
@@ -295,6 +300,17 @@
                                 <label>طريقة الدفع</label>
                                 <div class="value" id="payMethod">...</div>
                             </div>
+                        </div>
+
+                        <div class="card" style="margin-bottom: 20px;">
+                            <h3>ملاحظات داخلية للموظفين</h3>
+                            <textarea id="internalNotes" class="input-style" rows="3" style="width:100%; margin-bottom:10px" placeholder="أضف ملاحظات خاصة بالموظفين هنا..."></textarea>
+                            <button onclick="saveInternalNotes()" class="action-btn" style="width:100%"><i class="fa fa-save"></i> حفظ الملاحظات</button>
+                        </div>
+
+                        <div class="card">
+                            <h3>الخط الزمني للحالة</h3>
+                            <ul id="timelineContainer" style="list-style:none; padding:0; margin:0;"></ul>
                         </div>
                     </div>
                 </div>
@@ -372,31 +388,201 @@
                 document.getElementById('shippingVal').innerText = data.shipping.toFixed(2);
                 document.getElementById('totalVal').innerText = data.total.toFixed(2) + ' SAR';
 
+                document.getElementById('internalNotes').value = data.internal_notes || '';
+
+                const timelineContainer = document.getElementById('timelineContainer');
+                timelineContainer.innerHTML = '';
+                if (data.history && data.history.length > 0) {
+                    data.history.forEach(entry => {
+                        const statusColor = entry.new_status === 'cancelled' || entry.new_status === 'rejected' ? '#ef4444' : '#10b981';
+                        timelineContainer.innerHTML += `
+                            <li style="margin-bottom: 15px; border-right: 2px solid #cbd5e1; padding-right: 15px; position: relative;">
+                                <div style="position: absolute; right: -6px; top: 5px; width: 10px; height: 10px; background: ${statusColor}; border-radius: 50%;"></div>
+                                <div style="font-weight: 500;">تحديث حالة إلى: ${entry.new_status}</div>
+                                <div style="font-size: 0.8rem; color: #64748b;">${entry.created_at.replace('T', ' ').substring(0, 16)} - بواسطة: ${entry.changed_by}</div>
+                            </li>
+                        `;
+                    });
+                } else {
+                    timelineContainer.innerHTML = `<li style="color:#64748b">لا توجد سجلات</li>`;
+                }
+
+                // Shipment Tracking Configuration
+                const shipmentActions = document.getElementById('shipmentActions');
+                shipmentActions.innerHTML = ''; // Clear previous
+
+                if (data.tracking_number) {
+                    shipmentActions.innerHTML = `
+                        <a href="${data.tracking_url}" target="_blank" class="action-btn" style="background-color:#10b981; color:white; text-decoration:none; padding:10px 15px; border-radius:6px; font-weight:500;">
+                           <i class="fa-solid fa-truck-fast"></i> تتبع الشحنة: ${data.tracking_number}
+                        </a>
+                     `;
+                } else if (data.status === 'processing' || data.status === 'ready') {
+                    shipmentActions.innerHTML = `
+                        <button onclick="generateAWB('aramex')" class="action-btn" style="background-color:#f59e0b; color:white; border:none; padding:10px 15px; border-radius:6px; font-weight:500; cursor:pointer">
+                            <i class="fa-solid fa-file-invoice"></i> أرامكس
+                        </button>
+                        <button onclick="generateAWB('smsa')" class="action-btn" style="background-color:#ef4444; color:white; border:none; padding:10px 15px; border-radius:6px; font-weight:500; cursor:pointer">
+                            <i class="fa-solid fa-file-invoice"></i> SMSA
+                        </button>
+                        <button onclick="openAssignDriverModal()" class="action-btn" style="background-color:#3b82f6; color:white; border:none; padding:10px 15px; border-radius:6px; font-weight:500; cursor:pointer; margin-right:5px">
+                            <i class="fa-solid fa-motorcycle"></i> مندوب
+                        </button>
+                     `;
+                }
+
             } catch (e) {
-                notifier.showToast("Error loading order: " + e.message, "error");
+                if(window.notifier) window.notifier.showToast("Error loading order: " + e.message, "error");
             }
         }
 
         async function updateStatus() {
             const newStatus = document.getElementById('statusSelect').value;
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const res = await fetch(`/api/orders/${orderId}/status`, {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+                    'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+                    'X-CSRF-Token': csrfToken
                 },
                 body: JSON.stringify({ status: newStatus })
             });
 
             if (res.ok) {
-                // Flash success, maybe standard toast later
+                if(window.notifier) window.notifier.showToast('تم تحديث حالة الطلب بنجاح', 'success');
+                loadDetails(); // reload to refresh buttons
             } else {
-                notifier.showToast("Failed to update status", "error");
+                if(window.notifier) window.notifier.showToast("Failed to update status", "error");
+            }
+        }
+
+        async function saveInternalNotes() {
+            const notes = document.getElementById('internalNotes').value;
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            try {
+                const res = await fetch(`/api/orders/${orderId}/notes`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+                        'X-CSRF-Token': csrfToken
+                    },
+                    body: JSON.stringify({ internal_notes: notes })
+                });
+                
+                if (res.ok) {
+                    if(window.notifier) window.notifier.showToast('تم حفظ الملاحظات بنجاح', 'success');
+                } else {
+                    if(window.notifier) window.notifier.showToast('فشل حفظ الملاحظات', 'error');
+                }
+            } catch (e) {
+                if(window.notifier) window.notifier.showToast('حدث خطأ', 'error');
+            }
+        }
+
+        async function generateAWB(companySlug) {
+            if (!confirm(`هل أنت متأكد من رغبتك في إصدار بوليصة شحن عبر ${companySlug} لهذا الطلب؟`)) return;
+
+            const formData = new FormData();
+            formData.append('order_id', orderId);
+            formData.append('company_slug', companySlug);
+
+            try {
+                const res = await fetch('/api/logistics/shipments', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` },
+                    body: formData
+                });
+
+                if (!res.ok) {
+                    const errStr = await res.text();
+                    throw new Error(errStr);
+                }
+
+                const data = await res.json();
+                if (data.success) {
+                    notifier.showToast("تم إصدار بوليصة الشحن بنجاح: " + data.awb_number, 'success');
+                    loadDetails(); // Refresh UI to show tracking button
+                } else {
+                    notifier.showToast("فشل إصدار البوليصة: " + (data.error || 'Unknown error'), 'error');
+                }
+            } catch (e) {
+                notifier.showToast("حدث خطأ أثناء الاتصال بالخادم: " + e.message, 'error');
+                console.error(e);
+            }
+        }
+
+        async function openAssignDriverModal() {
+            document.getElementById('assignDriverModal').style.display = 'block';
+            const select = document.getElementById('driverSelect');
+            select.innerHTML = '<option value="">جاري التحميل...</option>';
+
+            try {
+                const res = await fetch('/api/logistics/drivers/active', {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` }
+                });
+                const data = await res.json();
+
+                select.innerHTML = '<option value="">-- اختر المندوب --</option>';
+                data.drivers.forEach(d => {
+                    select.innerHTML += `<option value="${d.id}">${d.name}</option>`;
+                });
+            } catch (e) {
+                select.innerHTML = '<option value="">حدث خطأ بالتحميل</option>';
+            }
+        }
+
+        async function submitDriverAssignment() {
+            const driverId = document.getElementById('driverSelect').value;
+            if (!driverId) {
+                notifier.showToast('الرجاء اختيار مندوب', 'warning');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('order_id', orderId);
+            formData.append('driver_id', driverId);
+
+            try {
+                const res = await fetch('/api/admin/logistics/assignments', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` },
+                    body: formData
+                });
+
+                if (res.ok) {
+                    notifier.showToast('تم تعيين المندوب بنجاح', 'success');
+                    document.getElementById('assignDriverModal').style.display = 'none';
+                } else {
+                    notifier.showToast('فشل في تعيين المندوب', 'error');
+                }
+            } catch (e) {
+                console.error(e);
+                notifier.showToast('حدث خطأ', 'error');
             }
         }
 
         document.addEventListener('DOMContentLoaded', loadDetails);
     </script>
+
+    <!-- Assign Driver Modal -->
+    <div id="assignDriverModal"
+        style="display:none; position:fixed; z-index:1050; left:0; top:0; width:100%; height:100%; background-color:rgba(0,0,0,0.5);">
+        <div style="background:#fff; margin:10% auto; width:400px; padding:20px; border-radius:10px;">
+            <h5 style="margin-top:0">تعيين مندوب للتوصيل</h5>
+            <select id="driverSelect"
+                style="width:100%; padding:10px; margin:15px 0; border:1px solid #ddd; border-radius:5px;">
+                <option value="">جاري التحميل...</option>
+            </select>
+            <div style="text-align:left">
+                <button onclick="document.getElementById('assignDriverModal').style.display='none'"
+                    style="padding:8px 15px; border:none; background:#eee; border-radius:5px; cursor:pointer">إلغاء</button>
+                <button onclick="submitDriverAssignment()"
+                    style="padding:8px 15px; border:none; background:#3b82f6; color:#fff; border-radius:5px; cursor:pointer; margin-right:5px">تعيين</button>
+            </div>
+        </div>
+    </div>
 </body>
 
 </html>

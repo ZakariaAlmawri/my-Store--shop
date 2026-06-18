@@ -16,6 +16,16 @@ services:
         generateValue: true
       - key: PYTHON_VERSION
         value: 3.11.0
+      - key: ENVIRONMENT
+        value: production
+      - key: SESSION_SECRET_KEY
+        generateValue: true
+      - key: SECRET_ENCRYPTION_KEY
+        generateValue: true # Or define manually in render dashboard
+      - key: ADMIN_DEFAULT_PASSWORD
+        sync: false # Set via Render Dashboard overrides for production
+      - key: COOKIE_SECURE
+        value: "True"
     autoDeploy: true
 
 databases:

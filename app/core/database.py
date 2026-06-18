@@ -4,10 +4,10 @@
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase
 from sqlalchemy.pool import NullPool
-import os
+from app.core.config import settings
 
-# Database URL - Read from environment variable, fallback to SQLite for local dev
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./store_v2.db")
+# Database URL - Read from central settings
+DATABASE_URL = settings.database_url
 
 # Convert synchronous PostgreSQL URL to async asyncpg URL
 if DATABASE_URL.startswith("postgresql://"):

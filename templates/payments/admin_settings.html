@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}إعدادات {{ gateway.name }} - لوحة التحكم{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/dashboard">الرئيسية</a></li>
+                <li class="breadcrumb-item"><a href="/services/payments">طرق الدفع</a></li>
+                <li class="breadcrumb-item active" aria-current="page">إعدادات {{ gateway.name }}</li>
+            </ol>
+        </nav>
+        <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-white p-2 rounded shadow-sm border">
+                    <img src="{{ gateway.icon_url }}" alt="{{ gateway.name }}" style="height: 40px; width: auto;">
+                </div>
+                <div>
+                    <h2 class="h4 mb-1">إعدادات {{ gateway.name }}</h2>
+                    <p class="text-muted mb-0 small">تهيئة وسيلة الدفع والربط التقني</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <form method="POST" action="/services/payments/{{ gateway.id }}/config">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3 border-bottom-0">
+                    <h5 class="card-title mb-0"><i class="fa-solid fa-sliders me-2 text-primary"></i>الإعدادات العامة
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Display Name (AR) -->
+                    <div class="mb-3">
+                        <label class="form-label">الاسم الظاهر للعملاء (العربية)</label>
+                        <input type="text" class="form-control" name="display_name_ar"
+                            value="{{ gateway.display_name_ar or gateway.name }}">
+                        <div class="form-text">الاسم الذي سيظهر في صفحة الدفع.</div>
+                    </div>
+
+                    <!-- Display Name (EN) -->
+                    <div class="mb-3">
+                        <label class="form-label">الاسم الظاهر للعملاء (English)</label>
+                        <input type="text" class="form-control" name="display_name_en"
+                            value="{{ gateway.display_name_en or gateway.name }}">
+                    </div>
+
+                    <!-- Additional Fees (Optional) -->
+                    <div class="mb-3">
+                        <label class="form-label">رسوم إضافية عند الدفع (ريال)</label>
+                        <input type="number" step="0.01" class="form-control" name="additional_fee"
+                            value="{{ gateway.config.get('additional_fee', 0) }}">
+                        <div class="form-text">مثال: رسوم خدمة الدفع عند الاستلام.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Config Section -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3 border-bottom-0">
+                    <h5 class="card-title mb-0"><i class="fa-solid fa-code me-2 text-primary"></i>إعدادات الربط</h5>
+                </div>
+                <div class="card-body">
+                    {% if gateway.slug == 'cod' %}
+                    <div class="alert alert-info">
+                        <i class="fa-solid fa-info-circle me-2"></i>
+                        لا توجد إعدادات ربط تقني للدفع عند الاستلام.
+                    </div>
+
+                    {% elif gateway.slug == 'bank_transfer' %}
+                    <div class="mb-3">
+                        <label class="form-label">اسم البنك</label>
+                        <input type="text" class="form-control" name="config[bank_name]"
+                            value="{{ gateway.config.get('bank_name', '') }}" placeholder="مثال: مصرف الراجحي">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">اسم صاحب الحساب</label>
+                        <input type="text" class="form-control" name="config[account_name]"
+                            value="{{ gateway.config.get('account_name', '') }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">رقم الآيبان (IBAN)</label>
+                        <input type="text" class="form-control" name="config[iban]"
+                            value="{{ gateway.config.get('iban', '') }}" placeholder="SA...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">تعليمات التحويل</label>
+                        <textarea class="form-control" name="config[instructions]"
+                            rows="3">{{ gateway.config.get('instructions', '') }}</textarea>
+                    </div>
+
+                    {% else %}
+                    <!-- Standard Gateway (Moyasar/Stripe) -->
+                    <div class="mb-3">
+                        <label class="form-label">API Publishable Key</label>
+                        <input type="text" class="form-control font-monospace" name="config[publishable_key]"
+                            value="{{ gateway.config.get('publishable_key', '') }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">API Secret Key</label>
+                        <input type="password" class="form-control font-monospace" name="config[secret_key]"
+                            value="{{ gateway.config.get('secret_key', '') }}">
+                    </div>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="testMode" name="config[test_mode]" {% if
+                            gateway.config.get('test_mode') %}checked{% endif %}>
+                        <label class="form-check-label" for="testMode">وضع التجربة (Sandbox Mode)</label>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+                <a href="/services/payments" class="btn btn-light">إلغاء</a>
+                <button type="submit" class="btn btn-primary px-4">حفظ الإعدادات</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Side Help -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm bg-primary text-white mb-3">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fa-solid fa-shield-halved me-2"></i>آمن ومحمي</h5>
+                <p class="card-text small opacity-75">جميع بيانات المفاتيح الخاصة يتم تشفيرها قبل التخزين لضمان أمان
+                    متجرك.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

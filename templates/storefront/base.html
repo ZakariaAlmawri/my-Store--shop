@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ request.state.store_settings.store_name or 'المتجر' }}{% endblock %}</title>
+
+    <meta name="description"
+        content="{% block meta_description %}{{ request.state.store_settings.seo_desc_ar or request.state.store_settings.store_desc or 'متجر إلكتروني' }}{% endblock %}">
+    <meta property="og:title"
+        content="{% block og_title %}{{ request.state.store_settings.store_name or 'المتجر' }}{% endblock %}">
+    <meta property="og:description" content="{{ request.state.store_settings.seo_desc_ar or '' }}">
+    <meta property="og:url" content="{{ request.url }}">
+    <link rel="canonical" href="{{ request.url }}">
+
+    {% if request.state.store_settings.favicon_url %}
+    <link rel="icon" type="image/png" href="{{ request.state.store_settings.favicon_url }}">
+    {% endif %}
+
+    {% if request.session and request.session.csrf_token %}
+    <meta name="csrf-token" content="{{ request.session.csrf_token }}">
+    {% endif %}
+
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    {% set pc = request.state.store_settings.primary_color or '#4f46e5' %}
+    <style>
+        :root {
+            --sf-primary: #4f46e5;
+            --sf-primary-hover: #4338ca;
+            --sf-primary-light: #eef2ff;
+            --sf-primary-dark: #352e6e;
+            --sf-accent: #F59E0B;
+            --sf-success: #10B981;
+            --sf-danger: #EF4444;
+            --sf-bg: #F8FAFC;
+            --sf-surface: #FFFFFF;
+            --sf-card-bg: #FFFFFF;
+            --sf-text: #0F172A;
+            --sf-text-muted: #64748B;
+            --sf-border: #E2E8F0;
+            --sf-radius: 12px;
+            --sf-radius-sm: 8px;
+            --sf-shadow: 0 1px 3px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .04);
+            --sf-shadow-md: 0 4px 20px rgba(0, 0, 0, .08);
+            --sf-shadow-lg: 0 10px 30px rgba(0, 0, 0, .1);
+            --sf-transition: all .25s cubic-bezier(.4, 0, .2, 1)
+        }
+    </style>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+        }
+
+        body {
+            font-family: 'Tajawal', system-ui, sans-serif;
+            background: var(--sf-bg);
+            color: var(--sf-text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* ─── Navbar ─────────────────────────────────── */
+        .sf-navbar {
+            background: rgba(255, 255, 255, .95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--sf-border);
+            padding: .7rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+        }
+
+        .sf-navbar .container {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+
+        .sf-logo {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            text-decoration: none;
+            color: var(--sf-text);
+            font-weight: 800;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .sf-logo img {
+            height: 36px;
+            border-radius: 8px;
+        }
+
+        .sf-logo i {
+            color: var(--sf-primary);
+            font-size: 1.3rem;
+        }
+
+        .sf-nav-links {
+            display: flex;
+            align-items: center;
+            gap: .15rem;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .sf-nav-links a {
+            text-decoration: none;
+            color: var(--sf-text-muted);
+            font-weight: 500;
+            padding: .45rem .85rem;
+            border-radius: 8px;
+            transition: var(--sf-transition);
+            font-size: .92rem;
+            white-space: nowrap;
+        }
+
+        .sf-nav-links a:hover,
+        .sf-nav-links a.active {
+            color: var(--sf-primary);
+            background: var(--sf-primary-light);
+        }
+
+        .sf-search-bar {
+            flex: 1;
+            max-width: 340px;
+            position: relative;
+        }
+
+        .sf-search-bar input {
+            width: 100%;
+            padding: .5rem 1rem .5rem 2.5rem;
+            border: 1.5px solid var(--sf-border);
+            border-radius: 50px;
+            background: var(--sf-bg);
+            font-family: inherit;
+            font-size: .88rem;
+            transition: var(--sf-transition);
+            outline: none;
+        }
+
+        .sf-search-bar input:focus {
+            border-color: var(--sf-primary);
+            box-shadow: 0 0 0 3px var(--sf-primary-light);
+        }
+
+        .sf-search-bar i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--sf-text-muted);
+            font-size: .82rem;
+        }
+
+        .sf-nav-actions {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            flex-shrink: 0;
+        }
+
+        .sf-icon-btn {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--sf-primary-light);
+            color: var(--sf-primary);
+            text-decoration: none;
+            transition: var(--sf-transition);
+            font-size: 1.05rem;
+            border: none;
+            cursor: pointer;
+        }
+
+        .sf-icon-btn:hover {
+            background: var(--sf-primary);
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: var(--sf-shadow-md);
+        }
+
+        .sf-cart-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: var(--sf-danger);
+            color: #fff;
+            font-size: .6rem;
+            font-weight: 700;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--sf-surface);
+        }
+
+        .sf-user-dropdown {
+            position: relative;
+        }
+
+        .sf-user-dropdown .sf-icon-btn {
+            width: auto;
+            padding: 0 .7rem;
+            gap: .35rem;
+            font-size: .82rem;
+        }
+
+        /* ─── Mobile Toggle ───────────────────────────── */
+        .sf-mobile-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            color: var(--sf-text);
+            cursor: pointer;
+            padding: .25rem;
+        }
+
+        @media (max-width: 768px) {
+            .sf-mobile-toggle {
+                display: block;
+            }
+
+            .sf-nav-links,
+            .sf-search-bar {
+                display: none;
+            }
+
+            .sf-navbar .container {
+                flex-wrap: wrap;
+            }
+
+            .sf-nav-links.show,
+            .sf-search-bar.show {
+                display: flex;
+                flex-basis: 100%;
+                margin-top: .5rem;
+            }
+
+            .sf-nav-links.show {
+                flex-direction: column;
+            }
+
+            .sf-search-bar.show {
+                max-width: 100%;
+            }
+        }
+
+        /* ─── Mobile Bottom Nav ───────────────────────── */
+        .sf-bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 1030;
+            background: var(--sf-surface);
+            border-top: 1px solid var(--sf-border);
+            padding: .4rem 0 calc(.4rem + env(safe-area-inset-bottom));
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, .06);
+        }
+
+        .sf-bottom-nav-inner {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .sf-bottom-nav a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: .15rem;
+            text-decoration: none;
+            color: var(--sf-text-muted);
+            font-size: .68rem;
+            font-weight: 600;
+            position: relative;
+            transition: var(--sf-transition);
+            padding: .25rem .5rem;
+        }
+
+        .sf-bottom-nav a.active,
+        .sf-bottom-nav a:hover {
+            color: var(--sf-primary);
+        }
+
+        .sf-bottom-nav a i {
+            font-size: 1.15rem;
+        }
+
+        .sf-bottom-nav .sf-mob-badge {
+            position: absolute;
+            top: -2px;
+            right: 6px;
+            background: var(--sf-danger);
+            color: #fff;
+            font-size: .55rem;
+            font-weight: 700;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .sf-bottom-nav {
+                display: block;
+            }
+
+            body {
+                padding-bottom: 70px;
+            }
+        }
+
+        /* ─── Footer ─────────────────────────────────── */
+        .sf-footer {
+            background: #0F172A;
+            color: #94A3B8;
+            padding: 3rem 0 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .sf-footer-brand {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: .5rem;
+        }
+
+        .sf-footer-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sf-footer-links li {
+            margin-bottom: .35rem;
+        }
+
+        .sf-footer-links a {
+            color: #94A3B8;
+            text-decoration: none;
+            font-size: .88rem;
+            transition: color .2s;
+        }
+
+        .sf-footer-links a:hover {
+            color: #fff;
+        }
+
+        .sf-footer h6 {
+            color: #E2E8F0;
+            font-weight: 700;
+            margin-bottom: .75rem;
+            font-size: .95rem;
+        }
+
+        .sf-footer-bottom {
+            border-top: 1px solid #1E293B;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            text-align: center;
+            font-size: .82rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .sf-footer-bottom a {
+            color: #64748B;
+            transition: opacity .2s;
+        }
+
+        .sf-footer-bottom a:hover {
+            opacity: 1;
+            color: #94A3B8;
+        }
+
+        /* ─── Buttons ────────────────────────────────── */
+        .sf-btn-primary {
+            background: var(--sf-primary);
+            color: #fff;
+            border: none;
+            padding: .6rem 1.4rem;
+            border-radius: var(--sf-radius-sm);
+            font-family: inherit;
+            font-weight: 600;
+            font-size: .92rem;
+            cursor: pointer;
+            transition: var(--sf-transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .45rem;
+            text-decoration: none;
+            line-height: 1.4;
+        }
+
+        .sf-btn-primary:hover {
+            background: var(--sf-primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+            color: #fff;
+        }
+
+        .sf-btn-primary:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .sf-btn-outline {
+            background: transparent;
+            color: var(--sf-primary);
+            border: 1.5px solid var(--sf-primary);
+            padding: .55rem 1.3rem;
+            border-radius: var(--sf-radius-sm);
+            font-family: inherit;
+            font-weight: 600;
+            font-size: .92rem;
+            cursor: pointer;
+            transition: var(--sf-transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .45rem;
+            text-decoration: none;
+            line-height: 1.4;
+        }
+
+        .sf-btn-outline:hover {
+            background: var(--sf-primary);
+            color: #fff;
+        }
+
+        .sf-btn-success {
+            background: var(--sf-success);
+            color: #fff;
+            border: none;
+            padding: .6rem 1.4rem;
+            border-radius: var(--sf-radius-sm);
+            font-family: inherit;
+            font-weight: 600;
+            font-size: .92rem;
+            cursor: pointer;
+            transition: var(--sf-transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .45rem;
+            text-decoration: none;
+        }
+
+        .sf-btn-success:hover {
+            background: #059669;
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        .sf-btn-danger {
+            background: var(--sf-danger);
+            color: #fff;
+            border: none;
+            padding: .6rem 1.4rem;
+            border-radius: var(--sf-radius-sm);
+            font-family: inherit;
+            font-weight: 600;
+            font-size: .92rem;
+            cursor: pointer;
+            transition: var(--sf-transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .45rem;
+            text-decoration: none;
+        }
+
+        .sf-btn-danger:hover {
+            filter: brightness(.9);
+            color: #fff;
+        }
+
+        /* ─── Section & Typography ────────────────────── */
+        .sf-section-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            color: var(--sf-text);
+        }
+
+        .sf-section {
+            padding: 3rem 0;
+        }
+
+        /* ─── Badges ─────────────────────────────────── */
+        .sf-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .25rem;
+            padding: .2rem .55rem;
+            border-radius: 20px;
+            font-size: .72rem;
+            font-weight: 600;
+        }
+
+        .sf-badge-success {
+            background: #DCFCE7;
+            color: #15803d;
+        }
+
+        .sf-badge-danger {
+            background: #FEF2F2;
+            color: #dc2626;
+        }
+
+        .sf-badge-warning {
+            background: #FEF9C3;
+            color: #a16207;
+        }
+
+        .sf-badge-info {
+            background: #DBEAFE;
+            color: #2563eb;
+        }
+
+        .sf-badge-accent {
+            background: #FEF3C7;
+            color: #92400e;
+        }
+
+        /* ─── Cards ──────────────────────────────────── */
+        .sf-card {
+            background: var(--sf-card-bg);
+            border: 1px solid var(--sf-border);
+            border-radius: var(--sf-radius);
+            transition: var(--sf-transition);
+        }
+
+        .sf-card:hover {
+            box-shadow: var(--sf-shadow-md);
+        }
+
+        /* ─── Forms ──────────────────────────────────── */
+        .sf-form-group {
+            margin-bottom: 1.15rem;
+        }
+
+        .sf-form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: .88rem;
+            margin-bottom: .35rem;
+            color: var(--sf-text);
+        }
+
+        .sf-form-input {
+            width: 100%;
+            padding: .6rem .9rem;
+            border: 1.5px solid var(--sf-border);
+            border-radius: var(--sf-radius-sm);
+            font-family: inherit;
+            font-size: .92rem;
+            outline: none;
+            transition: var(--sf-transition);
+            background: var(--sf-surface);
+        }
+
+        .sf-form-input:focus {
+            border-color: var(--sf-primary);
+            box-shadow: 0 0 0 3px var(--sf-primary-light);
+        }
+
+        .sf-form-input.error {
+            border-color: var(--sf-danger);
+        }
+
+        /* ─── Error/Success Messages ──────────────────── */
+        .sf-error-msg {
+            background: #FEF2F2;
+            color: #dc2626;
+            border: 1px solid #FECACA;
+            border-radius: var(--sf-radius-sm);
+            padding: .6rem 1rem;
+            font-size: .88rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .sf-success-msg {
+            background: #F0FDF4;
+            color: #15803d;
+            border: 1px solid #BBF7D0;
+            border-radius: var(--sf-radius-sm);
+            padding: .6rem 1rem;
+            font-size: .88rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        /* ─── Animations ─────────────────────────────── */
+        @keyframes sfSlideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes sfFadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes sfPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes sfBounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-4px);
+            }
+        }
+
+        .sf-animate-in {
+            animation: sfSlideUp .4s ease forwards;
+        }
+
+        .sf-fade-in {
+            animation: sfFadeIn .3s ease forwards;
+        }
+
+        /* ─── Toast ───────────────────────────────────── */
+        .sf-toast-container {
+            position: fixed;
+            top: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: .5rem;
+            pointer-events: none;
+        }
+
+        .sf-toast {
+            padding: .7rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-family: 'Tajawal', sans-serif;
+            font-size: .9rem;
+            animation: sfSlideUp .3s ease;
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            box-shadow: var(--sf-shadow-lg);
+        }
+
+        .sf-toast.success {
+            background: #F0FDF4;
+            color: #15803d;
+            border: 1px solid #BBF7D0;
+        }
+
+        .sf-toast.error {
+            background: #FEF2F2;
+            color: #dc2626;
+            border: 1px solid #FECACA;
+        }
+    </style>
+    {% block styles %}{% endblock %}
+</head>
+
+<body>
+    <!-- Toast Container -->
+    <div class="sf-toast-container" id="toastContainer"></div>
+
+    <!-- Navbar -->
+    <nav class="sf-navbar">
+        <div class="container">
+            <a href="/" class="sf-logo">
+                {% if request.state.store_settings.logo_url %}
+                <img src="{{ request.state.store_settings.logo_url }}" alt="Logo">
+                {% else %}
+                <i class="fa-solid fa-store"></i>
+                {% endif %}
+                {{ request.state.store_settings.store_name or 'المتجر' }}
+            </a>
+
+            <button class="sf-mobile-toggle"
+                onclick="document.querySelectorAll('.sf-nav-links,.sf-search-bar').forEach(e=>e.classList.toggle('show'))">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <ul class="sf-nav-links">
+                <li><a href="/" class="{% if request.url.path == '/' %}active{% endif %}">الرئيسية</a></li>
+                <li><a href="/shop"
+                        class="{% if '/shop' in request.url.path or '/category' in request.url.path %}active{% endif %}">المنتجات</a>
+                </li>
+                <li><a href="/track" class="{% if request.url.path == '/track' %}active{% endif %}"><i
+                            class="fa-solid fa-truck-fast me-1"></i>تتبع طلبك</a></li>
+                <li><a href="/pages/about" class="{% if request.url.path == '/pages/about' %}active{% endif %}">من
+                        نحن</a></li>
+                <li><a href="/pages/contact" class="{% if request.url.path == '/pages/contact' %}active{% endif %}">اتصل
+                        بنا</a></li>
+            </ul>
+
+            <form class="sf-search-bar" action="/shop" method="get">
+                <i class="fas fa-search"></i>
+                <input type="text" name="q" placeholder="ابحث عن منتجات..."
+                    value="{{ search_query|default('', true) }}">
+            </form>
+
+            <div class="sf-nav-actions">
+                {% include 'components/currency_switcher.html' %}
+
+                <a href="/cart" class="sf-icon-btn" id="cartBtn" title="سلة التسوق">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    {% if cart_count|default(0) > 0 %}
+                    <span class="sf-cart-badge" id="cartBadge">{{ cart_count }}</span>
+                    {% endif %}
+                </a>
+
+                {% set customer_name = request.session.get('customer_name', '') if request.session else '' %}
+                {% if customer_name %}
+                <div class="dropdown sf-user-dropdown">
+                    <a href="#" class="sf-icon-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-user"></i>
+                        <span style="font-weight:600;">{{ customer_name.split()[0] }}</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end"
+                        style="font-family:'Tajawal',sans-serif; border-radius:10px; border:1px solid var(--sf-border); box-shadow:var(--sf-shadow-lg); padding:.35rem;">
+                        <li><a class="dropdown-item" href="/account/dashboard"
+                                style="border-radius:6px;padding:.45rem .8rem;font-size:.9rem;"><i
+                                    class="fas fa-th-large me-2" style="color:var(--sf-primary);"></i>لوحة التحكم</a>
+                        </li>
+                        <li><a class="dropdown-item" href="/account/orders"
+                                style="border-radius:6px;padding:.45rem .8rem;font-size:.9rem;"><i
+                                    class="fas fa-box me-2" style="color:var(--sf-primary);"></i>طلباتي</a></li>
+                        <li><a class="dropdown-item" href="/account/wishlist"
+                                style="border-radius:6px;padding:.45rem .8rem;font-size:.9rem;"><i
+                                    class="fas fa-heart me-2" style="color:var(--sf-danger);"></i>المفضلة</a></li>
+                        <li><a class="dropdown-item" href="/account/profile"
+                                style="border-radius:6px;padding:.45rem .8rem;font-size:.9rem;"><i
+                                    class="fas fa-user me-2" style="color:var(--sf-primary);"></i>حسابي</a></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item" href="/account/logout"
+                                style="border-radius:6px;padding:.45rem .8rem;font-size:.9rem;color:var(--sf-danger);"><i
+                                    class="fas fa-sign-out-alt me-2"></i>تسجيل الخروج</a></li>
+                    </ul>
+                </div>
+                {% else %}
+                <a href="/account/login" class="sf-icon-btn" title="تسجيل الدخول">
+                    <i class="fas fa-user"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="sf-footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <div class="sf-footer-brand">{{ request.state.store_settings.store_name or 'المتجر' }}</div>
+                    <p class="small" style="max-width:280px;">{{ request.state.store_settings.store_desc or 'متجرك
+                        الإلكتروني المفضل للحصول على أفضل المنتجات بأسعار تنافسية.' }}</p>
+                    <div style="display:flex;gap:.6rem;margin-top:.75rem;">
+                        {% if request.state.store_settings.social_twitter %}
+                        <a href="{{ request.state.store_settings.social_twitter }}" target="_blank"
+                            style="color:#94A3B8;font-size:1.1rem;"><i class="fab fa-twitter"></i></a>
+                        {% endif %}
+                        {% if request.state.store_settings.social_instagram %}
+                        <a href="{{ request.state.store_settings.social_instagram }}" target="_blank"
+                            style="color:#94A3B8;font-size:1.1rem;"><i class="fab fa-instagram"></i></a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-2 mb-3">
+                    <h6>روابط سريعة</h6>
+                    <ul class="sf-footer-links">
+                        <li><a href="/">الرئيسية</a></li>
+                        <li><a href="/shop">المنتجات</a></li>
+                        <li><a href="/cart">سلة التسوق</a></li>
+                        <li><a href="/track">تتبع طلبك</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <h6>خدمة العملاء</h6>
+                    <ul class="sf-footer-links">
+                        <li><a href="/pages/about">من نحن</a></li>
+                        <li><a href="/pages/contact">اتصل بنا</a></li>
+                        <li><a href="/account/login">تسجيل الدخول</a></li>
+                        <li><a href="/account/register">إنشاء حساب</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <h6>لماذا نحن؟</h6>
+                    <ul class="sf-footer-links" style="font-size:.82rem;">
+                        <li style="margin-bottom:.5rem;"><i class="fas fa-truck-fast me-2"
+                                style="color:var(--sf-primary);"></i>شحن سريع لجميع المدن</li>
+                        <li style="margin-bottom:.5rem;"><i class="fas fa-shield-halved me-2"
+                                style="color:var(--sf-success);"></i>دفع آمن 100%</li>
+                        <li style="margin-bottom:.5rem;"><i class="fas fa-rotate-left me-2"
+                                style="color:var(--sf-accent);"></i>إرجاع مجاني 30 يوم</li>
+                        <li><i class="fas fa-headset me-2" style="color:var(--sf-primary);"></i>دعم 24/7</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="sf-footer-bottom">
+                <span>جميع الحقوق محفوظة &copy; {{ request.state.store_settings.store_name or 'المتجر' }} 2026</span>
+                <a href="/login" title="دخول الإدارة" style="opacity:.4;"><i class="fas fa-lock"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Bottom Navigation -->
+    <div class="sf-bottom-nav">
+        <div class="sf-bottom-nav-inner">
+            <a href="/" class="{% if request.url.path == '/' %}active{% endif %}">
+                <i class="fas fa-home"></i>
+                <span>الرئيسية</span>
+            </a>
+            <a href="/shop" class="{% if '/shop' in request.url.path %}active{% endif %}">
+                <i class="fas fa-th-large"></i>
+                <span>المنتجات</span>
+            </a>
+            <a href="/cart" class="{% if request.url.path == '/cart' %}active{% endif %}" style="position:relative;">
+                <i class="fas fa-bag-shopping"></i>
+                {% if cart_count|default(0) > 0 %}
+                <span class="sf-mob-badge" id="mobCartBadge">{{ cart_count }}</span>
+                {% endif %}
+                <span>السلة</span>
+            </a>
+            <a href="{% if customer_name %}/account/dashboard{% else %}/account/login{% endif %}"
+                class="{% if '/account' in request.url.path %}active{% endif %}">
+                <i class="fas fa-user"></i>
+                <span>حسابي</span>
+            </a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ─── Toast System ─────────────────────────────
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `sf-toast ${type}`;
+            toast.innerHTML = `<i class="fas ${type === 'error' ? 'fa-exclamation-circle' : 'fa-check-circle'}"></i> ${message}`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-10px)';
+                toast.style.transition = 'all .3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ─── Cart Helper ──────────────────────────────
+        async function addToCart(variantId, quantity = 1) {
+            try {
+                const res = await fetch('/cart/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ variant_id: variantId, quantity })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    updateCartBadge(data.cart_count);
+                    showToast('تمت الإضافة للسلة ✓');
+                } else {
+                    showToast(data.error || 'حدث خطأ', 'error');
+                }
+            } catch (e) {
+                showToast('حدث خطأ في الاتصال', 'error');
+            }
+        }
+
+        function updateCartBadge(count) {
+            // Desktop badge
+            const btn = document.getElementById('cartBtn');
+            let badge = document.getElementById('cartBadge');
+            if (count > 0) {
+                if (!badge) {
+                    badge = document.createElement('span');
+                    badge.className = 'sf-cart-badge';
+                    badge.id = 'cartBadge';
+                    btn.appendChild(badge);
+                }
+                badge.textContent = count;
+            } else if (badge) badge.remove();
+
+            // Mobile badge
+            let mobBadge = document.getElementById('mobCartBadge');
+            if (count > 0) {
+                if (!mobBadge) {
+                    const mobBtn = document.querySelector('.sf-bottom-nav a[href="/cart"]');
+                    if (mobBtn) {
+                        mobBadge = document.createElement('span');
+                        mobBadge.className = 'sf-mob-badge';
+                        mobBadge.id = 'mobCartBadge';
+                        mobBtn.appendChild(mobBadge);
+                    }
+                }
+                if (mobBadge) mobBadge.textContent = count;
+            } else if (mobBadge) mobBadge.remove();
+        }
+
+        // ─── Wishlist Helper ──────────────────────────
+        async function toggleWishlist(productId, btn) {
+            try {
+                const res = await fetch(`/api/wishlist/${productId}`, { method: 'POST' });
+                const data = await res.json();
+                if (data.login_required) {
+                    window.location.href = '/account/login?next=' + encodeURIComponent(window.location.pathname);
+                    return;
+                }
+                if (data.action === 'added') {
+                    btn.classList.add('wishlisted');
+                    btn.innerHTML = '<i class="fas fa-heart"></i>';
+                    showToast('تمت الإضافة للمفضلة ♥');
+                } else {
+                    btn.classList.remove('wishlisted');
+                    btn.innerHTML = '<i class="far fa-heart"></i>';
+                    showToast('تمت الإزالة من المفضلة');
+                }
+            } catch (e) {
+                showToast('حدث خطأ', 'error');
+            }
+        }
+
+        // CSRF Token auto-append for identical origin requests & forms
+        document.addEventListener('DOMContentLoaded', () => {
+            const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+            if (csrfMeta) {
+                const csrfToken = csrfMeta.getAttribute('content');
+
+                // 1. Intercept Fetch API
+                const originalFetch = window.fetch;
+                window.fetch = async function (resource, config) {
+                    config = config || {};
+                    let url = typeof resource === 'string' ? resource : (resource instanceof Request ? resource.url : resource.toString());
+
+                    if (url.startsWith('/') || url.startsWith(window.location.origin)) {
+                        config.headers = config.headers || {};
+                        if (config.headers instanceof Headers) {
+                            if (!config.headers.has('X-CSRF-Token')) config.headers.append('X-CSRF-Token', csrfToken);
+                        } else if (!config.headers['X-CSRF-Token']) {
+                            config.headers['X-CSRF-Token'] = csrfToken;
+                        }
+                    }
+                    return await originalFetch(resource, config);
+                };
+
+                // 2. Auto inject CSRF to standard HTML forms
+                document.querySelectorAll('form').forEach(form => {
+                    let m = (form.method || '').toUpperCase();
+                    if ((m === 'POST' || m === 'PUT' || m === 'DELETE') && !form.querySelector('input[name="csrf_token"]')) {
+                        let i = document.createElement('input');
+                        i.type = 'hidden';
+                        i.name = 'csrf_token';
+                        i.value = csrfToken;
+                        form.appendChild(i);
+                    }
+                });
+            }
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

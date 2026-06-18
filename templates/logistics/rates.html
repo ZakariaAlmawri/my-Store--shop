@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}أسعار الشحن - الخدمات اللوجستية{% endblock %}
+
+{% block content %}
+<div class="content-header">
+    <h1><i class="fa-solid fa-tags" style="color:var(--st-primary,#4f46e5);margin-left:8px"></i>أسعار الشحن</h1>
+    <button class="btn btn-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#addRateModal">
+        <i class="fa-solid fa-plus me-1"></i> إضافة سعر
+    </button>
+</div>
+
+<div class="card card-custom">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>شركة الشحن</th>
+                        <th>المنطقة</th>
+                        <th>طريقة الشحن</th>
+                        <th>التكلفة الأساسية</th>
+                        <th>سعر الكيلو</th>
+                        <th>حد الشحن المجاني</th>
+                        <th>مدة التوصيل</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rate in rates %}
+                    <tr id="rate-row-{{ rate.id }}">
+                        <td>{{ rate.id }}</td>
+                        <td>{{ rate.company.name if rate.company else '—' }}</td>
+                        <td>{{ rate.zone.name_ar if rate.zone else '—' }}</td>
+                        <td>{{ rate.method.name_ar if rate.method else '—' }}</td>
+                        <td>{{ rate.base_cost }} ر.س</td>
+                        <td>{{ rate.per_kg_cost }} ر.س</td>
+                        <td>{{ rate.free_shipping_threshold if rate.free_shipping_threshold else '—' }}</td>
+                        <td>{{ rate.estimated_delivery_days or '—' }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-danger rounded-pill"
+                                onclick="deleteRate('{{ rate.id }}')">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% if not rates %}
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">
+                            <i class="fa-solid fa-tags fa-2x mb-2 d-block opacity-50"></i>
+                            لا توجد أسعار شحن. أضف سعراً جديداً.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Price Preview Box -->
+<div class="card card-custom mt-3" id="preview-card" style="display:none">
+    <div class="card-header bg-light">
+        <h6 class="mb-0"><i class="fa-solid fa-calculator me-2"></i>معاينة السعر</h6>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">الوزن (كجم)</label>
+                <input type="number" class="form-control" id="preview-weight" value="1" min="0.1" step="0.1"
+                    oninput="calcPreview()">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">التكلفة المتوقعة</label>
+                <div class="border rounded p-3 text-center bg-light" id="preview-result">—</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Rate Modal -->
+<div class="modal fade" id="addRateModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border:none;border-radius:16px">
+            <div class="modal-header" style="border-bottom:1px solid #f1f5f9;padding:20px 24px">
+                <h5 class="modal-title fw-bold">إضافة سعر شحن</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="/services/logistics/rates/add" method="post">
+                <div class="modal-body" style="padding:24px">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">شركة الشحن</label>
+                        <select name="company_id" class="form-select" required id="rate-company">
+                            <option value="">-- اختر شركة --</option>
+                            {% for c in companies %}
+                            <option value="{{ c.id }}">{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">المنطقة</label>
+                        <select name="zone_id" class="form-select" required id="rate-zone">
+                            <option value="">-- اختر منطقة --</option>
+                            {% for z in zones %}
+                            <option value="{{ z.id }}">{{ z.name_ar if z.name_ar else z.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">طريقة الشحن</label>
+                        <select name="method_id" class="form-select" id="rate-method">
+                            <option value="">-- اختياري --</option>
+                            {% for m in methods %}
+                            <option value="{{ m.id }}">{{ m.name_ar }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">التكلفة الأساسية (ر.س)</label>
+                            <input type="number" name="base_cost" class="form-control" step="0.01" required
+                                id="rate-base">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">سعر الكيلو (ر.س)</label>
+                            <input type="number" name="per_kg_cost" class="form-control" step="0.01" required
+                                id="rate-perkg">
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">مدة التوصيل</label>
+                            <input type="text" name="estimated_delivery_days" class="form-control"
+                                placeholder="مثال: 3-5 أيام">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">حد الشحن المجاني (ر.س)</label>
+                            <input type="number" name="free_shipping_threshold" class="form-control" step="0.01">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="border-top:1px solid #f1f5f9;padding:16px 24px">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">
+                        <i class="fa-solid fa-check me-1"></i> حفظ
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function deleteRate(id) {
+        if (!confirm('هل أنت متأكد من حذف هذا السعر؟')) return;
+        try {
+            const res = await fetch(`/api/admin/logistics/rates/${id}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.success) {
+                document.getElementById(`rate-row-${id}`)?.remove();
+            }
+        } catch (e) { alert('حدث خطأ'); }
+    }
+
+    // Price Preview
+    const previewCard = document.getElementById('preview-card');
+    const rateBase = document.getElementById('rate-base');
+    const ratePerkg = document.getElementById('rate-perkg');
+
+    function calcPreview() {
+        const weight = parseFloat(document.getElementById('preview-weight')?.value) || 1;
+        const base = parseFloat(rateBase?.value) || 0;
+        const perkg = parseFloat(ratePerkg?.value) || 0;
+        const total = base + (perkg * weight);
+        const result = document.getElementById('preview-result');
+        if (result) result.innerHTML = `<strong style="font-size:1.3rem;color:var(--st-primary,#4f46e5)">${total.toFixed(2)} ر.س</strong>`;
+    }
+
+    if (rateBase) rateBase.addEventListener('input', () => { previewCard.style.display = 'block'; calcPreview(); });
+    if (ratePerkg) ratePerkg.addEventListener('input', () => { previewCard.style.display = 'block'; calcPreview(); });
+</script>
+{% endblock %}

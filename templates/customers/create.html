@@ -122,15 +122,13 @@
 {% endblock %}
 
 {% block scripts %}
+<script id="customer-data" type="application/json">
+{{ {'id': customer.id, 'country': customer.country or '', 'city': customer.city or ''} | tojson | safe if customer else 'null' }}
+</script>
 <script>
     // Pass customer data to JavaScript if editing
-    {% if customer %}
-    window.customerData = {
-        id: {{ customer.id }},
-    country: "{{ customer.country }}",
-        city: "{{ customer.city or '' }}"
-    };
-    {% endif %}
+    var rawData = document.getElementById('customer-data').textContent.trim();
+    window.customerData = (rawData && rawData !== 'null') ? JSON.parse(rawData) : null;
 </script>
 <script src="/static/js/customers/form.js"></script>
 {% endblock %}

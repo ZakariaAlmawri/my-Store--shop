@@ -1,0 +1,329 @@
+{% extends "storefront/base.html" %}
+{% block title %}طلب #{{ order.id }} — {{ request.state.store_settings.store_name or 'المتجر' }}{% endblock %}
+
+{% block styles %}
+<style>
+    .sf-od {
+        padding: 2rem 0;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .sf-od-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .sf-od-id {
+        font-weight: 800;
+        font-size: 1.3rem;
+        color: var(--sf-primary);
+    }
+
+    .sf-od-date {
+        font-size: .85rem;
+        color: var(--sf-text-muted);
+    }
+
+    /* Timeline */
+    .sf-timeline {
+        background: var(--sf-card-bg);
+        border: 1px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+        padding: 1.5rem 2rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .sf-timeline-steps {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+    }
+
+    .sf-timeline-steps::before {
+        content: '';
+        position: absolute;
+        top: 18px;
+        left: 10%;
+        right: 10%;
+        height: 3px;
+        background: var(--sf-border);
+        z-index: 0;
+    }
+
+    .sf-timeline-step {
+        text-align: center;
+        position: relative;
+        z-index: 1;
+        flex: 1;
+    }
+
+    .sf-timeline-dot {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .82rem;
+        background: var(--sf-bg);
+        border: 3px solid var(--sf-border);
+        color: var(--sf-text-muted);
+        margin-bottom: .5rem;
+        transition: all .3s;
+    }
+
+    .sf-timeline-dot.done {
+        background: var(--sf-success);
+        border-color: var(--sf-success);
+        color: #fff;
+    }
+
+    .sf-timeline-dot.current {
+        background: var(--sf-primary);
+        border-color: var(--sf-primary);
+        color: #fff;
+        animation: sfPulse 2s infinite;
+    }
+
+    .sf-timeline-dot.cancelled {
+        background: var(--sf-danger);
+        border-color: var(--sf-danger);
+        color: #fff;
+    }
+
+    .sf-timeline-label {
+        font-size: .72rem;
+        font-weight: 600;
+        color: var(--sf-text-muted);
+        display: block;
+    }
+
+    /* Items */
+    .sf-od-section {
+        background: var(--sf-card-bg);
+        border: 1px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+        margin-bottom: 1rem;
+        overflow: hidden;
+    }
+
+    .sf-od-section-title {
+        font-weight: 700;
+        font-size: .95rem;
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--sf-border);
+        background: var(--sf-bg);
+    }
+
+    .sf-od-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: .9rem 1.25rem;
+        border-bottom: 1px solid var(--sf-border);
+    }
+
+    .sf-od-item:last-child {
+        border-bottom: none;
+    }
+
+    .sf-od-item img {
+        width: 56px;
+        height: 56px;
+        border-radius: 8px;
+        object-fit: cover;
+        background: #f1f5f9;
+    }
+
+    .sf-od-item-name {
+        font-weight: 600;
+        font-size: .92rem;
+    }
+
+    .sf-od-item-meta {
+        font-size: .82rem;
+        color: var(--sf-text-muted);
+    }
+
+    .sf-od-item-price {
+        font-weight: 700;
+        margin-right: auto;
+        white-space: nowrap;
+    }
+
+    /* Summary */
+    .sf-od-summary {
+        padding: 1rem 1.25rem;
+    }
+
+    .sf-od-summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: .35rem 0;
+        font-size: .9rem;
+    }
+
+    .sf-od-summary-row.total {
+        font-weight: 800;
+        font-size: 1.05rem;
+        border-top: 1.5px solid var(--sf-border);
+        padding-top: .75rem;
+        margin-top: .5rem;
+        color: var(--sf-primary);
+    }
+
+    .sf-od-info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .sf-od-info-box {
+        padding: 1rem 1.25rem;
+    }
+
+    .sf-od-info-box h6 {
+        font-weight: 700;
+        font-size: .88rem;
+        margin-bottom: .5rem;
+        color: var(--sf-primary);
+    }
+
+    .sf-od-info-box p {
+        font-size: .88rem;
+        color: var(--sf-text-muted);
+        margin: .15rem 0;
+    }
+
+    @media (max-width: 640px) {
+        .sf-od-info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .sf-timeline-steps {
+            gap: .2rem;
+        }
+
+        .sf-timeline-label {
+            font-size: .62rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container sf-od">
+    <div class="sf-od-header">
+        <div>
+            <span class="sf-od-id">#{{ order.id }}</span>
+            <span class="sf-od-date">{{ order.created_at.strftime('%Y-%m-%d %H:%M') if order.created_at else ''
+                }}</span>
+        </div>
+        <div style="display:flex;gap:.5rem;">
+            <a href="/order/track/{{ order.id }}" class="sf-btn-primary" style="font-size:.85rem;padding:.45rem .9rem;">
+                <i class="fas fa-shipping-fast"></i> تتبع الشحنة
+            </a>
+            <a href="/account/orders" class="sf-btn-outline" style="font-size:.85rem;padding:.45rem .9rem;">
+                <i class="fas fa-arrow-right"></i> طلباتي
+            </a>
+        </div>
+    </div>
+
+    <!-- Timeline -->
+    {% set status = order.status.value if order.status else 'new' %}
+    {% set steps = ['new', 'processing', 'ready', 'shipping', 'completed'] %}
+    {% set cancelled = status in ['cancelled', 'returned'] %}
+    <div class="sf-timeline">
+        <ul class="sf-timeline-steps">
+            {% for step in steps %}
+            {% set step_idx = loop.index0 %}
+            {% set current_idx = steps.index(status) if status in steps else -1 %}
+            <li class="sf-timeline-step">
+                <div
+                    class="sf-timeline-dot {% if cancelled and loop.last %}cancelled{% elif step_idx < current_idx %}done{% elif step_idx == current_idx %}current{% endif %}">
+                    {% if cancelled and loop.last %}<i class="fas fa-times"></i>
+                    {% elif step_idx < current_idx %}<i class="fas fa-check"></i>
+                        {% elif step_idx == current_idx %}<i
+                            class="fas {{ status_labels.get(step, {}).get('icon', 'fa-circle') }}"></i>
+                        {% else %}<i class="fas fa-circle" style="font-size:.4rem;"></i>{% endif %}
+                </div>
+                <span class="sf-timeline-label">{{ status_labels.get(step, {}).get('label', step) }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- Items -->
+    <div class="sf-od-section">
+        <div class="sf-od-section-title"><i class="fas fa-box me-2"></i>منتجات الطلب ({{ order.items|length }})</div>
+        {% for item in order.items %}
+        <div class="sf-od-item">
+            {% if item.variant and item.variant.product and item.variant.product.images %}
+            <img src="{{ item.variant.product.images[0].image_url }}" alt="">
+            {% else %}
+            <div
+                style="width:56px;height:56px;background:#f1f5f9;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                <i class="fas fa-image" style="color:#cbd5e1;"></i>
+            </div>
+            {% endif %}
+            <div style="flex:1;">
+                <div class="sf-od-item-name">{{ item.variant.product.name if item.variant and item.variant.product else
+                    'منتج' }}</div>
+                <div class="sf-od-item-meta">الكمية: {{ item.quantity }} &times; {{ "%.2f"|format(item.unit_price) }}
+                    ر.س</div>
+            </div>
+            <div class="sf-od-item-price">{{ "%.2f"|format(item.unit_price * item.quantity) }} ر.س</div>
+        </div>
+        {% endfor %}
+
+        <div class="sf-od-summary">
+            {% set subtotal = namespace(val=0) %}
+            {% for item in order.items %}{% set subtotal.val = subtotal.val + (item.unit_price * item.quantity) %}{%
+            endfor %}
+            <div class="sf-od-summary-row"><span>المجموع الفرعي</span><span>{{ "%.2f"|format(subtotal.val) }} ر.س</span>
+            </div>
+            <div class="sf-od-summary-row"><span>الشحن</span><span>{{ "%.2f"|format(order.shipping_cost or 0) }}
+                    ر.س</span></div>
+            <div class="sf-od-summary-row"><span>الضريبة</span><span>{{ "%.2f"|format(order.tax_amount or 0) }}
+                    ر.س</span></div>
+            {% if order.discount_detail and order.discount_detail.get('amount', 0) > 0 %}
+            <div class="sf-od-summary-row" style="color:var(--sf-success);"><span>الخصم ({{
+                    order.discount_detail.get('code', '') }})</span><span>-{{
+                    "%.2f"|format(order.discount_detail.amount) }} ر.س</span></div>
+            {% endif %}
+            <div class="sf-od-summary-row total"><span>الإجمالي</span><span>{{ "%.2f"|format(order.total_amount) }}
+                    ر.س</span></div>
+        </div>
+    </div>
+
+    <!-- Info Grid -->
+    <div class="sf-od-info-grid">
+        <div class="sf-od-section">
+            <div class="sf-od-info-box">
+                <h6><i class="fas fa-map-marker-alt me-1"></i>عنوان الشحن</h6>
+                {% if order.shipping_address %}
+                <p class="mb-1 text-dark">{{ order.shipping_address.address_lines }}</p>
+                {% else %}
+                <p class="text-muted small">لم يتم تحديد عنوان شحن في النظام</p>
+                {% endif %}
+            </div>
+        </div>
+        <div class="sf-od-section">
+            <div class="sf-od-info-box">
+                <h6><i class="fas fa-credit-card me-1"></i>طريقة الدفع</h6>
+                <p>{% if order.payment_method == 'cod' %}الدفع عند الاستلام{% elif order.payment_method == 'card'
+                    %}بطاقة ائتمان{% else %}{{ order.payment_method or 'غير محدد' }}{% endif %}</p>
+                <p style="font-size:.82rem;">الحالة: {{ order.payment_status or 'بانتظار' }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

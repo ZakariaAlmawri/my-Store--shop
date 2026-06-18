@@ -1,20 +1,19 @@
-// Permissions Structure Definition matchin Store structure
 const PERMISSIONS_TREE = [
     {
         key: 'home',
-        label: 'الرئيسية',
+        label: 'لوحة التحكم',
         children: [
-            { key: 'view_home', label: 'عرض الرئيسية' }
+            { key: 'view_home', label: 'عرض لوحة التحكم' }
         ]
     },
     {
         key: 'orders',
         label: 'الطلبات',
         children: [
-            { key: 'view_orders', label: 'الطلبات' },
+            { key: 'view_orders', label: 'جميع الطلبات' },
             { key: 'create_orders', label: 'إنشاء طلب' },
             { key: 'edit_orders', label: 'تعديل الطلبات' },
-            { key: 'drafts', label: 'المسودات' },
+            { key: 'drafts', label: 'مسودات الطلبات' },
             { key: 'abandoned', label: 'السلات المتروكة' }
         ]
     },
@@ -26,43 +25,110 @@ const PERMISSIONS_TREE = [
             { key: 'create_product', label: 'إضافة منتج' },
             { key: 'edit_product', label: 'تعديل منتج' },
             { key: 'delete_product', label: 'حذف منتج' },
-            { key: 'services', label: 'الخدمات' },
-            { key: 'inventory', label: 'المخزون' }
+            { key: 'categories', label: 'التصنيفات' },
+            { key: 'options', label: 'خيارات المنتج' },
+            { key: 'product_custom_fields', label: 'الحقول المخصصة' }
+        ]
+    },
+    {
+        key: 'inventory',
+        label: 'المخزون',
+        children: [
+            { key: 'inventory_dashboard', label: 'إدارة المخزون' },
+            { key: 'inventory_management', label: 'التحكم بالمخزون' },
+            { key: 'inventory_logs', label: 'سجل الحركات' },
+            { key: 'warehouses', label: 'المستودعات والفروع' },
+            { key: 'stock_taking', label: 'جرد المخزون' },
+            { key: 'transfer_requests', label: 'طلبات النقل' }
         ]
     },
     {
         key: 'customers',
         label: 'العملاء',
         children: [
-            { key: 'view_customers', label: 'قائمة العملاء' },
-            { key: 'groups', label: 'مجموعات العملاء' }
-        ]
-    },
-    {
-        key: 'analytics',
-        label: 'التحليلات',
-        children: [
-            { key: 'view_analytics', label: 'عرض التقارير' }
+            { key: 'view_customers', label: 'جميع العملاء' },
+            { key: 'customer_groups', label: 'مجموعات العملاء' },
+            { key: 'reviews', label: 'التقييمات' },
+            { key: 'questions', label: 'الأسئلة' },
+            { key: 'stock_notifications', label: 'إشعارات المخزون' }
         ]
     },
     {
         key: 'marketing',
         label: 'التسويق',
         children: [
+            { key: 'messaging', label: 'الرسائل والرصيد' },
+            { key: 'campaigns', label: 'الحملات التسويقية' },
             { key: 'coupons', label: 'كوبونات التخفيض' },
-            { key: 'offers', label: 'العروض الخاصة' },
-            { key: 'campaigns', label: 'الحملات التسويقية' }
+            { key: 'bundles', label: 'العروض الترويجية' },
+            { key: 'loyalty', label: 'ولاء العملاء (حصاد)' }
+        ]
+    },
+    {
+        key: 'sales_channels',
+        label: 'قنوات البيع',
+        children: [
+            { key: 'checkout', label: 'صفحة الدفع' },
+            { key: 'amazon', label: 'الربط مع أمازون' },
+            { key: 'mobile_app', label: 'تطبيق المتجر' }
+        ]
+    },
+    {
+        key: 'online_store',
+        label: 'المتجر الإلكتروني',
+        children: [
+            { key: 'themes', label: 'القوالب' },
+            { key: 'marketplace', label: 'سوق التطبيقات' },
+            { key: 'landing_pages', label: 'الصفحات الترويجية' },
+            { key: 'identity', label: 'هوية المتجر' },
+            { key: 'menu', label: 'القوائم' },
+            { key: 'pages', label: 'الصفحات' },
+            { key: 'faqs', label: 'الأسئلة الشائعة' },
+            { key: 'seo', label: 'تحسين محركات البحث' }
+        ]
+    },
+    {
+        key: 'analytics',
+        label: 'التقارير والتحليلات',
+        children: [
+            { key: 'analytics_live', label: 'التحليلات اللحظية' },
+            { key: 'analytics_sales', label: 'تقارير المبيعات' },
+            { key: 'analytics_inventory', label: 'تقارير المخزون' },
+            { key: 'analytics_customers', label: 'تقارير العملاء' },
+            { key: 'analytics_financial', label: 'المالية' },
+            { key: 'analytics_marketing', label: 'التسويق' },
+            { key: 'analytics_operational', label: 'العمليات' },
+            { key: 'analytics_products', label: 'المنتجات' },
+            { key: 'analytics_payments', label: 'المدفوعات' },
+            { key: 'analytics_logistics', label: 'اللوجستيات' }
+        ]
+    },
+    {
+        key: 'services',
+        label: 'الخدمات',
+        children: [
+            { key: 'logistics', label: 'الشحن والتوصيل' },
+            { key: 'payments', label: 'المدفوعات' },
+            { key: 'integrations', label: 'الربط والتكاملات' }
+        ]
+    },
+    {
+        key: 'financials',
+        label: 'المالية',
+        children: [
+            { key: 'wallet', label: 'المحفظة' },
+            { key: 'billing', label: 'الفوترة' }
         ]
     },
     {
         key: 'settings',
         label: 'الإعدادات',
         children: [
-            { key: 'general_settings', label: 'الإعدادات الأساسية' },
-            { key: 'payment_methods', label: 'طرق الدفع' },
-            { key: 'shipping_options', label: 'خيارات الشحن' },
+            { key: 'general_settings', label: 'الإعدادات العامة' },
+            { key: 'notifications_settings', label: 'إشعارات الطلبات' },
+            { key: 'custom_fields_settings', label: 'إعدادات الحقول المخصصة' },
             { key: 'team', label: 'فريق العمل' },
-            { key: 'roles', label: 'الصلاحيات (هذه الصفحة)' }
+            { key: 'roles', label: 'صلاحيات الموظفين' }
         ]
     }
 ];

@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}مفاتيح API - الإعدادات{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a href="/settings" class="text-decoration-none text-muted">الإعدادات</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">مفاتيح API</li>
+            </ol>
+        </nav>
+        <h2 class="h4 fw-bold mb-0">إدارة مفاتيح API</h2>
+    </div>
+    <button class="btn btn-primary rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#createTokenModal">
+        <i class="fa-solid fa-plus me-2"></i>إنشاء مفتاح جديد
+    </button>
+</div>
+
+<!-- Security Banner -->
+<div class="alert alert-warning border shadow-sm mb-4" role="alert">
+    <div class="d-flex align-items-center gap-2">
+        <i class="fa-solid fa-shield-halved text-warning fs-4"></i>
+        <div>
+            <div class="fw-bold small">تنبيه أمني</div>
+            <p class="small mb-0">تعامل مع مفاتيح API كما تتعامل مع كلمات المرور. يتم عرض المفتاح <strong>مرة واحدة
+                    فقط</strong> عند إنشائه ولا يمكن استرجاعه لاحقاً.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Tokens Table -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr class="text-muted small">
+                        <th class="px-4 py-3">الاسم</th>
+                        <th>الصلاحيات</th>
+                        <th>آخر استخدام</th>
+                        <th>تاريخ الانتهاء</th>
+                        <th>الحالة</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="tokensBody">
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">جاري التحميل...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Create Token Modal -->
+<div class="modal fade" id="createTokenModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-key me-2 text-primary"></i>إنشاء مفتاح API جديد
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">اسم المفتاح</label>
+                    <input type="text" class="form-control" id="tokenName" placeholder="مثال: ربط مع التطبيق الجوال">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">الصلاحيات</label>
+                    <div class="border rounded p-3">
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" value="read_orders" id="scope_read_orders">
+                            <label class="form-check-label small" for="scope_read_orders">قراءة الطلبات — <span
+                                    class="text-muted">الاطلاع على بيانات الطلبات</span></label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" value="write_orders"
+                                id="scope_write_orders">
+                            <label class="form-check-label small" for="scope_write_orders">تعديل الطلبات — <span
+                                    class="text-muted">تحديث حالة الطلبات</span></label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" value="read_products"
+                                id="scope_read_products">
+                            <label class="form-check-label small" for="scope_read_products">قراءة المنتجات — <span
+                                    class="text-muted">الاطلاع على بيانات المنتجات والمخزون</span></label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" value="write_products"
+                                id="scope_write_products">
+                            <label class="form-check-label small" for="scope_write_products">تعديل المنتجات — <span
+                                    class="text-muted">إضافة وتعديل المنتجات</span></label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" value="read_customers"
+                                id="scope_read_customers">
+                            <label class="form-check-label small" for="scope_read_customers">قراءة العملاء — <span
+                                    class="text-muted">الاطلاع على بيانات العملاء</span></label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="read_analytics"
+                                id="scope_read_analytics">
+                            <label class="form-check-label small" for="scope_read_analytics">قراءة التحليلات — <span
+                                    class="text-muted">الاطلاع على التقارير والإحصاءات</span></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">تاريخ الانتهاء <span
+                            class="text-muted fw-normal">(اختياري)</span></label>
+                    <input type="date" class="form-control" id="tokenExpiry">
+                </div>
+                <hr>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-danger"><i class="fa-solid fa-lock me-1"></i>تأكيد كلمة
+                        المرور</label>
+                    <input type="password" class="form-control" id="tokenPassword"
+                        placeholder="أدخل كلمة مرورك الحالية">
+                    <div class="form-text small">مطلوب للتحقق من هويتك</div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-primary rounded-pill px-4" onclick="createToken()">
+                    <i class="fa-solid fa-key me-2"></i>إنشاء المفتاح
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Token Reveal Modal -->
+<div class="modal fade" id="tokenRevealModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0 bg-success bg-opacity-10 pb-0">
+                <h5 class="modal-title fw-bold text-success"><i class="fa-solid fa-circle-check me-2"></i>تم إنشاء
+                    المفتاح بنجاح</h5>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger border small py-2 mb-3">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                    <strong>انسخ هذا المفتاح الآن!</strong> لن يتم عرضه مرة أخرى.
+                </div>
+                <div class="input-group">
+                    <input type="text" class="form-control font-monospace small" id="rawTokenDisplay" readonly>
+                    <button class="btn btn-outline-primary" onclick="copyToken()"><i
+                            class="fa-regular fa-copy"></i></button>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-primary rounded-pill px-4" data-bs-dismiss="modal"
+                    onclick="loadTokens()">فهمت، تم النسخ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function loadTokens() {
+        try {
+            const res = await fetch('/api/settings/api-tokens');
+            const data = await res.json();
+            const tbody = document.getElementById('tokensBody');
+            if (!data.length) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4"><i class="fa-solid fa-key fs-3 d-block mb-2 opacity-25"></i>لا توجد مفاتيح API</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map(t => `
+            <tr>
+                <td class="px-4 fw-bold">${t.name}</td>
+                <td>${(t.scopes || []).map(s => '<span class="badge bg-primary bg-opacity-10 text-primary me-1">' + s + '</span>').join('')}</td>
+                <td class="text-muted small">${t.last_used_at || 'لم يُستخدم بعد'}</td>
+                <td class="text-muted small">${t.expires_at || 'دائم'}</td>
+                <td>${t.is_active ? '<span class="badge bg-success">نشط</span>' : '<span class="badge bg-secondary">موقوف</span>'}</td>
+                <td class="text-end">
+                    ${t.is_active ? '<button class="btn btn-sm btn-outline-danger" onclick="revokeToken(' + t.id + ')"><i class="fa-solid fa-ban me-1"></i>إلغاء</button>' : ''}
+                </td>
+            </tr>
+        `).join('');
+        } catch (e) { console.error(e); }
+    }
+
+    async function createToken() {
+        const scopes = [];
+        document.querySelectorAll('.form-check-input[value]:checked').forEach(el => scopes.push(el.value));
+        const body = {
+            name: document.getElementById('tokenName').value,
+            scopes: scopes,
+            expires_at: document.getElementById('tokenExpiry').value || null,
+            password: document.getElementById('tokenPassword').value,
+        };
+        if (!body.name) { alert('أدخل اسم المفتاح'); return; }
+        if (!body.password) { alert('أدخل كلمة المرور للتأكيد'); return; }
+
+        try {
+            const res = await fetch('/api/settings/api-tokens', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            if (!res.ok) {
+                const err = await res.json();
+                alert(err.detail || 'حدث خطأ');
+                return;
+            }
+            const data = await res.json();
+
+            // Close create modal, open reveal modal
+            bootstrap.Modal.getInstance(document.getElementById('createTokenModal')).hide();
+            document.getElementById('rawTokenDisplay').value = data.raw_token;
+            new bootstrap.Modal(document.getElementById('tokenRevealModal')).show();
+
+            // Reset form
+            document.getElementById('tokenName').value = '';
+            document.getElementById('tokenPassword').value = '';
+            document.getElementById('tokenExpiry').value = '';
+            document.querySelectorAll('.form-check-input[value]:checked').forEach(el => el.checked = false);
+        } catch (e) { console.error(e); }
+    }
+
+    function copyToken() {
+        const input = document.getElementById('rawTokenDisplay');
+        navigator.clipboard.writeText(input.value).then(() => {
+            if (typeof notifier !== 'undefined') notifier.showToast('تم نسخ المفتاح', 'success');
+        });
+    }
+
+    async function revokeToken(id) {
+        if (!confirm('هل أنت متأكد من إلغاء هذا المفتاح؟ لا يمكن التراجع عن هذا الإجراء.')) return;
+        await fetch(`/api/settings/api-tokens/${id}`, { method: 'DELETE' });
+        loadTokens();
+    }
+
+    document.addEventListener('DOMContentLoaded', loadTokens);
+</script>
+{% endblock %}

@@ -1,0 +1,586 @@
+{% extends "base.html" %}
+
+{% block title %}{% if campaign %}تعديل الحملة{% else %}إنشاء حملة جديدة{% endif %} | منصة التاجر{% endblock %}
+
+{% block page_title %}{% if campaign %}تعديل الحملة{% else %}إنشاء حملة جديدة{% endif %}{% endblock %}
+
+{% block styles %}
+<style>
+    .form-section {
+        background: #fff;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-section-header {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid #e9ecef;
+        background: #f8f9fa;
+        border-radius: 12px 12px 0 0;
+    }
+
+    .form-section-body {
+        padding: 1.25rem;
+    }
+
+    .channel-option {
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        padding: 1.25rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-align: center;
+    }
+
+    .channel-option:hover {
+        border-color: #adb5bd;
+    }
+
+    .channel-option.selected {
+        border-color: var(--bs-primary);
+        background: rgba(var(--bs-primary-rgb), 0.05);
+    }
+
+    .channel-option input {
+        display: none;
+    }
+
+    .channel-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.75rem;
+        font-size: 1.5rem;
+    }
+
+    .channel-icon.sms {
+        background: rgba(102, 126, 234, 0.1);
+        color: #667eea;
+    }
+
+    .channel-icon.whatsapp {
+        background: rgba(37, 211, 102, 0.1);
+        color: #25d366;
+    }
+
+    .channel-icon.email {
+        background: rgba(234, 84, 85, 0.1);
+        color: #ea5455;
+    }
+
+    .message-textarea {
+        min-height: 150px;
+        resize: vertical;
+    }
+
+    .preview-card {
+        background: linear-gradient(135deg, #f8f9fa 0%, #fff 100%);
+        border: 1px dashed #dee2e6;
+        border-radius: 12px;
+        padding: 1.5rem;
+    }
+
+    .preview-card .phone-frame {
+        background: #fff;
+        border-radius: 20px;
+        padding: 1rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        max-width: 280px;
+        margin: 0 auto;
+    }
+
+    .preview-message {
+        background: #e3f2fd;
+        padding: 0.75rem 1rem;
+        border-radius: 12px 12px 4px 12px;
+        font-size: 0.875rem;
+        line-height: 1.5;
+    }
+
+    .variable-btn {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+        margin: 0.25rem;
+        border-radius: 20px;
+    }
+
+    .char-counter {
+        font-size: 0.75rem;
+        color: #6c757d;
+    }
+
+    .schedule-option {
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        padding: 1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .schedule-option:hover {
+        border-color: #adb5bd;
+    }
+
+    .schedule-option.selected {
+        border-color: var(--bs-primary);
+        background: rgba(var(--bs-primary-rgb), 0.05);
+    }
+
+    .schedule-option input[type="radio"] {
+        display: none;
+    }
+
+    .action-buttons {
+        position: sticky;
+        bottom: 0;
+        background: #fff;
+        padding: 1rem;
+        border-top: 1px solid #e9ecef;
+        margin: 0 -1.5rem -1.5rem;
+        border-radius: 0 0 12px 12px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<form id="campaignForm" class="pb-5">
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3">
+                <a href="/marketing/campaigns" class="btn btn-outline-secondary">
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+                <div>
+                    <h5 class="mb-0">{% if campaign %}تعديل الحملة{% else %}إنشاء حملة جديدة{% endif %}</h5>
+                    <p class="text-muted small mb-0">أرسل رسائل تسويقية مستهدفة لعملائك</p>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-secondary" onclick="saveDraft()">
+                    <i class="fa-solid fa-save me-1"></i> حفظ كمسودة
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-paper-plane me-1"></i> {% if campaign and campaign.status.value == 'draft'
+                    %}إرسال{% else %}حفظ{% endif %}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <!-- Basic Info -->
+            <div class="form-section">
+                <div class="form-section-header">
+                    <h6 class="mb-0"><i class="fa-solid fa-info-circle me-2 text-primary"></i> المعلومات الأساسية</h6>
+                </div>
+                <div class="form-section-body">
+                    <div class="mb-3">
+                        <label class="form-label">اسم الحملة <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="campaignName" name="name"
+                            value="{{ campaign.name if campaign else '' }}" placeholder="مثال: عروض نهاية الأسبوع"
+                            required>
+                        <small class="text-muted">اسم داخلي للإدارة، لن يظهر للعملاء</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Channel Selection -->
+            <div class="form-section">
+                <div class="form-section-header">
+                    <h6 class="mb-0"><i class="fa-solid fa-tower-broadcast me-2 text-primary"></i> قناة الإرسال</h6>
+                </div>
+                <div class="form-section-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label
+                                class="channel-option w-100 {% if not campaign or campaign.channel.value == 'sms' %}selected{% endif %}">
+                                <input type="radio" name="channel" value="sms" {% if not campaign or
+                                    campaign.channel.value=='sms' %}checked{% endif %}>
+                                <div class="channel-icon sms">
+                                    <i class="fa-solid fa-comment-sms"></i>
+                                </div>
+                                <div class="fw-bold">رسالة نصية</div>
+                                <small class="text-muted">SMS</small>
+                            </label>
+                        </div>
+                        <div class="col-md-4">
+                            <label
+                                class="channel-option w-100 {% if campaign and campaign.channel.value == 'whatsapp' %}selected{% endif %}">
+                                <input type="radio" name="channel" value="whatsapp" {% if campaign and
+                                    campaign.channel.value=='whatsapp' %}checked{% endif %}>
+                                <div class="channel-icon whatsapp">
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                </div>
+                                <div class="fw-bold">واتساب</div>
+                                <small class="text-muted">WhatsApp</small>
+                            </label>
+                        </div>
+                        <div class="col-md-4">
+                            <label
+                                class="channel-option w-100 {% if campaign and campaign.channel.value == 'email' %}selected{% endif %}">
+                                <input type="radio" name="channel" value="email" {% if campaign and
+                                    campaign.channel.value=='email' %}checked{% endif %}>
+                                <div class="channel-icon email">
+                                    <i class="fa-solid fa-envelope"></i>
+                                </div>
+                                <div class="fw-bold">بريد إلكتروني</div>
+                                <small class="text-muted">Email</small>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Target Audience -->
+            <div class="form-section">
+                <div class="form-section-header">
+                    <h6 class="mb-0"><i class="fa-solid fa-users me-2 text-primary"></i> الجمهور المستهدف</h6>
+                </div>
+                <div class="form-section-body">
+                    <div class="mb-0">
+                        <label class="form-label">مجموعة العملاء</label>
+                        <select class="form-select" id="groupId" name="group_id">
+                            <option value="">جميع العملاء</option>
+                            {% for group in groups %}
+                            <option value="{{ group.id }}" {% if campaign and campaign.group_id==group.id %}selected{%
+                                endif %}>
+                                {{ group.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">اختر مجموعة محددة أو اترك فارغاً للإرسال لجميع العملاء</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Message Content -->
+            <div class="form-section">
+                <div class="form-section-header">
+                    <h6 class="mb-0"><i class="fa-solid fa-message me-2 text-primary"></i> محتوى الرسالة</h6>
+                </div>
+                <div class="form-section-body">
+                    <!-- Subject (for Email) -->
+                    <div class="mb-3" id="subjectField" style="display: none;">
+                        <label class="form-label">عنوان البريد <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="subject" name="subject"
+                            value="{{ campaign.subject if campaign else '' }}" placeholder="عنوان جذاب لرسالتك">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">نص الرسالة <span class="text-danger">*</span></label>
+                        <textarea class="form-control message-textarea" id="message" name="message"
+                            placeholder="اكتب رسالتك هنا..."
+                            required>{{ campaign.message if campaign else '' }}</textarea>
+                        <div class="d-flex justify-content-between mt-2">
+                            <div>
+                                <span class="text-muted small">المتغيرات المتاحة:</span>
+                                <button type="button" class="btn btn-outline-secondary variable-btn"
+                                    onclick="insertVariable('{customer_name}')">اسم العميل</button>
+                                <button type="button" class="btn btn-outline-secondary variable-btn"
+                                    onclick="insertVariable('{store_name}')">اسم المتجر</button>
+                                <button type="button" class="btn btn-outline-secondary variable-btn"
+                                    onclick="insertVariable('{store_url}')">رابط المتجر</button>
+                            </div>
+                            <div class="char-counter">
+                                <span id="charCount">0</span> حرف
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scheduling -->
+            <div class="form-section">
+                <div class="form-section-header">
+                    <h6 class="mb-0"><i class="fa-solid fa-clock me-2 text-primary"></i> جدولة الإرسال</h6>
+                </div>
+                <div class="form-section-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="schedule-option w-100 selected" id="immediateOption">
+                                <input type="radio" name="schedule_type" value="immediate" checked>
+                                <div class="d-flex align-items-center">
+                                    <i class="fa-solid fa-bolt text-warning me-3 fa-lg"></i>
+                                    <div>
+                                        <div class="fw-bold">إرسال فوري</div>
+                                        <small class="text-muted">أرسل الحملة الآن</small>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="schedule-option w-100" id="scheduledOption">
+                                <input type="radio" name="schedule_type" value="scheduled" {% if campaign and
+                                    campaign.scheduled_at %}checked{% endif %}>
+                                <div class="d-flex align-items-center">
+                                    <i class="fa-solid fa-calendar-alt text-primary me-3 fa-lg"></i>
+                                    <div>
+                                        <div class="fw-bold">جدولة الإرسال</div>
+                                        <small class="text-muted">حدد وقتاً محدداً</small>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="scheduleFields" {% if not campaign or not campaign.scheduled_at %}style="display: none;" {%
+                        endif %}>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">التاريخ</label>
+                                <input type="date" class="form-control" id="scheduleDate" name="schedule_date"
+                                    value="{{ campaign.scheduled_at.strftime('%Y-%m-%d') if campaign and campaign.scheduled_at else '' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">الوقت</label>
+                                <input type="time" class="form-control" id="scheduleTime" name="schedule_time"
+                                    value="{{ campaign.scheduled_at.strftime('%H:%M') if campaign and campaign.scheduled_at else '' }}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preview Sidebar -->
+        <div class="col-lg-4">
+            <div class="form-section position-sticky" style="top: 100px;">
+                <div class="form-section-header">
+                    <h6 class="mb-0"><i class="fa-solid fa-eye me-2 text-primary"></i> معاينة الرسالة</h6>
+                </div>
+                <div class="form-section-body">
+                    <div class="preview-card">
+                        <div class="phone-frame">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+                                    style="width: 36px; height: 36px;">
+                                    <i class="fa-solid fa-store"></i>
+                                </div>
+                                <div class="me-2">
+                                    <div class="fw-bold small">اسم المتجر</div>
+                                    <div class="text-muted" style="font-size: 10px;">الآن</div>
+                                </div>
+                            </div>
+                            <div class="preview-message" id="previewMessage">
+                                اكتب رسالتك في الحقل المخصص لمشاهدة المعاينة هنا...
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-muted small">عدد المستلمين المتوقع:</span>
+                            <span class="badge bg-primary" id="recipientCount">جاري الحساب...</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted small">القناة:</span>
+                            <span class="badge bg-secondary" id="channelPreview">SMS</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<!-- Hidden Campaign ID for Edit Mode -->
+<input type="hidden" id="campaignId" value="{{ campaign.id if campaign else '' }}">
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const campaignId = document.getElementById('campaignId').value;
+    const isEditMode = campaignId !== '';
+
+    // Channel Selection
+    document.querySelectorAll('.channel-option').forEach(option => {
+        option.addEventListener('click', function () {
+            document.querySelectorAll('.channel-option').forEach(o => o.classList.remove('selected'));
+            this.classList.add('selected');
+
+            const channel = this.querySelector('input').value;
+            updateChannelPreview(channel);
+
+            // Show/hide subject field for email
+            document.getElementById('subjectField').style.display = channel === 'email' ? 'block' : 'none';
+        });
+    });
+
+    // Schedule Option Selection
+    document.querySelectorAll('.schedule-option').forEach(option => {
+        option.addEventListener('click', function () {
+            document.querySelectorAll('.schedule-option').forEach(o => o.classList.remove('selected'));
+            this.classList.add('selected');
+
+            const isScheduled = this.querySelector('input').value === 'scheduled';
+            document.getElementById('scheduleFields').style.display = isScheduled ? 'block' : 'none';
+        });
+    });
+
+    // Message Preview
+    const messageInput = document.getElementById('message');
+    const previewMessage = document.getElementById('previewMessage');
+    const charCount = document.getElementById('charCount');
+
+    messageInput.addEventListener('input', function () {
+        const text = this.value || 'اكتب رسالتك في الحقل المخصص لمشاهدة المعاينة هنا...';
+        previewMessage.textContent = text;
+        charCount.textContent = this.value.length;
+    });
+
+    // Initial char count
+    charCount.textContent = messageInput.value.length;
+    if (messageInput.value) {
+        previewMessage.textContent = messageInput.value;
+    }
+
+    // Insert Variable
+    function insertVariable(variable) {
+        const textarea = document.getElementById('message');
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const text = textarea.value;
+
+        textarea.value = text.substring(0, start) + variable + text.substring(end);
+        textarea.focus();
+        textarea.selectionStart = textarea.selectionEnd = start + variable.length;
+
+        // Update preview
+        previewMessage.textContent = textarea.value;
+        charCount.textContent = textarea.value.length;
+    }
+
+    // Update Channel Preview
+    function updateChannelPreview(channel) {
+        const channelNames = {
+            'sms': 'SMS',
+            'whatsapp': 'واتساب',
+            'email': 'بريد إلكتروني'
+        };
+        document.getElementById('channelPreview').textContent = channelNames[channel] || 'SMS';
+    }
+
+    // Fetch Recipient Count
+    async function updateRecipientCount() {
+        const groupId = document.getElementById('groupId').value;
+        try {
+            const response = await fetch('/api/marketing/customer-groups');
+            const groups = await response.json();
+
+            if (groupId) {
+                const group = groups.find(g => g.id == groupId);
+                document.getElementById('recipientCount').textContent = group ? `${group.customer_count} عميل` : '0';
+            } else {
+                // Calculate total
+                const total = groups.reduce((sum, g) => sum + g.customer_count, 0);
+                document.getElementById('recipientCount').textContent = `${total} عميل (الجميع)`;
+            }
+        } catch (error) {
+            document.getElementById('recipientCount').textContent = 'غير محدد';
+        }
+    }
+
+    document.getElementById('groupId').addEventListener('change', updateRecipientCount);
+    updateRecipientCount();
+
+    // Form Submission
+    document.getElementById('campaignForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        await saveCampaign(false);
+    });
+
+    // Save Draft
+    async function saveDraft() {
+        await saveCampaign(true);
+    }
+
+    // Save Campaign
+    async function saveCampaign(isDraft) {
+        const name = document.getElementById('campaignName').value;
+        const channel = document.querySelector('input[name="channel"]:checked').value;
+        const subject = document.getElementById('subject').value;
+        const message = document.getElementById('message').value;
+        const groupId = document.getElementById('groupId').value;
+        const scheduleType = document.querySelector('input[name="schedule_type"]:checked').value;
+
+        if (!name || !message) {
+            notifier.showToast('يرجى ملء جميع الحقول المطلوبة', 'error');
+            return;
+        }
+
+        let scheduledAt = null;
+        if (scheduleType === 'scheduled') {
+            const date = document.getElementById('scheduleDate').value;
+            const time = document.getElementById('scheduleTime').value;
+            if (date && time) {
+                scheduledAt = `${date}T${time}:00`;
+            }
+        }
+
+        const data = {
+            name: name,
+            channel: channel,
+            subject: channel === 'email' ? subject : null,
+            message: message,
+            group_id: groupId ? parseInt(groupId) : null,
+            scheduled_at: scheduledAt
+        };
+
+        try {
+            const url = isEditMode ? `/api/marketing/campaigns/${campaignId}` : '/api/marketing/campaigns';
+            const method = isEditMode ? 'PUT' : 'POST';
+
+            const response = await fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                if (isDraft) {
+                    notifier.showFlashToast('تم حفظ الحملة كمسودة', 'success');
+                } else {
+                    // If not scheduled, send immediately
+                    if (!scheduledAt && !isEditMode) {
+                        const sendResponse = await fetch(`/api/marketing/campaigns/${result.id}/send`, {
+                            method: 'POST'
+                        });
+                        const sendResult = await sendResponse.json();
+
+                        if (sendResult.success) {
+                            notifier.showFlashToast(`تم إرسال الحملة إلى ${sendResult.sent_count} مستلم`, 'success');
+                        }
+                    } else {
+                        notifier.showFlashToast('تم حفظ الحملة بنجاح', 'success');
+                    }
+                }
+
+                setTimeout(() => {
+                    window.location.href = '/marketing/campaigns';
+                }, 1500);
+            } else {
+                notifier.showToast(result.detail || 'حدث خطأ أثناء الحفظ', 'error');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            notifier.showToast('حدث خطأ أثناء الحفظ', 'error');
+        }
+    }
+
+    // Initialize email subject visibility
+    const initialChannel = document.querySelector('input[name="channel"]:checked')?.value;
+    if (initialChannel === 'email') {
+        document.getElementById('subjectField').style.display = 'block';
+    }
+</script>
+{% endblock %}

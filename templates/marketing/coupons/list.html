@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fa-solid fa-ticket me-2"></i>كوبونات الخصم</h2>
+    <a href="/marketing/coupons/create" class="btn btn-primary">
+        <i class="fa-solid fa-plus me-2"></i>إنشاء خصم جديد
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="couponsTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>الكود</th>
+                        <th>النوع</th>
+                        <th>القيمة</th>
+                        <th>الاستخدام</th>
+                        <th>الحالة</th>
+                        <th>الصلاحية</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Populated by JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        loadCoupons();
+    });
+
+    async function loadCoupons() {
+        try {
+            const response = await fetch('/api/marketing/coupons');
+            const coupons = await response.json();
+            const tbody = document.querySelector('#couponsTable tbody');
+            tbody.innerHTML = '';
+
+            coupons.forEach(coupon => {
+                const tr = document.createElement('tr');
+
+                // Status Toggle
+                const statusBadge = coupon.is_active
+                    ? '<span class="badge bg-success">نشط</span>'
+                    : '<span class="badge bg-secondary">غير نشط</span>';
+
+                // Value display
+                let valueDisplay = '';
+                if (coupon.discount_type === 'percentage') {
+                    valueDisplay = `${coupon.value}%`;
+                } else {
+                    valueDisplay = `${coupon.value} ر.س`;
+                }
+                if (coupon.free_shipping) {
+                    valueDisplay += ' + شحن مجاني';
+                }
+
+                tr.innerHTML = `
+                <td>
+                    <div class="fw-bold">${coupon.code}</div>
+                    <small class="text-muted">${coupon.description || ''}</small>
+                </td>
+                <td>
+                    ${getDiscountTypeLabel(coupon.discount_type)}
+                    <div class="small text-muted">${coupon.applicable_to === 'all' ? 'كل المنتجات' : 'منتجات محددة'}</div>
+                </td>
+                <td class="fw-bold text-success">${valueDisplay}</td>
+                <td>
+                    <span class="badge bg-info text-dark">${coupon.used_count} استخدام</span>
+                    ${coupon.usage_limit ? `<div class="small text-muted">من ${coupon.usage_limit}</div>` : ''}
+                </td>
+                <td>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" 
+                               ${coupon.is_active ? 'checked' : ''} 
+                               onchange="toggleCouponStatus(${coupon.id}, this.checked)">
+                        <label class="form-check-label">${coupon.is_active ? 'نشط' : 'إيقاف'}</label>
+                    </div>
+                </td>
+                <td>
+                    <div class="small">من: ${formatDate(coupon.valid_from)}</div>
+                    <div class="small">إلى: ${coupon.valid_until ? formatDate(coupon.valid_until) : 'مفتوح'}</div>
+                </td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <a href="/marketing/coupons/${coupon.id}/edit" class="btn btn-outline-primary" title="تعديل">
+                            <i class="fa-solid fa-edit"></i>
+                        </a>
+                        <button onclick="copyCode('${coupon.code}')" class="btn btn-outline-secondary" title="نسخ الكود">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                        <button onclick="deleteCoupon(${coupon.id})" class="btn btn-outline-danger" title="حذف">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            `;
+                tbody.appendChild(tr);
+            });
+        } catch (error) {
+            console.error('Error loading coupons:', error);
+            showAlert('error', 'فشل تحميل الكوبونات');
+        }
+    }
+
+    function getDiscountTypeLabel(type) {
+        const types = {
+            'percentage': 'نسبة مئوية',
+            'fixed_amount': 'مبلغ ثابت',
+            'bogo': 'اشتر 1 واحصل على 1'
+        };
+        return types[type] || type;
+    }
+
+    function formatDate(dateStr) {
+        if (!dateStr) return '-';
+        return new Date(dateStr).toLocaleDateString('ar-SA');
+    }
+
+    async function toggleCouponStatus(id, isActive) {
+        try {
+            await fetch(`/api/marketing/coupons/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ is_active: isActive })
+            });
+            showAlert('success', isActive ? 'تم تفعيل الكوبون' : 'تم إيقاف الكوبون');
+            // Refresh to update UI cleanly (optional)
+            loadCoupons();
+        } catch (e) {
+            console.error(e);
+            showAlert('error', 'حدث خطأ أثناء تحديث الحالة');
+        }
+    }
+
+    function copyCode(code) {
+        navigator.clipboard.writeText(code);
+        showAlert('success', 'تم نسخ الكود: ' + code);
+    }
+
+    async function deleteCoupon(id) {
+        if (!confirm('هل أنت متأكد من حذف هذا الكوبون؟')) return;
+
+        try {
+            await fetch(`/api/marketing/coupons/${id}`, { method: 'DELETE' });
+            loadCoupons();
+            showAlert('success', 'تم الحذف بنجاح');
+        } catch (e) {
+            notifier.showToast('Error deleting coupon', 'error');
+        }
+    }
+
+    function showAlert(type, message) {
+        // Simple alert for now, enhance with Toast later
+        // alert(message);
+        // Better: use a simple toast implementation if available in base
+        if (window.Swal) {
+            Swal.fire({
+                icon: type,
+                title: message,
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000
+            });
+        } else {
+            console.log(type, message);
+        }
+    }
+</script>
+{% endblock %}

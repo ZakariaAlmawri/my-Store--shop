@@ -1,0 +1,90 @@
+{# ── Theme Card Component ───────────────────────────────────────────────
+Usage: {% include "store/components/theme_card.html" %}
+Context: theme (dict with id, name, version, pricing, price, thumbnail_gradient, description)
+──────────────────────────────────────────────────────────────────────── #}
+
+<div class="theme-card" data-theme-id="{{ theme.id }}">
+    <!-- Thumbnail -->
+    <div class="theme-card-thumbnail">
+        {% if theme.thumbnail %}
+        <img src="{{ theme.thumbnail }}" alt="{{ theme.name }}" loading="lazy">
+        {% else %}
+        {% set default_bg = 'linear-gradient(45deg, #f3f4f6, #e5e7eb)' %}
+        {% set bg_gradient = theme.thumbnail_gradient|default(default_bg) %}
+        <div class="thumb-gradient" style="--thumb-bg: {{ bg_gradient }}; background: var(--thumb-bg);">
+            <i class="fa-solid fa-palette"></i>
+        </div>
+        {% endif %}
+
+        <!-- Pricing Badge -->
+        {% if theme.pricing == 'free' %}
+        <span class="theme-pricing-badge free">مجاني</span>
+        {% elif theme.pricing == 'trial' %}
+        <span class="theme-pricing-badge trial"><i class="fa-solid fa-clock me-1"></i>نسخة تجريبية</span>
+        {% elif theme.pricing == 'paid' %}
+        <span class="theme-pricing-badge paid">مدفوع</span>
+        {% endif %}
+
+        <!-- Hover Overlay -->
+        <div class="theme-card-overlay">
+            <button class="overlay-btn primary" onclick="themeActions.handleThemePreview('{{ theme.id }}')">
+                <i class="fa-solid fa-eye"></i> معاينة
+            </button>
+            <button class="overlay-btn" onclick="themeActions.handleThemeCustomize('{{ theme.id }}')">
+                <i class="fa-solid fa-sliders"></i> تخصيص
+            </button>
+        </div>
+    </div>
+
+    <!-- Body -->
+    <div class="theme-card-body">
+        <div class="theme-card-title-row">
+            <span class="theme-card-name">{{ theme.name }}</span>
+            <!-- Action Menu -->
+            <div class="action-menu-wrapper" data-theme-id="{{ theme.id }}">
+                <button class="btn-action-dots" onclick="actionMenuManager.toggleActionMenu('{{ theme.id }}')"
+                    aria-label="خيارات">
+                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                </button>
+                <div class="action-dropdown" role="menu">
+                    <button class="action-dropdown-item" onclick="themeActions.handleThemePreview('{{ theme.id }}')"
+                        role="menuitem">
+                        <i class="fa-solid fa-eye"></i> معاينة
+                    </button>
+                    <button class="action-dropdown-item" onclick="themeActions.handleThemeRename('{{ theme.id }}')"
+                        role="menuitem">
+                        <i class="fa-solid fa-pen"></i> إعادة تسمية
+                    </button>
+                    <button class="action-dropdown-item" onclick="themeActions.handleThemeDuplicate('{{ theme.id }}')"
+                        role="menuitem">
+                        <i class="fa-regular fa-copy"></i> تكرار
+                    </button>
+                    <div class="action-dropdown-divider"></div>
+                    <button class="action-dropdown-item danger"
+                        onclick="themeActions.handleThemeDelete('{{ theme.id }}')" role="menuitem">
+                        <i class="fa-solid fa-trash-can"></i> حذف
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="theme-card-version">الإصدار {{ theme.version }}</div>
+        {% if theme.pricing == 'paid' and theme.price %}
+        <div class="theme-card-price">
+            {% if theme.original_price %}
+            <span class="price-original">ر.س{{ theme.original_price }}</span>
+            {% endif %}
+            ر.س{{ theme.price }}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Footer -->
+    <div class="theme-card-footer">
+        <button class="btn-publish" onclick="themeActions.handleThemePublish('{{ theme.id }}')">
+            <i class="fa-solid fa-rocket"></i> تفعيل
+        </button>
+        <button class="btn-preview" onclick="themeActions.handleThemePreview('{{ theme.id }}')">
+            <i class="fa-solid fa-eye"></i> معاينة
+        </button>
+    </div>
+</div>

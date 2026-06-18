@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}سجل العمليات | منصة التاجر{% endblock %}
+
+{% block content %}
+<div class="content-header">
+    <div>
+        <h1>سجل العمليات</h1>
+        <p class="text-muted">تتبع جميع عمليات الدفع التي تمت في متجرك</p>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th>رقم العملية</th>
+                        <th>رقم الطلب</th>
+                        <th>العميل</th>
+                        <th>المبلغ</th>
+                        <th>طريقة الدفع</th>
+                        <th>الحالة</th>
+                        <th>التاريخ</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for txn in transactions %}
+                    <tr>
+                        <td><small class="text-muted font-monospace">{{ txn.transaction_ref }}</small></td>
+                        <td><a href="/orders/{{ txn.order_id }}">#{{ txn.order_id }}</a></td>
+                        <td>
+                            {% if txn.customer %}
+                            {{ txn.customer.first_name }} {{ txn.customer.last_name }}
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td class="fw-bold">{{ txn.amount }} {{ txn.currency }}</td>
+                        <td>{{ txn.payment_method }}</td>
+                        <td>
+                            {% if txn.status.value == 'paid' %}
+                            <span class="badge bg-success">ناجحة</span>
+                            {% elif txn.status.value == 'pending' %}
+                            <span class="badge bg-warning text-dark">قيد الانتظار</span>
+                            {% elif txn.status.value == 'failed' %}
+                            <span class="badge bg-danger">فاشلة</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ txn.status.value }}</span>
+                            {% endif %}
+                        </td>
+                        <td><small>{{ txn.created_at }}</small></td>
+                        <td>
+                            {% if txn.status.value == 'paid' %}
+                            <button class="btn btn-sm btn-outline-danger" onclick="refundTransaction('{{ txn.id }}')"
+                                title="استرجاع المبلغ">
+                                <i class="fa-solid fa-rotate-left"></i> استرجاع
+                            </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function refundTransaction(transactionId) {
+        if (!confirm('هل أنت متأكد من رغبتك في استرجاع هذا المبلغ للعميل؟ لا يمكن التراجع عن هذه الخطوة.')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`/services/payments/${transactionId}/refund`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({}) // Full refund by default
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                notifier.showToast('تم استرجاع المبلغ بنجاح', 'success');
+                window.location.reload();
+            } else {
+                notifier.showToast('حدث خطأ أثناء الاسترجاع: ' + (data.detail || data.message || 'غير معروف'), 'error');
+            }
+        } catch (e) {
+            notifier.showToast('فشل الاتصال بالخادم.', 'error');
+            console.error(e);
+        }
+    }
+</script>
+{% endblock %}

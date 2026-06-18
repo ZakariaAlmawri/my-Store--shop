@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+{% block title %}طرق الشحن - الخدمات اللوجستية{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/shipping-methods.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="sm-page-header">
+    <div>
+        <h2><i class="fa-solid fa-route" style="color:var(--st-primary,#4f46e5);margin-left:8px"></i>طرق الشحن</h2>
+        <p>حدد طرق الشحن المتاحة (عادي، سريع، في نفس اليوم...) وربطها بالشركات والمناطق.</p>
+    </div>
+    <button class="sm-btn-add" onclick="smOpenAdd()" id="sm-add-btn">
+        <i class="fa-solid fa-plus"></i> إضافة طريقة شحن
+    </button>
+</div>
+
+<!-- Toolbar -->
+<div class="sm-toolbar">
+    <div class="sm-search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="sm-search" placeholder="بحث بالاسم..." aria-label="بحث">
+    </div>
+    <div class="sm-filter-pills">
+        <button class="sm-pill active" data-filter="all">الكل</button>
+        <button class="sm-pill" data-filter="active">مفعّل</button>
+        <button class="sm-pill" data-filter="standard">🐢 عادي</button>
+        <button class="sm-pill" data-filter="express">⚡ سريع</button>
+        <button class="sm-pill" data-filter="same_day">🚀 نفس اليوم</button>
+        <button class="sm-pill" data-filter="pickup">🏪 استلام</button>
+    </div>
+</div>
+
+<!-- Cards Container -->
+<div id="sm-cards-container">
+    <!-- Skeleton -->
+    <div id="sm-skeleton" class="sm-skeleton-wrap">
+        <div class="sm-skeleton-card"></div>
+        <div class="sm-skeleton-card"></div>
+        <div class="sm-skeleton-card"></div>
+    </div>
+
+    <!-- Cards Grid -->
+    <div id="sm-grid" class="sm-grid" style="display:none"></div>
+
+    <!-- Empty State -->
+    <div id="sm-empty" class="sm-empty-state" style="display:none">
+        <div class="sm-empty-icon"><i class="fa-solid fa-route fa-3x"></i></div>
+        <h5>لا توجد طرق شحن مضافة</h5>
+        <p>اختر أحد القوالب الجاهزة أو أضف طريقة شحن مخصصة</p>
+        <div class="sm-templates">
+            <div class="sm-template-card" onclick="smQuickAdd('standard', '🐢', 'شحن عادي', 'Standard Shipping', 3, 7)">
+                <span class="sm-template-icon">🐢</span>
+                <strong>شحن عادي</strong>
+                <span class="text-muted small">3-7 أيام</span>
+            </div>
+            <div class="sm-template-card" onclick="smQuickAdd('express', '⚡', 'شحن سريع', 'Express Shipping', 1, 2)">
+                <span class="sm-template-icon">⚡</span>
+                <strong>شحن سريع</strong>
+                <span class="text-muted small">1-2 أيام</span>
+            </div>
+            <div class="sm-template-card"
+                onclick="smQuickAdd('same_day', '🚀', 'التوصيل في نفس اليوم', 'Same Day Delivery', 0, 0)">
+                <span class="sm-template-icon">🚀</span>
+                <strong>نفس اليوم</strong>
+                <span class="text-muted small">اليوم</span>
+            </div>
+            <div class="sm-template-card"
+                onclick="smQuickAdd('next_day', '📅', 'توصيل الغد', 'Next Day Delivery', 1, 1)">
+                <span class="sm-template-icon">📅</span>
+                <strong>توصيل الغد</strong>
+                <span class="text-muted small">غداً</span>
+            </div>
+            <div class="sm-template-card"
+                onclick="smQuickAdd('pickup', '🏪', 'استلام من المتجر', 'Store Pickup', 0, 0)">
+                <span class="sm-template-icon">🏪</span>
+                <strong>استلام من المتجر</strong>
+                <span class="text-muted small">مجاني</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Method Modal (2 phases) -->
+<div class="modal fade" id="smMethodModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content sm-modal-content">
+            <div class="modal-header sm-modal-header">
+                <h5 class="modal-title fw-bold" id="smModalTitle">إضافة طريقة شحن</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body sm-modal-body">
+                <!-- Phase Indicator -->
+                <div class="sm-phases">
+                    <div class="sm-phase active" id="sm-phase-ind-1" onclick="smGoPhase(1)"><span>1</span> المعلومات
+                        الأساسية</div>
+                    <div class="sm-phase-connector"></div>
+                    <div class="sm-phase" id="sm-phase-ind-2" onclick="smGoPhase(2)"><span>2</span> التوفر والتسعير
+                    </div>
+                </div>
+
+                <input type="hidden" id="sm-edit-id" value="">
+
+                <!-- Phase 1: Basic Info -->
+                <div id="sm-phase-1">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label sm-label"><span class="text-danger">*</span> اسم الطريقة
+                                (عربي)</label>
+                            <input type="text" class="form-control sm-input" id="sm-name-ar"
+                                placeholder="مثال: شحن سريع">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label sm-label"><span class="text-danger">*</span> اسم الطريقة
+                                (إنجليزي)</label>
+                            <input type="text" class="form-control sm-input" id="sm-name-en"
+                                placeholder="e.g. Express Shipping">
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label sm-label">الأيقونة</label>
+                            <div class="sm-emoji-picker">
+                                <input type="text" class="form-control sm-input text-center" id="sm-icon" value="📦"
+                                    maxlength="4" style="font-size:1.5rem">
+                                <div class="sm-emoji-quick">
+                                    <span onclick="document.getElementById('sm-icon').value='🐢'">🐢</span>
+                                    <span onclick="document.getElementById('sm-icon').value='⚡'">⚡</span>
+                                    <span onclick="document.getElementById('sm-icon').value='🚀'">🚀</span>
+                                    <span onclick="document.getElementById('sm-icon').value='📅'">📅</span>
+                                    <span onclick="document.getElementById('sm-icon').value='🏪'">🏪</span>
+                                    <span onclick="document.getElementById('sm-icon').value='📦'">📦</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label sm-label"><span class="text-danger">*</span> نوع الشحن</label>
+                            <select class="form-select sm-input" id="sm-shipping-type">
+                                <option value="standard">عادي (Standard)</option>
+                                <option value="express">سريع (Express)</option>
+                                <option value="same_day">نفس اليوم (Same Day)</option>
+                                <option value="next_day">اليوم التالي (Next Day)</option>
+                                <option value="scheduled">مجدول (Scheduled)</option>
+                                <option value="pickup">استلام من المتجر (Pickup)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label sm-label">الوصف (يظهر للعميل في صفحة الدفع)</label>
+                        <textarea class="form-control sm-input" id="sm-desc-ar" rows="2"
+                            placeholder="وصف قصير بالعربية..."></textarea>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <label class="form-label sm-label"><span class="text-danger">*</span> أقل مدة (أيام)</label>
+                            <input type="number" class="form-control sm-input" id="sm-days-min" min="0" max="30"
+                                value="1">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label sm-label"><span class="text-danger">*</span> أقصى مدة
+                                (أيام)</label>
+                            <input type="number" class="form-control sm-input" id="sm-days-max" min="0" max="30"
+                                value="5">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label sm-label d-block">&nbsp;</label>
+                            <div class="d-flex gap-3 flex-wrap">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="sm-time-slot">
+                                    <label class="form-check-label small" for="sm-time-slot">حجز فترة زمنية</label>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="sm-signature">
+                                    <label class="form-check-label small" for="sm-signature">يتطلب توقيع</label>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="sm-free">
+                                    <label class="form-check-label small" for="sm-free">شحن مجاني</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 2: Availability & Pricing -->
+                <div id="sm-phase-2" style="display:none">
+                    <div class="mb-3">
+                        <label class="form-label sm-label"><span class="text-danger">*</span> شركات الشحن
+                            المتاحة</label>
+                        <div id="sm-companies-list" class="sm-checkbox-group"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label sm-label"><span class="text-danger">*</span> المناطق المتاحة</label>
+                        <div id="sm-zones-list" class="sm-checkbox-group"></div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label sm-label">الحد الأدنى للطلب (ر.س)</label>
+                            <input type="number" class="form-control sm-input" id="sm-min-order" min="0" step="0.01">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label sm-label">الحد الأقصى للوزن (كجم)</label>
+                            <input type="number" class="form-control sm-input" id="sm-max-weight" min="0" step="0.1">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label sm-label">ترتيب العرض</label>
+                            <input type="number" class="form-control sm-input" id="sm-display-order" min="0" value="0">
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3" id="sm-pricing-row">
+                        <div class="col-md-6">
+                            <label class="form-label sm-label">السعر الأساسي (ر.س)</label>
+                            <input type="number" class="form-control sm-input" id="sm-base-price" min="0" step="0.01"
+                                value="0">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label sm-label">سعر الكيلو الإضافي (ر.س)</label>
+                            <input type="number" class="form-control sm-input" id="sm-price-kg" min="0" step="0.01"
+                                value="0">
+                        </div>
+                    </div>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="sm-status" checked>
+                        <label class="form-check-label" for="sm-status">مفعّلة</label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer sm-modal-footer">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-outline-primary rounded-pill px-4" id="sm-back-btn"
+                    style="display:none" onclick="smGoPhase(1)">
+                    <i class="fa-solid fa-arrow-right me-1"></i> السابق
+                </button>
+                <button type="button" class="btn btn-primary rounded-pill px-4" id="sm-next-btn" onclick="smGoPhase(2)">
+                    التالي <i class="fa-solid fa-arrow-left ms-1"></i>
+                </button>
+                <button type="button" class="btn btn-primary rounded-pill px-4 shadow-sm" id="sm-save-btn"
+                    style="display:none" onclick="smSaveMethod()">
+                    <i class="fa-solid fa-check me-1"></i> حفظ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation -->
+<div class="modal fade" id="smDeleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content sm-modal-content text-center">
+            <div class="modal-body py-4">
+                <div class="mb-3 text-danger"><i class="fa-solid fa-triangle-exclamation fa-3x"></i></div>
+                <h6 class="fw-bold mb-2">هل أنت متأكد؟</h6>
+                <p class="text-muted small">سيتم حذف طريقة الشحن هذه</p>
+            </div>
+            <div class="modal-footer justify-content-center border-0 pt-0 pb-4">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-danger rounded-pill px-4" onclick="smConfirmDelete()">حذف</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/shipping_methods.js') }}"></script>
+{% endblock %}

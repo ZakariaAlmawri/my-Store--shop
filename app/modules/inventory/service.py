@@ -18,6 +18,7 @@ async def get_withdrawal_plan(session: AsyncSession, variant_id: str, requested_
     """
     stmt = (
         select(InventoryItem)
+        .options(joinedload(InventoryItem.warehouse))
         .join(Warehouse)
         .where(InventoryItem.variant_id == variant_id)
         .where(InventoryItem.quantity > 0)

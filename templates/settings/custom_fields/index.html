@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+
+{% block title %}الحقول المخصصة — الإعدادات{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-title">
+        <h1><i class="fa-solid fa-layer-group me-2"></i> الحقول المخصصة</h1>
+        <p class="text-muted">إدارة الحقول الإضافية للمنتجات والتصنيفات والصفحات</p>
+    </div>
+    <div class="header-actions">
+        <button onclick="openFieldModal()" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i> إضافة حقل جديد
+        </button>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">
+        <ul class="nav nav-tabs card-header-tabs" id="fieldsTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="product-tab" data-bs-toggle="tab" data-bs-target="#product-pane"
+                    type="button" role="tab" onclick="loadFields('product')">
+                    <i class="fa-solid fa-box me-2"></i> المنتجات
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="category-tab" data-bs-toggle="tab" data-bs-target="#category-pane"
+                    type="button" role="tab" onclick="loadFields('category')">
+                    <i class="fa-solid fa-tags me-2"></i> التصنيفات
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="page-tab" data-bs-toggle="tab" data-bs-target="#page-pane" type="button"
+                    role="tab" onclick="loadFields('page')">
+                    <i class="fa-solid fa-file me-2"></i> الصفحات
+                </button>
+            </li>
+        </ul>
+    </div>
+    <div class="card-body p-0">
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="product-pane" role="tabpanel">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="product-table">
+                        <thead class="bg-light">
+                            <tr>
+                                <th>اسم الحقل</th>
+                                <th>النوع</th>
+                                <th>الترتيب</th>
+                                <th>الحالة</th>
+                                <th class="text-end">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="product-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="category-pane" role="tabpanel">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="category-table">
+                        <thead class="bg-light">
+                            <tr>
+                                <th>اسم الحقل</th>
+                                <th>النوع</th>
+                                <th>الترتيب</th>
+                                <th>الحالة</th>
+                                <th class="text-end">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="category-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="page-pane" role="tabpanel">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="page-table">
+                        <thead class="bg-light">
+                            <tr>
+                                <th>اسم الحقل</th>
+                                <th>النوع</th>
+                                <th>الترتيب</th>
+                                <th>الحالة</th>
+                                <th class="text-end">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="page-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Field Modal -->
+<div class="modal fade" id="fieldModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="fieldModalTitle">إضافة حقل جديد</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="fieldId">
+                <div class="mb-3">
+                    <label class="form-label">نوع الكيان</label>
+                    <select class="form-select" id="entityType" disabled>
+                        <option value="product">منتج</option>
+                        <option value="category">تصنيف</option>
+                        <option value="page">صفحة</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">عنوان الحقل (عربي) <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="labelAr">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">عنوان الحقل (English)</label>
+                    <input type="text" class="form-control" id="labelEn" dir="ltr">
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">نوع الحقل</label>
+                        <select class="form-select" id="fieldType" onchange="toggleOptionsField()">
+                            <option value="text">نص (Text)</option>
+                            <option value="number">رقم (Number)</option>
+                            <option value="dropdown">قائمة (Dropdown)</option>
+                            <option value="image">صورة (Image)</option>
+                            <option value="file">ملف (File)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">الترتيب</label>
+                        <input type="number" class="form-control" id="sortOrder" value="0">
+                    </div>
+                </div>
+
+                <div class="mb-3" id="optionsField" style="display:none;">
+                    <label class="form-label">الخيارات (افصل بينها بفاصلة)</label>
+                    <input type="text" class="form-control" id="fieldOptions" placeholder="أحمر, أخضر, أزرق">
+                </div>
+
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="isActive" checked>
+                    <label class="form-check-label" for="isActive">تفعيل الحقل</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-primary" onclick="saveField()">حفظ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let currentTab = 'product';
+    let fieldsCache = {};
+    const fieldModal = new bootstrap.Modal(document.getElementById('fieldModal'));
+
+    function loadFields(entityType) {
+        currentTab = entityType;
+        const tbody = document.getElementById(`${entityType}-tbody`);
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4"><div class="spinner-border text-primary"></div></td></tr>`;
+
+        fetch(`/api/settings/custom-fields?entity_type=${entityType.toUpperCase()}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">
+                                لا توجد حقول مخصصة لهذا القسم
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                // Store fields in cache for safe edit access
+                data.forEach(f => { fieldsCache[f.id] = f; });
+
+                tbody.innerHTML = data.map(field => `
+                    <tr>
+                        <td>
+                            <div class="fw-bold">${field.label_ar}</div>
+                            ${field.label_en ? `<div class="text-muted small">${field.label_en}</div>` : ''}
+                        </td>
+                        <td><span class="badge bg-light text-dark border">${field.field_type}</span></td>
+                        <td>${field.sort_order}</td>
+                        <td>
+                             <span class="badge ${field.is_active ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}">
+                                ${field.is_active ? 'فعال' : 'غير فعال'}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-outline-secondary" onclick="editField(${field.id})">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteField(${field.id})">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            })
+            .catch(err => {
+                console.error(err);
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center text-danger">خطأ في التحميل</td></tr>`;
+            });
+    }
+
+    function openFieldModal() {
+        document.getElementById('fieldId').value = '';
+        document.getElementById('fieldModalTitle').innerText = 'إضافة حقل جديد';
+        document.getElementById('entityType').value = currentTab;
+        document.getElementById('labelAr').value = '';
+        document.getElementById('labelEn').value = '';
+        document.getElementById('fieldType').value = 'text';
+        document.getElementById('sortOrder').value = '0';
+        document.getElementById('isActive').checked = true;
+        document.getElementById('fieldOptions').value = '';
+        toggleOptionsField();
+        fieldModal.show();
+    }
+
+    function editField(fieldId) {
+        const field = fieldsCache[fieldId];
+        if (!field) { notifier.showToast('لم يتم العثور على بيانات الحقل', 'error'); return; }
+        document.getElementById('fieldId').value = field.id;
+        document.getElementById('fieldModalTitle').innerText = 'تعديل الحقل';
+        document.getElementById('entityType').value = field.entity_type.toLowerCase();
+        document.getElementById('labelAr').value = field.label_ar;
+        document.getElementById('labelEn').value = field.label_en || '';
+        document.getElementById('fieldType').value = field.field_type;
+        document.getElementById('sortOrder').value = field.sort_order;
+        document.getElementById('isActive').checked = field.is_active;
+        document.getElementById('fieldOptions').value = field.options ? field.options.join(', ') : '';
+        toggleOptionsField();
+        fieldModal.show();
+    }
+
+    function toggleOptionsField() {
+        const type = document.getElementById('fieldType').value;
+        const opts = document.getElementById('optionsField');
+        if (type === 'dropdown') {
+            opts.style.display = 'block';
+        } else {
+            opts.style.display = 'none';
+        }
+    }
+
+    async function saveField() {
+        const id = document.getElementById('fieldId').value;
+        const entityType = document.getElementById('entityType').value;
+        const labelAr = document.getElementById('labelAr').value;
+        const labelEn = document.getElementById('labelEn').value;
+        const fieldType = document.getElementById('fieldType').value;
+        const sortOrder = document.getElementById('sortOrder').value;
+        const isActive = document.getElementById('isActive').checked;
+        const optionsStr = document.getElementById('fieldOptions').value;
+
+        let options = null;
+        if (fieldType === 'dropdown' && optionsStr) {
+            options = optionsStr.split(',').map(s => s.trim()).filter(s => s);
+        }
+
+        if (!labelAr) {
+            notifier.showToast('يرجى إدخال اسم الكون (عربي)', 'warning');
+            return;
+        }
+
+        const data = {
+            entity_type: entityType.toUpperCase(),
+            label_ar: labelAr,
+            label_en: labelEn,
+            field_type: fieldType,
+            sort_order: parseInt(sortOrder),
+            is_active: isActive,
+            options: options
+        };
+
+        const url = id ? `/api/settings/custom-fields/${id}` : '/api/settings/custom-fields';
+        const method = id ? 'PUT' : 'POST';
+
+        try {
+            const res = await fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if (res.ok) {
+                fieldModal.hide();
+                loadFields(currentTab);
+            } else {
+                const err = await res.json();
+                notifier.showToast(err.detail || 'حدث خطأ', 'error');
+            }
+        } catch (error) {
+            console.error(error);
+            notifier.showToast('خطأ في الاتصال', 'error');
+        }
+    }
+
+    async function deleteField(id) {
+        if (!confirm('هل أنت متأكد من الحذف؟')) return;
+        try {
+            const res = await fetch(`/api/settings/custom-fields/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+                loadFields(currentTab);
+            } else {
+                notifier.showToast('حدث خطأ أثناء الحذف', 'error');
+            }
+        } catch (error) {
+            console.error(error);
+            notifier.showToast('خطأ في الاتصال', 'error');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadFields('product');
+    });
+</script>
+{% endblock %}

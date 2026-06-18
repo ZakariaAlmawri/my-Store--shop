@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="h3 fw-bold text-gray-800">{{ page_title }}</h2>
+        <p class="text-gray-500 mb-0">نظرة عامة على حالة المخزون وتواريخ التحديث</p>
+        <small class="text-muted"><i class="fa-solid fa-clock me-1"></i> تم التحديث للتو</small>
+    </div>
+    <div class="actions">
+        <button class="btn btn-outline-primary" onclick="window.print()"><i
+                class="fa-solid fa-file-export me-1"></i>تصدير</button>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row gx-2 gy-2 align-items-center">
+            <div class="col-md-4">
+                <input type="text" class="form-control" placeholder="البحث بالمنتج" id="searchInput"
+                    oninput="filterTable()">
+            </div>
+            <div class="col-md-8 text-end">
+                <button class="btn btn-light border text-muted"><i
+                        class="fa-solid fa-arrow-down-a-z me-1"></i>ترتيب</button>
+                <button class="btn btn-light border text-muted"><i class="fa-solid fa-filter me-1"></i>تصفية</button>
+                <select class="form-select d-inline-block w-auto text-muted ms-2">
+                    <option>25</option>
+                    <option>50</option>
+                    <option>100</option>
+                </select>
+                <span class="text-muted small ms-2">عدد السطور لكل صفحة</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="inventoryTable">
+            <thead class="table-light">
+                <tr>
+                    <th class="text-muted small text-uppercase">المنتج</th>
+                    <th class="text-muted small text-uppercase">الموقع / المخزن</th>
+                    <th class="text-muted small text-uppercase text-center">الكمية المتوفرة</th>
+                    <th class="text-muted small text-uppercase text-end">قيمة المخزون (بدون ضريبة)</th>
+                    <th class="text-muted small text-uppercase text-center">الحد الأدنى</th>
+                    <th class="text-muted small text-uppercase text-center">الحد الأقصى</th>
+                    <th class="text-muted small text-uppercase text-end">متوسط التكلفة</th>
+                    <th class="text-muted small text-uppercase text-end">الخصومات المعلقة</th>
+                    <th class="text-muted small text-uppercase text-end">سعر البيع</th>
+                    <th class="text-muted small text-uppercase text-center">وحدة القياس</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr id="emptyState" style="display: none;">
+                    <td colspan="10" class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-box-open fa-3x mb-3 opacity-50"></i>
+                        <p class="mb-0">لا توجد بيانات متاحة حالياً</p>
+                    </td>
+                </tr>
+                <tr id="loadingState">
+                    <td colspan="10" class="text-center py-5">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-2 text-muted">جاري تحميل البيانات...</p>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let rowsData = [];
+    async function loadData() {
+        try {
+            const res = await fetch('/analytics/api/inventory');
+            const data = await res.json();
+            rowsData = data.data;
+            renderTable();
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    function renderTable() {
+        const tb = document.getElementById('tableBody');
+        document.getElementById('loadingState').style.display = 'none';
+
+        let html = '';
+        if (rowsData.length === 0) {
+            document.getElementById('emptyState').style.display = 'table-row';
+            return;
+        }
+
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const filtered = rowsData.filter(r => r.name.toLowerCase().includes(query) || r.sku.toLowerCase().includes(query));
+
+        if (filtered.length === 0) {
+            document.getElementById('emptyState').style.display = 'table-row';
+        } else {
+            document.getElementById('emptyState').style.display = 'none';
+            filtered.forEach(r => {
+                const isLow = r.quantity <= r.min_stock;
+                html += `
+                <tr>
+                    <td>
+                        <div class="fw-bold text-dark">${r.name}</div>
+                        <div class="small text-muted">${r.sku}</div>
+                    </td>
+                    <td><span class="badge bg-light text-dark">${r.warehouse}</span></td>
+                    <td class="text-center h5 mb-0 ${isLow ? 'text-danger fw-bold' : ''}">${r.quantity}</td>
+                    <td class="text-end fw-semibold text-primary">${r.value.toFixed(2)}</td>
+                    <td class="text-center">${r.min_stock}</td>
+                    <td class="text-center">${r.max_stock}</td>
+                    <td class="text-end text-muted">${r.avg_cost.toFixed(2)}</td>
+                    <td class="text-end text-muted">0.00</td>
+                    <td class="text-end fw-semibold">${r.retail_price.toFixed(2)}</td>
+                    <td class="text-center"><span class="badge bg-secondary rounded-pill">${r.unit}</span></td>
+                </tr>
+                `;
+            });
+        }
+        tb.innerHTML = html;
+    }
+
+    function filterTable() { renderTable(); }
+    document.addEventListener('DOMContentLoaded', loadData);
+</script>
+{% endblock %}

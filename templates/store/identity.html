@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+
+{% block title %}هوية المتجر{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="h3 fw-bold text-gray-800">هوية المتجر</h2>
+        <p class="text-gray-500">تحكم في مظهر متجرك، الألوان، الشعارات، وروابط التواصل الاجتماعي.</p>
+    </div>
+</div>
+
+<form id="identityForm" class="identity-container">
+
+    <!-- LEFT: Live Preview (Sticky) -->
+    <div class="d-none d-lg-block">
+        <div class="identity-preview">
+            <h5 class="text-center mb-3 text-muted small fw-bold">معاينة حية (Live Preview)</h5>
+            <div class="phone-mockup">
+                <div class="phone-screen" id="previewFrame">
+                    <!-- Phone Header -->
+                    <div class="phone-header" id="previewHeader">
+                        <img src="{{ settings.logo_url or '/static/images/placeholder.png' }}" class="phone-logo"
+                            id="previewLogo" alt="Store Logo">
+                    </div>
+
+                    <!-- Phone Nav -->
+                    <div class="phone-nav">
+                        <div class="phone-nav-item active">الرئيسية</div>
+                        <div class="phone-nav-item">المنتجات</div>
+                        <div class="phone-nav-item">العروض</div>
+                        <div class="phone-nav-item">من نحن</div>
+                    </div>
+
+                    <!-- Phone Hero -->
+                    <div class="phone-hero">
+                        banner placeholder
+                    </div>
+
+                    <!-- Phone Products -->
+                    <div class="phone-products">
+                        <div class="phone-product-card">
+                            <div class="phone-product-img"></div>
+                            <div class="phone-product-info">
+                                <div class="small fw-bold">منتج تجريبي 1</div>
+                                <div class="text-xs text-muted">99 ر.س</div>
+                            </div>
+                        </div>
+                        <div class="phone-product-card">
+                            <div class="phone-product-img"></div>
+                            <div class="phone-product-info">
+                                <div class="small fw-bold">منتج تجريبي 2</div>
+                                <div class="text-xs text-muted">149 ر.س</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phone Footer -->
+                    <div class="phone-footer">
+                        <div class="phone-social-icons" id="previewSocials">
+                            <!-- Icons injected via JS -->
+                        </div>
+                        <div class="mt-3 opacity-75" id="previewCopyright">
+                            {{ settings.copyright_text_ar or 'جميع الحقوق محفوظة' }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: Settings Form -->
+    <div class="identity-settings">
+
+        <!-- SECTION 1: Visual Style -->
+        <div class="settings-section">
+            <h3><i class="fa-solid fa-palette text-primary"></i> المظهر العام</h3>
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    <label class="form-label">اللون الرئيسي</label>
+                    <div class="color-picker-wrapper">
+                        <input type="color" class="form-control form-control-color" name="primary_color"
+                            id="primaryColorInput" value="{{ settings.primary_color or '#4f46e5' }}">
+                        <input type="text" class="form-control color-text-input" id="primaryColorText"
+                            value="{{ settings.primary_color or '#4f46e5' }}">
+                    </div>
+                    <div class="form-hint">يستخدم للأزرار، القوائم، والعناوين الرئيسية.</div>
+                </div>
+                <div class="col-md-6 form-group">
+                    <label class="form-label">اللون الثانوي</label>
+                    <div class="color-picker-wrapper">
+                        <input type="color" class="form-control form-control-color" name="secondary_color"
+                            id="secondaryColorInput" value="{{ settings.secondary_color or '#f8fafc' }}">
+                        <input type="text" class="form-control color-text-input" id="secondaryColorText"
+                            value="{{ settings.secondary_color or '#f8fafc' }}">
+                    </div>
+                    <div class="form-hint">يستخدم للخلفيات والفواصل.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 2: Brand Assets -->
+        <div class="settings-section">
+            <h3><i class="fa-solid fa-shapes text-primary"></i> هوية العلامة التجارية</h3>
+
+            <div class="row">
+                <!-- Logo -->
+                <div class="col-md-6 form-group">
+                    <label class="form-label">شعار المتجر (Logo)</label>
+                    <div class="upload-zone {{ 'has-file' if settings.logo_url else '' }}" id="logoUploadZone">
+                        <input type="file" id="logoInput" accept="image/*" hidden>
+                        <input type="hidden" name="logo_url" id="logoUrl" value="{{ settings.logo_url or '' }}">
+
+                        <div class="upload-placeholder">
+                            <i class="fa-solid fa-cloud-arrow-up fa-2x text-gray-400 mb-2"></i>
+                            <div class="small text-gray-500">اضغط للرفع أو اسحب الصورة هنا</div>
+                            <div class="text-xs text-gray-400 mt-1">PNG, JPG, SVG (Max 2MB)</div>
+                        </div>
+
+                        <img src="{{ settings.logo_url }}" class="upload-preview" id="logoPreview">
+
+                        <div class="upload-actions">
+                            <button type="button" class="icon-btn-sm" onclick="removeImage('logo')">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Favicon -->
+                <div class="col-md-6 form-group">
+                    <label class="form-label">أيقونة المتصفح (Favicon)</label>
+                    <div class="upload-zone {{ 'has-file' if settings.favicon_url else '' }}" id="faviconUploadZone">
+                        <input type="file" id="faviconInput" accept="image/*" hidden>
+                        <input type="hidden" name="favicon_url" id="faviconUrl"
+                            value="{{ settings.favicon_url or '' }}">
+
+                        <div class="upload-placeholder">
+                            <i class="fa-solid fa-cloud-arrow-up fa-2x text-gray-400 mb-2"></i>
+                            <div class="small text-gray-500">32x32px preferred</div>
+                        </div>
+
+                        <img src="{{ settings.favicon_url }}" class="upload-preview" id="faviconPreview">
+
+                        <div class="upload-actions">
+                            <button type="button" class="icon-btn-sm" onclick="removeImage('favicon')">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: Textual Identity -->
+        <div class="settings-section">
+            <h3><i class="fa-solid fa-font text-primary"></i> النصوص والهوية الكتابية</h3>
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <label class="form-label">عنوان المتجر في المتصفح (Browser Title)</label>
+                    <input type="text" class="form-control" name="browser_title"
+                        value="{{ settings.browser_title or '' }}" placeholder="مثال: متجر الأناقة - أفضل الأزياء">
+                </div>
+                <div class="col-md-12 form-group">
+                    <label class="form-label">نص حقوق النشر (Footer Copyright)</label>
+                    <input type="text" class="form-control" name="copyright_text_ar" id="copyrightInput"
+                        value="{{ settings.copyright_text_ar or '' }}"
+                        placeholder="مثال: جميع الحقوق محفوظة لمتجر الأناقة 2026">
+                </div>
+                <div class="col-md-12 form-group">
+                    <label class="form-label">وصف المتجر (Meta Description)</label>
+                    <textarea class="form-control" name="store_desc" rows="2">{{ settings.store_desc or '' }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 4: Social Connections -->
+        <div class="settings-section">
+            <h3><i class="fa-solid fa-share-nodes text-primary"></i> روابط التواصل الاجتماعي</h3>
+            <div class="row">
+                <!-- Instagram -->
+                <div class="col-md-6 form-group">
+                    <label class="form-label">Instagram</label>
+                    <div class="social-input-group">
+                        <input type="url" class="form-control social-link-input" name="social_instagram"
+                            data-platform="instagram" value="{{ settings.social_instagram or '' }}"
+                            placeholder="https://instagram.com/...">
+                        <i class="fa-brands fa-instagram social-icon-addon"></i>
+                    </div>
+                </div>
+
+                <!-- Twitter -->
+                <div class="col-md-6 form-group">
+                    <label class="form-label">Twitter / X</label>
+                    <div class="social-input-group">
+                        <input type="url" class="form-control social-link-input" name="social_twitter"
+                            data-platform="twitter" value="{{ settings.social_twitter or '' }}"
+                            placeholder="https://x.com/...">
+                        <i class="fa-brands fa-x-twitter social-icon-addon"></i>
+                    </div>
+                </div>
+
+                <!-- TikTok -->
+                <div class="col-md-6 form-group">
+                    <label class="form-label">TikTok</label>
+                    <div class="social-input-group">
+                        <input type="url" class="form-control social-link-input" name="social_tiktok"
+                            data-platform="tiktok" value="{{ settings.social_tiktok or '' }}"
+                            placeholder="https://tiktok.com/@...">
+                        <i class="fa-brands fa-tiktok social-icon-addon"></i>
+                    </div>
+                </div>
+
+                <!-- Snapchat -->
+                <div class="col-md-6 form-group">
+                    <label class="form-label">Snapchat</label>
+                    <div class="social-input-group">
+                        <input type="url" class="form-control social-link-input" name="social_snapchat"
+                            data-platform="snapchat" value="{{ settings.social_snapchat or '' }}"
+                            placeholder="https://snapchat.com/add/...">
+                        <i class="fa-brands fa-snapchat social-icon-addon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Sticky Save Bar -->
+    <div class="save-bar">
+        <span class="text-success small fw-bold d-none" id="saveMessage"><i class="fa-solid fa-check me-1"></i> تم الحفظ
+            بنجاح</span>
+        <button type="button" class="btn btn-white" onclick="window.location.reload()">إلغاء</button>
+        <button type="submit" class="btn btn-primary px-5" id="saveBtn">
+            <span class="spinner-border spinner-border-sm d-none me-1" role="status" aria-hidden="true"></span>
+            حفظ التغييرات
+        </button>
+    </div>
+
+</form>
+
+{% endblock %}
+
+{% block scripts %}
+<link rel="stylesheet" href="/static/css/store-identity.css">
+<script src="/static/js/store-identity.js"></script>
+{% endblock %}

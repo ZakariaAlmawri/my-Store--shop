@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block title %}إدارة المدفوعات - لوحة التحكم{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a href="/services/payments" class="text-decoration-none text-muted">طرق
+                        الدفع</a></li>
+                <li class="breadcrumb-item active" aria-current="page">إدارة المدفوعات</li>
+            </ol>
+        </nav>
+        <h2 class="h4 fw-bold mb-0">إدارة مدفوعات </h2>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-bottom-0 pb-0 pt-4 px-4">
+        <ul class="nav nav-tabs card-header-tabs" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active fw-bold" data-bs-toggle="tab" href="#payment-links" role="tab">إعدادات روابط
+                    الدفع</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link fw-bold" data-bs-toggle="tab" href="#sms-sender" role="tab">اسم المتجر في الرسائل
+                    النصية</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link fw-bold" data-bs-toggle="tab" href="#account-info" role="tab">معلومات حسابك في
+                    مدفوعات </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link fw-bold" data-bs-toggle="tab" href="#bank-info" role="tab">معلومات الحساب البنكي</a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="card-body p-4">
+        <form action="/services/payments/settings" method="POST" id="settingsForm">
+            <div class="tab-content">
+                <!-- Tab 1: Payment Link Settings -->
+                <div class="tab-pane fade show active" id="payment-links" role="tabpanel">
+                    <h5 class="fw-bold mb-3">وسائل إرسال روابط الدفع</h5>
+
+                    <div class="card border bg-light mb-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="fw-bold">تفعيل الرسائل</h6>
+                                    <p class="text-muted small mb-0">سيتم إرسال روابط الدفع لعملائك عبر الرسائل النصية
+                                    </p>
+                                    <p class="text-info small mb-0">سيُخصم رصيد الرسائل النصية من رصيدك العام للرسائل.
+                                        <a href="/settings/notifications/orders" class="text-decoration-none">حالات
+                                            الطلب</a>
+                                    </p>
+                                </div>
+                                <div class="d-flex align-items-center gap-3">
+                                    <button type="button" class="btn btn-outline-primary btn-sm rounded-pill"
+                                        data-bs-toggle="modal" data-bs-target="#previewPaymentLinkModal">
+                                        <i class="fa-solid fa-eye me-1"></i> معاينة
+                                    </button>
+                                    <div class="form-check form-switch mb-0">
+                                        <input class="form-check-input fs-4" type="checkbox" role="switch"
+                                            name="sms_enabled" {% if settings.sms_enabled %}checked{% endif %}>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h5 class="fw-bold mb-3">إرسال تنبيه بالسداد</h5>
+                    <div class="card border bg-light">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h6 class="fw-bold mb-1">إمكانية جدولة إرسال تنبيه بالدفع لعملائك بعد مدة محددة من
+                                        إرسال الفاتورة</h6>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input fs-4" type="checkbox" role="switch"
+                                        name="payment_reminder_enabled" id="reminderToggle" {% if
+                                        settings.payment_reminder_enabled %}checked{% endif %}>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 align-items-end" id="reminderSettings" {% if not
+                                settings.payment_reminder_enabled %}style="opacity: 0.5; pointer-events: none;" {% endif
+                                %}>
+                                <div class="col-md-4">
+                                    <label class="form-label small text-muted">إرسال التنبيه بعد</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" name="reminder_duration_hours"
+                                            value="{{ settings.reminder_duration_hours }}" min="1">
+                                        <span class="input-group-text">ساعة</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small text-muted">إرسال التنبيه عن طريق</label>
+                                    <select class="form-select" name="reminder_channel">
+                                        <option value="email" {% if settings.reminder_channel=='email' %}selected{%
+                                            endif %}>البريد الإلكتروني</option>
+                                        <option value="sms" {% if settings.reminder_channel=='sms' %}selected{% endif
+                                            %}>الرسائل النصية</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: SMS Sender Name -->
+                <div class="tab-pane fade" id="sms-sender" role="tabpanel">
+                    <h5 class="fw-bold mb-3">تخصيص اسم المرسل</h5>
+                    <p class="text-muted mb-4">تخصيص الاسم الظاهر في محتوى الرسائل النصية التي تصل للعميل النهائي من
+                        البنك.</p>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">اسم المتجر في الرسائل النصية</label>
+                            <input type="text" class="form-control" name="sms_sender_name"
+                                value="{{ settings.sms_sender_name or 'Deemo Store' }}">
+                            <div class="form-text">يجب أن يكون باللغة الإنجليزية، ولا يتجاوز 11 حرفاً.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Account Info -->
+                <div class="tab-pane fade" id="account-info" role="tabpanel">
+                    <div class="row">
+                        <!-- Personal Info -->
+                        <div class="col-md-6 mb-4">
+                            <h5 class="fw-bold mb-3">البيانات الشخصية</h5>
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">اسم المالك</label>
+                                <input type="text" class="form-control" name="owner_name"
+                                    value="{{ settings.owner_name or 'Deemo Store' }}">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">رقم الهوية</label>
+                                <input type="text" class="form-control" name="owner_id_number"
+                                    value="{{ settings.owner_id_number or '1000000000' }}">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">هاتف المالك</label>
+                                <input type="text" class="form-control" name="owner_phone"
+                                    value="{{ settings.owner_phone or '966920020033' }}">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">البريد الإلكتروني للمالك</label>
+                                <input type="email" class="form-control" name="owner_email"
+                                    value="{{ settings.owner_email or 'Deemo-Store@nl.com' }}">
+                            </div>
+                        </div>
+
+                        <!-- Business Info -->
+                        <div class="col-md-6 mb-4">
+                            <h5 class="fw-bold mb-3">معلومات النشاط التجاري</h5>
+                            <div class="row g-2">
+                                <div class="col-6 mb-2">
+                                    <label class="form-label text-muted small">اسم المتجر</label>
+                                    <input type="text" class="form-control" name="business_name"
+                                        value="{{ settings.business_name or 'Deemo Store' }}">
+                                </div>
+                                <div class="col-6 mb-2">
+                                    <label class="form-label text-muted small">الاسم التجاري المسجل</label>
+                                    <input type="text" class="form-control" name="commercial_name"
+                                        value="{{ settings.commercial_name or 'Demo Store' }}">
+                                </div>
+                                <div class="col-6 mb-2">
+                                    <label class="form-label text-muted small">النشاط التجاري تابع إلى</label>
+                                    <select class="form-select" name="business_type">
+                                        <option value="corporation" selected>مؤسسة</option>
+                                        <option value="individual">فرد</option>
+                                    </select>
+                                </div>
+                                <div class="col-6 mb-2">
+                                    <label class="form-label text-muted small">تصنيف النشاط التجاري</label>
+                                    <input type="text" class="form-control" name="business_category"
+                                        value="{{ settings.business_category or 'إلكترونيات موبايل وأدوات' }}">
+                                </div>
+                                <div class="col-6 mb-2">
+                                    <label class="form-label text-muted small">رقم السجل التجاري</label>
+                                    <input type="text" class="form-control" name="cr_number"
+                                        value="{{ settings.cr_number or '0000000000' }}">
+                                </div>
+                                <div class="col-6 mb-2">
+                                    <label class="form-label text-muted small">المدينة</label>
+                                    <input type="text" class="form-control" name="city"
+                                        value="{{ settings.city or 'Riyadh' }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Volume Info -->
+                        <div class="col-12">
+                            <h5 class="fw-bold mb-3">عمليات الدفع الإلكتروني</h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small">حجم المبيعات المتوقعة خلال شهر</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" name="expected_volume"
+                                            value="{{ settings.expected_volume or 1500000 }}">
+                                        <span class="input-group-text">ر.س</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small">العدد المتوقع للعمليات خلال الشهر</label>
+                                    <input type="number" class="form-control" name="expected_count"
+                                        value="{{ settings.expected_count or 12500 }}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 4: Bank Account Info (Read Only Display) -->
+                <div class="tab-pane fade" id="bank-info" role="tabpanel">
+                    <h5 class="fw-bold mb-3">معلومات الحساب البنكي</h5>
+                    <p class="text-muted mb-4">هذه الحسابات البنكية المستخدمة لاستقبال مدفوعاتك من .</p>
+
+                    <div class="row g-3">
+                        {% for account in bank_accounts %}
+                        <div class="col-md-6">
+                            <div class="card border bg-light">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="bg-white rounded p-2 me-3 shadow-sm">
+                                            <i class="fa-solid fa-building-columns fa-lg text-primary"></i>
+                                        </div>
+                                        <h6 class="fw-bold mb-0">{{ account.bank_name }}</h6>
+                                    </div>
+                                    <div class="mb-2">
+                                        <small class="text-muted d-block">اسم المستفيد</small>
+                                        <span class="fw-bold">{{ account.account_name }}</span>
+                                    </div>
+                                    <div class="mb-2">
+                                        <small class="text-muted d-block">رقم الآيبان</small>
+                                        <span class="font-monospace">{{ account.iban }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="col-12 py-4 text-center">
+                            <p class="text-muted">لم يتم إضافة حسابات بنكية بعد. يمكنك إضافتها من صفحة طرق الدفع
+                                الرئيسية.</p>
+                            <a href="/services/payments" class="btn btn-primary btn-sm rounded-pill">الذهاب لإضافة
+                                حساب</a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <div class="d-flex justify-content-end">
+                <a href="/services/payments" class="btn btn-light rounded-pill ms-2">إلغاء</a>
+                <button type="submit" class="btn btn-primary rounded-pill px-4">حفظ التغييرات</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal fade" id="previewPaymentLinkModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 bg-transparent shadow-none">
+            <div class="modal-body p-0 text-center">
+                <div class="bg-white rounded-4 p-4 d-inline-block position-relative shadow-lg" style="width: 350px;">
+                    <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                    <h5 class="mb-4 fw-bold">معاينة الرسالة</h5>
+
+                    <div class="iphone-mockup mx-auto"
+                        style="width: 250px; height: 500px; background-color: #111; border-radius: 30px; border: 6px solid #333; position: relative; overflow: hidden;">
+                        <div class="iphone-notch"
+                            style="position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 100px; height: 20px; background-color: #111; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; z-index: 10;">
+                        </div>
+                        <div class="iphone-screen"
+                            style="width: 100%; height: 100%; background-color: #fff; overflow-y: auto; display: flex; flex-direction: column;">
+                            <div class="chat-header"
+                                style="padding: 30px 10px 10px; background-color: #f5f5f5; border-bottom: 1px solid #e5e5e5; display: flex; align-items: center; gap: 8px;">
+                                <div class="chat-avatar"
+                                    style="width: 30px; height: 30px; background-color: #ddd; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: #666;">
+                                    <i class="fa-solid fa-store"></i>
+                                </div>
+                                <div class="text-start">
+                                    <div class="fw-bold fs-6" style="font-size: 13px !important; margin-bottom: -3px;">
+                                        Deemo Store</div>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1 d-flex flex-column p-2">
+                                <div class="message-bubble message-sms text-start"
+                                    style="background-color: #e5e5ea; align-self: flex-start; border-radius: 14px; padding: 10px 12px; font-size: 0.8rem; border-bottom-left-radius: 4px; color: #000; max-width: 85%; margin-top: 15px;">
+                                    مرحباً بك،<br>
+                                    تسعدنا خدمتك عبر متجرنا.<br>
+                                    بإمكانك إتمام عملية الدفع لطلبك من خلال الرابط التالي:<br>
+                                    <a href="#" class="text-primary text-decoration-none">https://deemo.com/p/123xyz</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="button" class="btn btn-primary px-5 rounded-pill"
+                            data-bs-dismiss="modal">إغلاق</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/static/js/admin/payments_manage.js"></script>
+{% endblock %}

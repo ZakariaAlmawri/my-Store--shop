@@ -1,0 +1,179 @@
+{% extends "storefront/base.html" %}
+{% block title %}المفضلة — {{ request.state.store_settings.store_name or 'المتجر' }}{% endblock %}
+
+{% block styles %}
+<style>
+    .sf-wishlist {
+        padding: 2rem 0;
+    }
+
+    .sf-products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .sf-product-card {
+        background: var(--sf-card-bg);
+        border: 1px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+        overflow: hidden;
+        transition: var(--sf-transition);
+        position: relative;
+    }
+
+    .sf-product-card:hover {
+        border-color: var(--sf-primary);
+        box-shadow: var(--sf-shadow-md);
+        transform: translateY(-4px);
+    }
+
+    .sf-product-img-wrap {
+        aspect-ratio: 1;
+        overflow: hidden;
+    }
+
+    .sf-product-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .sf-product-body {
+        padding: .9rem 1rem 1rem;
+    }
+
+    .sf-product-name {
+        font-weight: 700;
+        font-size: .95rem;
+        margin-bottom: .3rem;
+    }
+
+    .sf-product-price {
+        font-weight: 800;
+        color: var(--sf-primary);
+        font-size: 1.05rem;
+        margin-bottom: .75rem;
+    }
+
+    .sf-product-actions {
+        display: flex;
+        gap: .5rem;
+    }
+
+    .sf-remove-btn {
+        background: none;
+        border: 1.5px solid var(--sf-border);
+        border-radius: var(--sf-radius-sm);
+        padding: .4rem .7rem;
+        color: var(--sf-text-muted);
+        cursor: pointer;
+        font-family: inherit;
+        font-size: .82rem;
+        transition: var(--sf-transition);
+    }
+
+    .sf-remove-btn:hover {
+        border-color: var(--sf-danger);
+        color: var(--sf-danger);
+    }
+
+    .sf-empty {
+        text-align: center;
+        padding: 4rem 1rem;
+        background: var(--sf-card-bg);
+        border: 1px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+    }
+
+    .sf-empty i {
+        font-size: 3.5rem;
+        color: #fca5a5;
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    @media (max-width: 640px) {
+        .sf-products-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: .75rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container sf-wishlist">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="sf-section-title mb-0"><i class="fas fa-heart me-2" style="color:var(--sf-danger);"></i>المفضلة</h1>
+        <a href="/account/dashboard" class="sf-btn-outline" style="font-size:.85rem;padding:.4rem .8rem;">
+            <i class="fas fa-arrow-right me-1"></i> لوحة التحكم
+        </a>
+    </div>
+
+    {% if products %}
+    <p style="color:var(--sf-text-muted);font-size:.9rem;margin-bottom:1.5rem;">{{ products|length }} منتج في المفضلة
+    </p>
+    <div class="sf-products-grid">
+        {% for product in products %}
+        <div class="sf-product-card" id="wishItem-{{ product.id }}">
+            <a href="/product/{{ product.slug }}" class="sf-product-img-wrap" style="display:block;">
+                {% if product.images %}
+                <img src="{{ product.images[0].image_url }}" alt="{{ product.name }}">
+                {% else %}
+                <div
+                    style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#f1f5f9;">
+                    <i class="fas fa-image fa-3x" style="color:#cbd5e1;"></i>
+                </div>
+                {% endif %}
+            </a>
+            <div class="sf-product-body">
+                <a href="/product/{{ product.slug }}" style="text-decoration:none;color:inherit;">
+                    <div class="sf-product-name">{{ product.name }}</div>
+                </a>
+                {% if product.variants %}
+                <div class="sf-product-price">{{ "%.2f"|format(product.variants[0].price) }} ر.س</div>
+                <div class="sf-product-actions">
+                    <button class="sf-btn-primary" style="flex:1;font-size:.85rem;padding:.45rem;"
+                        onclick="addToCart('{{ product.variants[0].id }}')">
+                        <i class="fas fa-cart-plus"></i> أضف للسلة
+                    </button>
+                    <button class="sf-remove-btn" onclick="removeWish('{{ product.id }}')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="sf-empty">
+        <i class="far fa-heart"></i>
+        <h4 style="margin-bottom:.5rem;">قائمة أمنياتك فارغة ♡</h4>
+        <p style="color:var(--sf-text-muted);margin-bottom:1.25rem;">تصفح منتجاتنا وأضف المنتجات التي تعجبك للمفضلة</p>
+        <a href="/shop" class="sf-btn-primary"><i class="fas fa-shopping-bag"></i> تسوق الآن</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function removeWish(productId) {
+        try {
+            await fetch(`/api/wishlist/${productId}`, { method: 'DELETE' });
+            const card = document.getElementById('wishItem-' + productId);
+            card.style.transition = 'all .3s ease';
+            card.style.opacity = '0';
+            card.style.transform = 'scale(.9)';
+            setTimeout(() => card.remove(), 300);
+            showToast('تمت الإزالة من المفضلة');
+            // If no items left, reload
+            setTimeout(() => {
+                if (!document.querySelector('.sf-product-card')) location.reload();
+            }, 400);
+        } catch (e) { showToast('حدث خطأ', 'error'); }
+    }
+</script>
+{% endblock %}

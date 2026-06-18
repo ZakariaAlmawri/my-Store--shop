@@ -1,0 +1,308 @@
+{% extends "base.html" %}
+
+{% block title %}صفحات الهبوط — المتجر الإلكتروني{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/landing-pages.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- ═══════════════════════  Page Header  ═══════════════════════ -->
+<div class="lp-page-header">
+    <h1>
+        <i class="fa-solid fa-file-lines" style="color: var(--lp-primary);"></i>
+        صفحات الهبوط
+    </h1>
+    <div class="lp-header-actions">
+        <button class="btn-lp-secondary" onclick="openUploadModal()">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            إضافة قالب مخصص
+        </button>
+        <a href="/store/landing-pages/create" class="btn-lp-primary">
+            <i class="fa-solid fa-plus"></i>
+            إنشاء صفحة هبوط
+        </a>
+    </div>
+</div>
+
+{% if pages|length == 0 %}
+<!-- ═══════════════════════  Empty State  ═══════════════════════ -->
+<div class="lp-empty-state">
+    <div class="lp-empty-hero">
+        <div class="lp-empty-content">
+            <h2>ابدأ بإنشاء صفحة هبوط احترافية</h2>
+            <p>صفحات الهبوط تساعدك في تسويق منتجاتك وعروضك بشكل فعّال. اختر من مجموعة قوالب جاهزة أو ابدأ من الصفر.</p>
+
+            <div class="lp-features-list">
+                <div class="feature-item">
+                    <span class="feature-icon"><i class="fa-solid fa-check"></i></span>
+                    <span>قوالب جاهزة واحترافية مع تصاميم متجاوبة</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon"><i class="fa-solid fa-check"></i></span>
+                    <span>ربط المنتجات مباشرة بصفحات الهبوط</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon"><i class="fa-solid fa-check"></i></span>
+                    <span>تحسين محركات البحث (SEO) مدمج</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon"><i class="fa-solid fa-check"></i></span>
+                    <span>تتبع الزيارات والأداء لكل صفحة</span>
+                </div>
+            </div>
+
+            <a href="/store/landing-pages/create" class="btn-create-lp">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                إنشاء أول صفحة
+            </a>
+        </div>
+
+        <div class="lp-phone-mockup">
+            <div class="phone-frame">
+                <div class="phone-notch"></div>
+                <div class="phone-screen">
+                    <div class="phone-screen-header">
+                        <span>Landing Page</span>
+                    </div>
+                    <div class="phone-stat-number">2,450</div>
+                    <div class="phone-stat-label">مشاهدة</div>
+                    <div class="phone-screen-stats">
+                        <div class="phone-stat-bar filled" style="width:80%"></div>
+                        <div class="phone-stat-bar" style="width:60%"></div>
+                        <div class="phone-stat-bar filled" style="width:90%"></div>
+                        <div class="phone-stat-bar" style="width:45%"></div>
+                    </div>
+                    <div class="phone-screen-chart">
+                        <div class="chart-bar"></div>
+                        <div class="chart-bar"></div>
+                        <div class="chart-bar"></div>
+                        <div class="chart-bar"></div>
+                        <div class="chart-bar"></div>
+                        <div class="chart-bar"></div>
+                        <div class="chart-bar"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="lp-empty-stats">
+        <div class="lp-empty-stat">
+            <div class="lp-empty-stat-icon">
+                <i class="fa-solid fa-palette"></i>
+            </div>
+            <div class="lp-empty-stat-text">
+                <strong>{{ templates_list|length }}</strong>
+                <span>قالب جاهز</span>
+            </div>
+        </div>
+        <div class="lp-empty-stat">
+            <div class="lp-empty-stat-icon">
+                <i class="fa-solid fa-bolt"></i>
+            </div>
+            <div class="lp-empty-stat-text">
+                <strong>3</strong>
+                <span>خطوات فقط</span>
+            </div>
+        </div>
+        <div class="lp-empty-stat">
+            <div class="lp-empty-stat-icon">
+                <i class="fa-solid fa-chart-line"></i>
+            </div>
+            <div class="lp-empty-stat-text">
+                <strong>SEO</strong>
+                <span>تحسين مدمج</span>
+            </div>
+        </div>
+        <div class="lp-empty-stat">
+            <div class="lp-empty-stat-icon">
+                <i class="fa-solid fa-mobile-screen"></i>
+            </div>
+            <div class="lp-empty-stat-text">
+                <strong>100%</strong>
+                <span>تصميم متجاوب</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- ═══════════════════════  Pages Grid  ═══════════════════════ -->
+<div class="lp-pages-grid" id="lpPagesGrid">
+    {% for page in pages %}
+    <div class="lp-page-card" data-page-id="{{ page.id }}">
+        <div class="lp-page-card-header">
+            <div>
+                <div class="lp-page-title">{{ page.title }}</div>
+                <div class="lp-page-slug">
+                    <a href="/store/p/{{ page.slug }}" target="_blank">mystore.com/store/p/{{ page.slug }}</a>
+                </div>
+            </div>
+            <span class="lp-status-badge {{ page.status.value if page.status.value is defined else page.status }}">
+                {% if page.status.value == 'published' or page.status == 'published' %}
+                منشورة
+                {% elif page.status.value == 'draft' or page.status == 'draft' %}
+                مسودة
+                {% else %}
+                مؤرشفة
+                {% endif %}
+            </span>
+        </div>
+
+        <div class="lp-page-card-body">
+            {% if page.template_name %}
+            <span><i class="fa-solid fa-palette"></i> {{ page.template_name }}</span>
+            {% endif %}
+            {% if page.product_name %}
+            <span><i class="fa-solid fa-box"></i> {{ page.product_name }}</span>
+            {% endif %}
+            <span><i class="fa-solid fa-eye"></i> {{ page.views_count }} مشاهدة</span>
+        </div>
+
+        <div class="lp-page-card-footer">
+            <a href="/store/landing-pages/create?edit={{ page.id }}" class="lp-card-action edit">
+                <i class="fa-solid fa-pen-to-square"></i> تعديل
+            </a>
+            {% if page.status.value == 'published' or page.status == 'published' %}
+            <a href="/store/p/{{ page.slug }}" target="_blank" class="lp-card-action view">
+                <i class="fa-solid fa-external-link-alt"></i> عرض
+            </a>
+            {% endif %}
+            <button class="lp-card-action delete" data-id="{{ page.id }}" data-title="{{ page.title }}"
+                onclick="deleteLandingPage(this.dataset.id, this.dataset.title)">
+                <i class="fa-solid fa-trash-alt"></i> حذف
+            </button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- ═══════════════════════  Upload Template Modal  ═══════════════════════ -->
+<div class="lp-modal-overlay" id="uploadModal">
+    <div class="lp-modal">
+        <div class="lp-modal-header">
+            <h3><i class="fa-solid fa-cloud-arrow-up me-2"></i> رفع قالب مخصص</h3>
+            <button class="lp-modal-close" onclick="closeUploadModal()">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+        <div class="lp-modal-body">
+            <div class="lp-modal-field">
+                <label>اسم القالب (عربي) <span style="color:#ef4444">*</span></label>
+                <input type="text" id="uploadNameAr" placeholder="مثال: قالب العروض الخاصة">
+            </div>
+            <div class="lp-modal-field">
+                <label>اسم القالب (English)</label>
+                <input type="text" id="uploadNameEn" placeholder="e.g. Special Offers Template">
+            </div>
+            <div class="lp-modal-field">
+                <label>ملف القالب (ZIP) <span style="color:#ef4444">*</span></label>
+                <div class="lp-dropzone" id="uploadDropzone" ondrop="handleDrop(event)"
+                    ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)"
+                    onclick="document.getElementById('uploadFileInput').click()">
+                    <div class="lp-dropzone-icon">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <p>اسحب ملف ZIP هنا أو <span class="browse-link">تصفح الملفات</span></p>
+                    <small>الحد الأقصى: 10 ميجابايت — صيغة ZIP فقط</small>
+                </div>
+                <input type="file" id="uploadFileInput" accept=".zip" style="display:none"
+                    onchange="handleFileSelect(event)">
+                <div id="uploadFileName" style="font-size:0.85rem; color:var(--lp-primary); margin-top:4px;"></div>
+            </div>
+        </div>
+        <div class="lp-modal-footer">
+            <button class="btn-lp-secondary" onclick="closeUploadModal()">إلغاء</button>
+            <button class="btn-lp-primary" onclick="uploadTemplate()">
+                <i class="fa-solid fa-upload"></i> رفع القالب
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="lp-toast" id="lpToast"></div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/landing-pages.js') }}"></script>
+<script>
+    // Index page functions
+    function openUploadModal() {
+        document.getElementById('uploadModal').classList.add('active');
+    }
+    function closeUploadModal() {
+        document.getElementById('uploadModal').classList.remove('active');
+    }
+
+    // Drop zone handlers
+    let selectedFile = null;
+    function handleDrop(e) {
+        e.preventDefault();
+        e.currentTarget.classList.remove('drag-over');
+        if (e.dataTransfer.files.length) {
+            selectedFile = e.dataTransfer.files[0];
+            document.getElementById('uploadFileName').textContent = selectedFile.name;
+        }
+    }
+    function handleDragOver(e) {
+        e.preventDefault();
+        e.currentTarget.classList.add('drag-over');
+    }
+    function handleDragLeave(e) {
+        e.currentTarget.classList.remove('drag-over');
+    }
+    function handleFileSelect(e) {
+        if (e.target.files.length) {
+            selectedFile = e.target.files[0];
+            document.getElementById('uploadFileName').textContent = selectedFile.name;
+        }
+    }
+
+    async function uploadTemplate() {
+        const nameAr = document.getElementById('uploadNameAr').value.trim();
+        if (!nameAr) { LPToast.show('يرجى كتابة اسم القالب', 'error'); return; }
+        if (!selectedFile) { LPToast.show('يرجى اختيار ملف ZIP', 'error'); return; }
+        if (!selectedFile.name.endsWith('.zip')) { LPToast.show('يجب أن يكون الملف بصيغة ZIP', 'error'); return; }
+
+        const fd = new FormData();
+        fd.append('name_ar', nameAr);
+        fd.append('name_en', document.getElementById('uploadNameEn').value.trim());
+        fd.append('file', selectedFile);
+
+        try {
+            const res = await fetch('/api/store/landing-themes/upload', { method: 'POST', body: fd });
+            const data = await res.json();
+            if (data.success) {
+                LPToast.show(data.message, 'success');
+                closeUploadModal();
+            } else {
+                LPToast.show(data.detail || 'حدث خطأ أثناء الرفع', 'error');
+            }
+        } catch (err) {
+            LPToast.show('خطأ في الاتصال بالسيرفر', 'error');
+        }
+    }
+
+    async function deleteLandingPage(id, title) {
+        if (!confirm(`هل أنت متأكد من حذف صفحة "${title}"؟`)) return;
+        try {
+            const res = await fetch(`/api/store/landing-pages/${id}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.success) {
+                LPToast.show('تم حذف الصفحة بنجاح', 'success');
+                document.querySelector(`[data-page-id="${id}"]`)?.remove();
+                // If no pages left, reload to show empty state
+                if (!document.querySelectorAll('.lp-page-card').length) {
+                    setTimeout(() => location.reload(), 800);
+                }
+            }
+        } catch (err) {
+            LPToast.show('خطأ في حذف الصفحة', 'error');
+        }
+    }
+</script>
+{% endblock %}

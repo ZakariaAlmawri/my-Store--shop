@@ -1,0 +1,332 @@
+/* Store Identity Layout */
+.identity-container {
+    display: flex;
+    gap: 2rem;
+    align-items: flex-start;
+    position: relative;
+    padding-bottom: 5rem;
+    /* Space for sticky save bar */
+}
+
+/* Right Side: Settings Form */
+.identity-settings {
+    flex: 1;
+    min_width: 0;
+    /* Prevent flex overflow */
+}
+
+.settings-section {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.settings-section h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.form-group {
+    margin-bottom: 1.25rem;
+}
+
+.form-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #475569;
+    margin-bottom: 0.5rem;
+}
+
+.form-hint {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    margin-top: 0.25rem;
+}
+
+/* Stick Save Bar */
+.save-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    /* Adjust based on sidebar width if needed, or use main content width */
+    right: 0;
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 1rem;
+    z-index: 100;
+    box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+/* Left Side: Live Phone Preview */
+.identity-preview {
+    width: 380px;
+    position: sticky;
+    top: 2rem;
+    flex-shrink: 0;
+}
+
+.phone-mockup {
+    background: #fff;
+    border: 8px solid #1e293b;
+    border-radius: 36px;
+    height: 750px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.phone-mockup::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 150px;
+    height: 24px;
+    background: #1e293b;
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+    z-index: 20;
+}
+
+.phone-screen {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    background: #f8fafc;
+    scrollbar-width: none;
+    /* Firefox */
+}
+
+.phone-screen::-webkit-scrollbar {
+    display: none;
+}
+
+/* Phone Screen Components */
+.phone-header {
+    background: var(--primary-color, #4f46e5);
+    color: #fff;
+    padding: 3rem 1rem 1rem;
+    text-align: center;
+}
+
+.phone-logo {
+    max-height: 40px;
+    max-width: 120px;
+    object-fit: contain;
+}
+
+.phone-nav {
+    display: flex;
+    padding: 0.75rem 1rem;
+    gap: 1rem;
+    overflow-x: auto;
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.phone-nav-item {
+    font-size: 0.75rem;
+    white-space: nowrap;
+    color: #64748b;
+}
+
+.phone-nav-item.active {
+    color: var(--primary-color, #4f46e5);
+    font-weight: 600;
+}
+
+.phone-hero {
+    height: 120px;
+    background: #e2e8f0;
+    margin: 1rem;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    font-size: 0.75rem;
+}
+
+.phone-products {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    padding: 0 1rem;
+}
+
+.phone-product-card {
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.phone-product-img {
+    height: 100px;
+    background: #f1f5f9;
+}
+
+.phone-product-info {
+    padding: 0.5rem;
+}
+
+.phone-footer {
+    background: #1e293b;
+    color: #94a3b8;
+    padding: 2rem 1rem;
+    margin-top: 2rem;
+    text-align: center;
+    font-size: 0.7rem;
+}
+
+.phone-social-icons {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.phone-social-icon {
+    width: 24px;
+    height: 24px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+}
+
+/* Color Picker Widget */
+.color-picker-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.color-preview-box {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.color-input-hidden {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.color-text-input {
+    width: 120px;
+    font-family: monospace;
+}
+
+/* Image Upload Widget */
+.upload-zone {
+    border: 2px dashed #cbd5e1;
+    border-radius: 8px;
+    padding: 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #f8fafc;
+    position: relative;
+    overflow: hidden;
+}
+
+.upload-zone:hover {
+    border-color: var(--primary-color, #4f46e5);
+    background: #eff6ff;
+}
+
+.upload-check {
+    display: none;
+}
+
+.upload-preview {
+    display: none;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: #fff;
+    padding: 0.5rem;
+}
+
+.upload-zone.has-file .upload-preview {
+    display: block;
+}
+
+.upload-zone.has-file .upload-placeholder {
+    opacity: 0;
+}
+
+.upload-actions {
+    position: absolute;
+    bottom: 0.5rem;
+    right: 0.5rem;
+    display: none;
+    gap: 0.5rem;
+}
+
+.upload-zone.has-file:hover .upload-actions {
+    display: flex;
+}
+
+.icon-btn-sm {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ef4444;
+    cursor: pointer;
+    border: 1px solid #e2e8f0;
+}
+
+/* Social Inputs */
+.social-input-group {
+    position: relative;
+}
+
+.social-icon-addon {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64748b;
+    pointer-events: none;
+}
+
+.social-input-group input {
+    padding-right: 2.75rem;
+    text-align: left;
+    direction: ltr;
+}

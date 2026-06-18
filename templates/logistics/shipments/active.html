@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}المركز التشغيلي للشحنات{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/shipments.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="content-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="fa-solid fa-truck-fast text-primary me-2"></i>المركز التشغيلي للشحنات</h1>
+        <p class="text-muted mb-0">إدارة وتتبع الشحنات النشطة في الوقت الفعلي</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-light rounded-pill" onclick="loadActiveShipments()">
+            <i class="fa-solid fa-rotate-right me-1"></i> تحديث
+        </button>
+        <button class="btn btn-primary rounded-pill" onclick="exportExcel()">
+            <i class="fa-solid fa-file-excel me-1"></i> تصدير إكسل
+        </button>
+    </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4 mt-2">
+    <div class="col-md-5ths col-sm-6">
+        <div class="kpi-card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted mb-1 font-size-13">إجمالي النشط</h6>
+                    <h3 class="mb-0 fw-bold" id="kpi-total">0</h3>
+                </div>
+                <div class="kpi-icon icon-primary"><i class="fa-solid fa-box-open"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5ths col-sm-6">
+        <div class="kpi-card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted mb-1 font-size-13">في المستودع</h6>
+                    <h3 class="mb-0 fw-bold" id="kpi-warehouse">0</h3>
+                </div>
+                <div class="kpi-icon icon-info"><i class="fa-solid fa-warehouse"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5ths col-sm-6">
+        <div class="kpi-card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted mb-1 font-size-13">خرج للتوصيل</h6>
+                    <h3 class="mb-0 fw-bold" id="kpi-out">0</h3>
+                </div>
+                <div class="kpi-icon icon-primary"><i class="fa-solid fa-truck"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5ths col-sm-6">
+        <div class="kpi-card p-3 border border-danger border-opacity-25" style="background:#fffcfc">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-danger mb-1 font-size-13">متأخر</h6>
+                    <h3 class="mb-0 fw-bold text-danger" id="kpi-delayed">0</h3>
+                </div>
+                <div class="kpi-icon icon-danger"><i class="fa-solid fa-clock"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5ths col-sm-6">
+        <div class="kpi-card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted mb-1 font-size-13">فشل التوصيل</h6>
+                    <h3 class="mb-0 fw-bold" id="kpi-failed">0</h3>
+                </div>
+                <div class="kpi-icon icon-warning"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters & Actions -->
+<div class="card card-custom mb-3">
+    <div class="card-body p-3">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-3">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="fa-solid fa-search text-muted"></i></span>
+                    <input type="text" class="form-control" id="searchShipment"
+                        placeholder="بحث برقم التتبع، الطلب، اسم العميل..." oninput="filterTable()">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" id="filterStatus" onchange="filterTable()">
+                    <option value="">جميع الحالات</option>
+                    <option value="pending">قيد الانتظار</option>
+                    <option value="in_warehouse">في المستودع</option>
+                    <option value="out_for_delivery">خرج للتوصيل</option>
+                    <option value="delivery_attempt">محاولة توصيل فاشلة</option>
+                    <option value="delayed">متأخر</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" id="filterCompany" onchange="filterTable()">
+                    <option value="">جميع الشركات</option>
+                </select>
+            </div>
+            <div class="col-md-auto ms-auto d-flex gap-2">
+                <button class="btn btn-outline-primary btn-sm rounded-pill" id="btnBulkAssign" disabled
+                    data-bs-toggle="modal" data-bs-target="#assignDriverModal">
+                    <i class="fa-solid fa-user-plus"></i> تعيين سائق (<span id="selectedCount">0</span>)
+                </button>
+                <button class="btn btn-outline-dark btn-sm rounded-pill" id="btnBulkPrint" disabled>
+                    <i class="fa-solid fa-print"></i> طباعة بوليصة
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Table -->
+<div class="card card-custom">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover shipments-table mb-0" id="activeTable">
+                <thead class="bg-light">
+                    <tr>
+                        <th style="width: 40px"><input type="checkbox" class="form-check-input" id="selectAll"
+                                onchange="toggleSelectAll()"></th>
+                        <th>رقم التتبع / الطلب</th>
+                        <th>العميل</th>
+                        <th>شركة / طريقة الشحن</th>
+                        <th>الوجهة</th>
+                        <th>السائق المعين</th>
+                        <th>الحالة</th>
+                        <th>آخر تحديث</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="shipmentsList">
+                    <tr>
+                        <td colspan="9" class="text-center py-5">
+                            <div class="spinner-border text-primary"></div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Slide-in Drawer: Shipment Details -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="shipment-drawer" id="shipmentDrawer">
+    <div class="drawer-header">
+        <div>
+            <h5 class="mb-0 fw-bold" id="drawerTitle">تفاصيل الشحنة</h5>
+            <div id="drawerSubtitle" class="text-muted small"></div>
+        </div>
+        <button class="btn btn-light rounded-circle" onclick="closeDrawer()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="drawer-body" id="drawerBody">
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary"></div>
+        </div>
+    </div>
+    <div class="p-3 bg-light border-top d-flex justify-content-between gap-2">
+        <button class="btn btn-outline-danger w-50 rounded-pill" id="btnReturnShipment">إرجاع الشحنة</button>
+        <button class="btn btn-primary w-50 rounded-pill" id="btnUpdateStatus">تحديث الحالة</button>
+    </div>
+</div>
+
+<!-- Assign Driver Modal -->
+<div class="modal fade" id="assignDriverModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h5 class="modal-title fw-bold">إسناد الشحنات لسائق</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted mb-3">سيتم تعيين <span id="assignCount" class="fw-bold"></span> شحنة للسائق المحدد.
+                </p>
+                <select class="form-select mb-3" id="driverSelect">
+                    <option value="">-- اختر سائقاً --</option>
+                    <!-- Populated by JS -->
+                </select>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="notifyDriver" checked>
+                    <label class="form-check-label">إرسال إشعار للسائق (تطبيق المندوبين)</label>
+                </div>
+            </div>
+            <div class="modal-footer border-top-0 pt-0">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-primary rounded-pill px-4" onclick="confirmBulkAssign()">تأكيد
+                    وإسناد</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/shipments_active.js') }}"></script>
+<style>
+    .col-md-5ths {
+        width: 20%;
+        padding: 0.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .col-md-5ths {
+            width: 50%;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .col-md-5ths {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}

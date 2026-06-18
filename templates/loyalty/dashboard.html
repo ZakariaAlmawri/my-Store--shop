@@ -1,0 +1,948 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* ===== حصاد Design System ===== */
+    :root {
+        --hasad-primary: #7c3aed;
+        --hasad-primary-light: #a78bfa;
+        --hasad-primary-dark: #5b21b6;
+        --hasad-accent: #10b981;
+        --hasad-accent-light: #34d399;
+        --hasad-amber: #f59e0b;
+        --hasad-rose: #f43f5e;
+        --hasad-surface: #faf5ff;
+        --hasad-gradient: linear-gradient(135deg, #7c3aed 0%, #a855f7 50%, #c084fc 100%);
+        --hasad-gradient-emerald: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    }
+
+    /* Hero Banner */
+    .hasad-hero {
+        background: var(--hasad-gradient);
+        border-radius: 20px;
+        padding: 2.5rem 2rem;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+
+    .hasad-hero::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+
+    .hasad-hero::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: 10%;
+        width: 250px;
+        height: 250px;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+
+    .hasad-hero h1 {
+        font-weight: 900;
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .hasad-hero p {
+        opacity: 0.85;
+        font-size: 1rem;
+        margin: 0;
+    }
+
+    .hasad-badge {
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        border-radius: 50px;
+        padding: 6px 16px;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .hasad-badge.active {
+        background: rgba(16, 185, 129, 0.3);
+    }
+
+    .hasad-badge.inactive {
+        background: rgba(244, 63, 94, 0.3);
+    }
+
+    /* Tab Navigation */
+    .hasad-tabs {
+        display: flex;
+        gap: 4px;
+        background: #f3f0ff;
+        border-radius: 14px;
+        padding: 5px;
+        margin-bottom: 2rem;
+    }
+
+    .hasad-tab {
+        flex: 1;
+        text-align: center;
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        color: #6b7280;
+        background: transparent;
+        border: none;
+    }
+
+    .hasad-tab:hover {
+        color: var(--hasad-primary);
+        background: rgba(124, 58, 237, 0.05);
+    }
+
+    .hasad-tab.active {
+        background: white;
+        color: var(--hasad-primary);
+        box-shadow: 0 2px 8px rgba(124, 58, 237, 0.15);
+    }
+
+    .hasad-tab i {
+        margin-left: 8px;
+    }
+
+    /* Tab Content */
+    .tab-pane {
+        display: none;
+    }
+
+    .tab-pane.active {
+        display: block;
+        animation: fadeSlideIn 0.4s ease;
+    }
+
+    @keyframes fadeSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Stat Cards */
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        border: 1px solid #f0e8ff;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 32px rgba(124, 58, 237, 0.1);
+    }
+
+    .stat-card .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        margin-bottom: 1rem;
+    }
+
+    .stat-card .stat-value {
+        font-size: 1.8rem;
+        font-weight: 900;
+        color: #1a202c;
+        line-height: 1;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-card .stat-label {
+        font-size: 0.85rem;
+        color: #9ca3af;
+        font-weight: 500;
+    }
+
+    .stat-icon.purple {
+        background: #f3e8ff;
+        color: var(--hasad-primary);
+    }
+
+    .stat-icon.green {
+        background: #d1fae5;
+        color: var(--hasad-accent);
+    }
+
+    .stat-icon.amber {
+        background: #fef3c7;
+        color: var(--hasad-amber);
+    }
+
+    .stat-icon.rose {
+        background: #ffe4e6;
+        color: var(--hasad-rose);
+    }
+
+    /* Chart Card */
+    .chart-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        border: 1px solid #f0e8ff;
+    }
+
+    .chart-card h5 {
+        font-weight: 800;
+        color: #1a202c;
+    }
+
+    /* Leaderboard */
+    .leaderboard-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        border: 1px solid #f0e8ff;
+    }
+
+    .leaderboard-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #f5f3ff;
+    }
+
+    .leaderboard-item:last-child {
+        border-bottom: none;
+    }
+
+    .leaderboard-rank {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 0.85rem;
+    }
+
+    .rank-1 {
+        background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        color: white;
+    }
+
+    .rank-2 {
+        background: linear-gradient(135deg, #9ca3af, #6b7280);
+        color: white;
+    }
+
+    .rank-3 {
+        background: linear-gradient(135deg, #d97706, #b45309);
+        color: white;
+    }
+
+    .rank-default {
+        background: #f3f0ff;
+        color: var(--hasad-primary);
+    }
+
+    .leaderboard-name {
+        font-weight: 600;
+        color: #1a202c;
+        font-size: 0.95rem;
+    }
+
+    .leaderboard-points {
+        font-weight: 700;
+        color: var(--hasad-primary);
+        font-size: 0.85rem;
+    }
+
+    /* ===== Rules Engine ===== */
+    .rules-section {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        border: 1px solid #f0e8ff;
+        margin-bottom: 1.5rem;
+    }
+
+    .rules-section h5 {
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 1.5rem;
+    }
+
+    .section-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .section-badge.indigo {
+        background: #f3e8ff;
+        color: var(--hasad-primary);
+    }
+
+    .section-badge.emerald {
+        background: #d1fae5;
+        color: #059669;
+    }
+
+    /* Simulator Box */
+    .simulator-box {
+        background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+        border: 2px dashed var(--hasad-primary-light);
+        border-radius: 16px;
+        padding: 1.5rem 2rem;
+        text-align: center;
+        transition: all 0.3s;
+    }
+
+    .simulator-box:hover {
+        border-style: solid;
+    }
+
+    .simulator-value {
+        font-size: 2.5rem;
+        font-weight: 900;
+        color: var(--hasad-primary);
+        line-height: 1;
+    }
+
+    .simulator-label {
+        font-size: 0.9rem;
+        color: #6b7280;
+        margin-top: 0.5rem;
+    }
+
+    .sim-input {
+        width: 100px;
+        text-align: center;
+        font-size: 1.3rem;
+        font-weight: 800;
+        border: 2px solid var(--hasad-primary-light);
+        border-radius: 10px;
+        padding: 6px;
+        color: var(--hasad-primary);
+        background: white;
+        display: inline-block;
+    }
+
+    .sim-input:focus {
+        outline: none;
+        border-color: var(--hasad-primary);
+    }
+
+    /* Channel Cards */
+    .channel-card {
+        background: #f9fafb;
+        border: 2px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 1.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .channel-card:hover {
+        border-color: var(--hasad-primary-light);
+    }
+
+    .channel-card.active {
+        background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+        border-color: var(--hasad-primary);
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1), 0 8px 24px rgba(124, 58, 237, 0.12);
+    }
+
+    .channel-card .channel-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        margin: 0 auto 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        background: white;
+        color: #9ca3af;
+        transition: all 0.3s;
+    }
+
+    .channel-card.active .channel-icon {
+        background: var(--hasad-primary);
+        color: white;
+        box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+    }
+
+    .channel-card .channel-name {
+        font-weight: 700;
+        color: #374151;
+        font-size: 0.95rem;
+    }
+
+    .channel-card .channel-status {
+        font-size: 0.8rem;
+        margin-top: 4px;
+        color: #9ca3af;
+    }
+
+    .channel-card.active .channel-status {
+        color: var(--hasad-accent);
+    }
+
+    /* Redemption Visual */
+    .redemption-equation {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1.5rem;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+        border-radius: 16px;
+        margin-bottom: 1.5rem;
+    }
+
+    .eq-item {
+        text-align: center;
+    }
+
+    .eq-item .eq-value {
+        font-size: 2rem;
+        font-weight: 900;
+    }
+
+    .eq-item .eq-label {
+        font-size: 0.8rem;
+        color: #6b7280;
+    }
+
+    .eq-arrow {
+        font-size: 1.5rem;
+        color: var(--hasad-accent);
+    }
+
+    /* Rules Table */
+    .rules-table {
+        width: 100%;
+        border-spacing: 0 8px;
+    }
+
+    .rules-table th {
+        text-align: right;
+        padding: 8px 16px;
+        color: #9ca3af;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+
+    .rules-table td {
+        padding: 14px 16px;
+        background: #fafafa;
+        font-weight: 500;
+    }
+
+    .rules-table tr td:first-child {
+        border-radius: 0 10px 10px 0;
+    }
+
+    .rules-table tr td:last-child {
+        border-radius: 10px 0 0 10px;
+    }
+
+    /* Expiry Chips */
+    .expiry-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 20px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        border: 2px solid #e5e7eb;
+        background: white;
+        cursor: pointer;
+        transition: all 0.2s;
+        color: #6b7280;
+    }
+
+    .expiry-chip:hover {
+        border-color: var(--hasad-primary-light);
+        color: var(--hasad-primary);
+    }
+
+    .expiry-chip.active {
+        background: var(--hasad-primary);
+        border-color: var(--hasad-primary);
+        color: white;
+    }
+
+    /* Content Editor */
+    .content-editor {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        border: 1px solid #f0e8ff;
+    }
+
+    .content-textarea {
+        width: 100%;
+        min-height: 250px;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 1rem;
+        font-size: 0.95rem;
+        resize: vertical;
+        transition: border-color 0.2s;
+        line-height: 1.8;
+    }
+
+    .content-textarea:focus {
+        outline: none;
+        border-color: var(--hasad-primary-light);
+    }
+
+    /* Save Button */
+    .btn-hasad {
+        background: var(--hasad-gradient);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 32px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        transition: all 0.3s;
+        box-shadow: 0 4px 16px rgba(124, 58, 237, 0.2);
+    }
+
+    .btn-hasad:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 28px rgba(124, 58, 237, 0.3);
+        color: white;
+    }
+
+    /* Toggle Switch */
+    .program-toggle {
+        position: relative;
+        width: 52px;
+        height: 28px;
+        appearance: none;
+        background: #d1d5db;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s;
+        border: none;
+    }
+
+    .program-toggle:checked {
+        background: var(--hasad-accent);
+    }
+
+    .program-toggle::before {
+        content: '';
+        position: absolute;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: white;
+        top: 3px;
+        left: 3px;
+        transition: all 0.3s;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .program-toggle:checked::before {
+        left: 27px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .hasad-tabs {
+            flex-direction: column;
+        }
+
+        .channel-card {
+            margin-bottom: 1rem;
+        }
+    }
+</style>
+
+<div class="container-xl py-4">
+
+    <!-- ===== Hero Banner ===== -->
+    <div class="hasad-hero">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3"
+            style="position:relative; z-index:1;">
+            <div>
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <h1><i class="fa-solid fa-gem me-2"></i>حصاد</h1>
+                    <span class="hasad-badge {{ 'active' if config.is_active else 'inactive' }}" id="statusBadge">
+                        <i class="fa-solid {{ 'fa-circle-check' if config.is_active else 'fa-circle-xmark' }}"></i>
+                        <span id="statusText">{{ 'مفعّل' if config.is_active else 'معطّل' }}</span>
+                    </span>
+                </div>
+                <p>نظام المكافآت الذكي — حوّل كل عملية شراء إلى ولاء دائم</p>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-white-50 small">تفعيل البرنامج</span>
+                <input type="checkbox" class="program-toggle" id="programToggle" {{ 'checked' if config.is_active
+                    else '' }} onchange="toggleProgram(this.checked)">
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Tab Navigation ===== -->
+    <div class="hasad-tabs" role="tablist">
+        <button class="hasad-tab active" onclick="switchTab('stats')" data-tab="stats">
+            <i class="fa-solid fa-chart-line"></i> الإحصائيات
+        </button>
+        <button class="hasad-tab" onclick="switchTab('rules')" data-tab="rules">
+            <i class="fa-solid fa-cogs"></i> محرك القواعد
+        </button>
+        <button class="hasad-tab" onclick="switchTab('content')" data-tab="content">
+            <i class="fa-solid fa-file-lines"></i> المحتوى
+        </button>
+    </div>
+
+    <!-- ================================================================ -->
+    <!--  TAB 1: الإحصائيات (Statistics)                                      -->
+    <!-- ================================================================ -->
+    <div class="tab-pane active" id="tab-stats">
+
+        <!-- Stat Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon purple"><i class="fa-solid fa-users"></i></div>
+                    <div class="stat-value" id="statMembers">—</div>
+                    <div class="stat-label">عدد الأعضاء</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon green"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                    <div class="stat-value" id="statEarnedToday">—</div>
+                    <div class="stat-label">النقاط المكتسبة اليوم</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon amber"><i class="fa-solid fa-gift"></i></div>
+                    <div class="stat-value" id="statRedeemed">—</div>
+                    <div class="stat-label">إجمالي النقاط المستبدلة</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon rose"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                    <div class="stat-value" id="statSavings">—</div>
+                    <div class="stat-label">التوفير المُقدَّم للعملاء</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart + Leaderboard -->
+        <div class="row g-3">
+            <div class="col-lg-8">
+                <div class="chart-card">
+                    <h5 class="mb-3"><i class="fa-solid fa-chart-area me-2" style="color: var(--hasad-primary)"></i>حركة
+                        النقاط</h5>
+                    <canvas id="pointsChart" height="110"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="leaderboard-card h-100">
+                    <h5 class="fw-bold mb-3"><i class="fa-solid fa-trophy me-2"
+                            style="color: var(--hasad-amber)"></i>أكثر العملاء نشاطاً</h5>
+                    <div id="leaderboardList">
+                        <div class="text-center text-muted py-4">
+                            <i class="fa-solid fa-spinner fa-spin"></i> جاري التحميل...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!--  TAB 2: محرك القواعد (Rules Engine)                                   -->
+    <!-- ================================================================ -->
+    <div class="tab-pane" id="tab-rules">
+
+        <!-- A) Earning Configuration -->
+        <div class="rules-section">
+            <h5>
+                <span class="section-badge indigo"><i class="fa-solid fa-coins"></i> الكسب</span>
+                كيف يكسب العميل النقاط؟
+            </h5>
+
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-5">
+                    <label class="form-label fw-bold mb-3">معادلة كسب النقاط</label>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <span class="fw-bold text-muted">كل</span>
+                        <div class="input-group" style="max-width: 180px;">
+                            <input type="number" class="form-control text-center fw-bold" style="font-size:1.2rem"
+                                value="1" disabled>
+                            <span class="input-group-text bg-white fw-bold">ر.س</span>
+                        </div>
+                        <span class="fw-bold text-muted">=</span>
+                        <div class="input-group" style="max-width: 180px;">
+                            <input type="number" class="form-control text-center fw-bold" style="font-size:1.2rem"
+                                id="pointsPerRiyalInput" value="{{ config.points_per_riyal }}" min="0.1" step="0.1"
+                                oninput="updateSimulator()">
+                            <span class="input-group-text bg-white fw-bold">نقطة</span>
+                        </div>
+                    </div>
+                    <input type="range" class="form-range" id="pointsSlider" min="0.1" max="10" step="0.1"
+                        value="{{ config.points_per_riyal }}" oninput="syncSlider(this.value)">
+                </div>
+
+                <div class="col-lg-2 text-center d-none d-lg-block">
+                    <i class="fa-solid fa-arrow-left-long fa-2x" style="color: var(--hasad-primary-light)"></i>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="simulator-box">
+                        <div class="mb-2" style="font-size:0.9rem; color: #6b7280;">
+                            <i class="fa-solid fa-flask me-1"></i> محاكاة حية
+                        </div>
+                        <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap">
+                            <div>
+                                <div style="font-size:0.8rem; color: #9ca3af; margin-bottom: 4px;">إذا اشترى العميل بـ
+                                </div>
+                                <input type="number" class="sim-input" id="simAmount" value="100"
+                                    oninput="updateSimulator()">
+                                <div style="font-size:0.75rem; color: #9ca3af;">ريال</div>
+                            </div>
+                            <div>
+                                <i class="fa-solid fa-arrow-left fa-lg" style="color: var(--hasad-primary)"></i>
+                            </div>
+                            <div>
+                                <div style="font-size:0.8rem; color: #9ca3af; margin-bottom: 4px;">يحصل فوراً على</div>
+                                <div class="simulator-value" id="simResult">{{ config.points_per_riyal * 100 }}</div>
+                                <div style="font-size:0.75rem; color: #9ca3af;">نقطة</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Channel Cards -->
+        <div class="rules-section">
+            <h5>
+                <span class="section-badge indigo"><i class="fa-solid fa-store"></i> القنوات</span>
+                أين يمكن كسب النقاط؟
+            </h5>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="channel-card {{ 'active' if config.earning_channels.get('web', False) else '' }}"
+                        onclick="toggleChannel(this, 'web')" data-channel="web">
+                        <div class="channel-icon"><i class="fa-solid fa-globe"></i></div>
+                        <div class="channel-name">المتجر الإلكتروني</div>
+                        <div class="channel-status">
+                            {{ '✓ مفعّل' if config.earning_channels.get('web', False) else 'معطّل' }}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="channel-card {{ 'active' if config.earning_channels.get('app', False) else '' }}"
+                        onclick="toggleChannel(this, 'app')" data-channel="app">
+                        <div class="channel-icon"><i class="fa-solid fa-mobile-screen"></i></div>
+                        <div class="channel-name">تطبيق الجوال</div>
+                        <div class="channel-status">
+                            {{ '✓ مفعّل' if config.earning_channels.get('app', False) else 'معطّل' }}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="channel-card {{ 'active' if config.earning_channels.get('pos', False) else '' }}"
+                        onclick="toggleChannel(this, 'pos')" data-channel="pos">
+                        <div class="channel-icon"><i class="fa-solid fa-cash-register"></i></div>
+                        <div class="channel-name">نظام الكاشير (POS)</div>
+                        <div class="channel-status">
+                            {{ '✓ مفعّل' if config.earning_channels.get('pos', False) else 'معطّل' }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- B) Redemption Configuration -->
+        <div class="rules-section">
+            <h5>
+                <span class="section-badge emerald"><i class="fa-solid fa-gift"></i> الاستبدال</span>
+                كيف يستبدل العميل نقاطه؟
+            </h5>
+
+            <!-- Min points -->
+            <div class="mb-4">
+                <label class="form-label fw-bold">الحد الأدنى للاستبدال</label>
+                <div class="input-group" style="max-width: 250px;">
+                    <input type="number" class="form-control fw-bold text-center" id="minRedemptionInput"
+                        value="{{ config.redemption_min_points }}" min="0">
+                    <span class="input-group-text bg-white">نقطة</span>
+                </div>
+            </div>
+
+            <!-- Rules Table -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold m-0">قواعد الاستبدال</h6>
+                <button class="btn btn-sm btn-hasad" onclick="showAddRuleForm()">
+                    <i class="fa-solid fa-plus me-1"></i> إضافة قاعدة
+                </button>
+            </div>
+
+            <!-- Add Rule Form (hidden) -->
+            <div id="addRuleForm" style="display:none" class="p-3 mb-3 rounded-3 border" style="background: #fafafa;">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">الاسم</label>
+                        <input type="text" class="form-control" id="newRuleName" placeholder="مثال: مكافأة ذهبية">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-bold">النقاط المطلوبة</label>
+                        <input type="number" class="form-control" id="newRulePoints" placeholder="1000" min="1">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-bold">قيمة الخصم</label>
+                        <input type="number" class="form-control" id="newRuleValue" placeholder="50" min="1">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-bold">نوع الخصم</label>
+                        <select class="form-select" id="newRuleType">
+                            <option value="fixed_amount">مبلغ ثابت (ر.س)</option>
+                            <option value="percentage">نسبة مئوية (%)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-hasad btn-sm w-100" onclick="createRule()">
+                            <i class="fa-solid fa-check me-1"></i> حفظ
+                        </button>
+                        <button class="btn btn-light btn-sm w-100 mt-1" onclick="hideAddRuleForm()">إلغاء</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="rulesTableContainer">
+                <div class="text-center text-muted py-3">
+                    <i class="fa-solid fa-spinner fa-spin"></i> جاري التحميل...
+                </div>
+            </div>
+        </div>
+
+        <!-- Expiry Settings -->
+        <div class="rules-section">
+            <h5>
+                <span class="section-badge indigo"><i class="fa-solid fa-hourglass-half"></i> الصلاحية</span>
+                مدة صلاحية النقاط
+            </h5>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <button class="expiry-chip" data-days="180" onclick="setExpiry(180, this)">
+                    <i class="fa-solid fa-calendar"></i> 6 أشهر
+                </button>
+                <button class="expiry-chip" data-days="365" onclick="setExpiry(365, this)">
+                    <i class="fa-solid fa-calendar"></i> سنة
+                </button>
+                <button class="expiry-chip" data-days="730" onclick="setExpiry(730, this)">
+                    <i class="fa-solid fa-calendar"></i> سنتين
+                </button>
+                <button class="expiry-chip" data-days="0" onclick="setExpiry(0, this)">
+                    <i class="fa-solid fa-infinity"></i> مدى الحياة
+                </button>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <label class="form-label fw-bold mb-0">أو حدد عدد الأيام:</label>
+                <input type="number" class="form-control" id="expiryDaysInput"
+                    value="{{ config.points_expiry_days or 0 }}" min="0" style="max-width: 120px;"
+                    onchange="customExpiry(this.value)">
+                <span class="text-muted">يوم</span>
+            </div>
+        </div>
+
+        <!-- Save Rules Button -->
+        <div class="text-end mb-5">
+            <button class="btn btn-hasad btn-lg px-5" onclick="saveAllSettings()">
+                <i class="fa-solid fa-floppy-disk me-2"></i> حفظ جميع الإعدادات
+            </button>
+        </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!--  TAB 3: المحتوى (Content)                                           -->
+    <!-- ================================================================ -->
+    <div class="tab-pane" id="tab-content">
+        <div class="content-editor mb-4">
+            <h5 class="fw-bold mb-4"><i class="fa-solid fa-heading me-2" style="color: var(--hasad-primary)"></i>عنوان
+                البرنامج</h5>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">العنوان (العربية)</label>
+                    <input type="text" class="form-control" id="contentTitleAr"
+                        value="{{ config.content_title_ar or '' }}" placeholder="برنامج حصاد للمكافآت">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">العنوان (الإنجليزية)</label>
+                    <input type="text" class="form-control" id="contentTitleEn"
+                        value="{{ config.content_title_en or '' }}" placeholder="Hasad Rewards Program">
+                </div>
+            </div>
+        </div>
+
+        <div class="content-editor mb-4">
+            <h5 class="fw-bold mb-4"><i class="fa-solid fa-file-pen me-2" style="color: var(--hasad-primary)"></i>شروط
+                وأحكام البرنامج (تظهر للعميل)</h5>
+
+            <div class="mb-4">
+                <label class="form-label fw-bold">المحتوى العربي</label>
+                <textarea class="content-textarea" id="contentBodyAr"
+                    placeholder="اكتب هنا شروط وأحكام برنامج المكافآت باللغة العربية...">{{ config.content_body_ar or '' }}</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">المحتوى الإنجليزي</label>
+                <textarea class="content-textarea" id="contentBodyEn"
+                    placeholder="Write the terms and conditions here in English...">{{ config.content_body_en or '' }}</textarea>
+            </div>
+        </div>
+
+        <div class="text-end mb-5">
+            <button class="btn btn-hasad btn-lg px-5" onclick="saveContent()">
+                <i class="fa-solid fa-floppy-disk me-2"></i> حفظ المحتوى
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="/static/js/loyalty/dashboard.js"></script>
+{% endblock %}

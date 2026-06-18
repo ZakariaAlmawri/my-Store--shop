@@ -1,0 +1,573 @@
+{% extends "storefront/base.html" %}
+
+{% block title %}{{ product.name }} — {{ request.state.store_settings.store_name or 'المتجر' }}{% endblock %}
+{% block meta_description %}{{ product.description|striptags|truncate(160) if product.description else product.name }}{%
+endblock %}
+
+{% block styles %}
+<style>
+    .sf-detail {
+        padding: 2rem 0;
+    }
+
+    .sf-detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2.5rem;
+        align-items: start;
+    }
+
+    .sf-gallery {
+        position: sticky;
+        top: 80px;
+    }
+
+    .sf-gallery-main {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: contain;
+        border: 1.5px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+        background: #fff;
+        margin-bottom: .75rem;
+        cursor: zoom-in;
+        transition: transform .3s;
+    }
+
+    .sf-gallery-thumbs {
+        display: flex;
+        gap: .5rem;
+        overflow-x: auto;
+    }
+
+    .sf-gallery-thumbs img {
+        width: 72px;
+        height: 72px;
+        object-fit: cover;
+        border: 2px solid var(--sf-border);
+        border-radius: var(--sf-radius-sm);
+        cursor: pointer;
+        transition: var(--sf-transition);
+    }
+
+    .sf-gallery-thumbs img:hover,
+    .sf-gallery-thumbs img.active {
+        border-color: var(--sf-primary);
+    }
+
+    .sf-info h1 {
+        font-size: 1.6rem;
+        font-weight: 800;
+        margin-bottom: .35rem;
+        line-height: 1.4;
+    }
+
+    .sf-sku {
+        color: var(--sf-text-muted);
+        font-size: .82rem;
+        margin-bottom: .75rem;
+    }
+
+    .sf-price-block {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .sf-detail-price {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--sf-primary);
+    }
+
+    .sf-detail-old-price {
+        font-size: 1.05rem;
+        text-decoration: line-through;
+        color: var(--sf-text-muted);
+    }
+
+    .sf-discount-percent {
+        background: #fef2f2;
+        color: #ef4444;
+        font-weight: 700;
+        padding: .2rem .6rem;
+        border-radius: 6px;
+        font-size: .82rem;
+    }
+
+    .sf-stock-info {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        font-size: .92rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .sf-stock-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .sf-stock-dot.available {
+        background: #22c55e;
+    }
+
+    .sf-stock-dot.oos {
+        background: #ef4444;
+    }
+
+    .sf-desc {
+        background: var(--sf-bg);
+        border: 1px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+        padding: 1.25rem;
+        margin-bottom: 1.25rem;
+        line-height: 1.8;
+        font-size: .95rem;
+    }
+
+    .sf-desc h6 {
+        font-weight: 700;
+        margin-bottom: .75rem;
+    }
+
+    .sf-variant-group {
+        margin-bottom: 1rem;
+    }
+
+    .sf-variant-group label {
+        font-weight: 600;
+        font-size: .88rem;
+        margin-bottom: .5rem;
+        display: block;
+    }
+
+    .sf-variant-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+    .sf-variant-opt {
+        padding: .4rem .85rem;
+        border: 1.5px solid var(--sf-border);
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: .88rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--sf-transition);
+        background: var(--sf-card-bg);
+    }
+
+    .sf-variant-opt:hover,
+    .sf-variant-opt.selected {
+        border-color: var(--sf-primary);
+        background: var(--sf-primary-light);
+        color: var(--sf-primary);
+    }
+
+    .sf-variant-opt.oos {
+        opacity: .4;
+        text-decoration: line-through;
+        cursor: not-allowed;
+    }
+
+    .sf-add-section {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        margin-bottom: 1.25rem;
+    }
+
+    .sf-qty-control {
+        display: flex;
+        align-items: center;
+        border: 1.5px solid var(--sf-border);
+        border-radius: var(--sf-radius-sm);
+        overflow: hidden;
+    }
+
+    .sf-qty-btn {
+        width: 40px;
+        height: 40px;
+        background: var(--sf-bg);
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 700;
+        transition: var(--sf-transition);
+    }
+
+    .sf-qty-btn:hover {
+        background: var(--sf-primary-light);
+        color: var(--sf-primary);
+    }
+
+    .sf-qty-input {
+        width: 55px;
+        height: 40px;
+        text-align: center;
+        border: none;
+        border-left: 1.5px solid var(--sf-border);
+        border-right: 1.5px solid var(--sf-border);
+        font-family: inherit;
+        font-size: 1rem;
+        font-weight: 700;
+        outline: none;
+    }
+
+    .sf-wishlist-inline {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        background: none;
+        border: 1.5px solid var(--sf-border);
+        border-radius: var(--sf-radius-sm);
+        padding: .55rem 1rem;
+        font-family: inherit;
+        font-size: .88rem;
+        cursor: pointer;
+        transition: var(--sf-transition);
+        color: var(--sf-text-muted);
+        font-weight: 600;
+    }
+
+    .sf-wishlist-inline:hover {
+        border-color: var(--sf-danger);
+        color: var(--sf-danger);
+    }
+
+    .sf-ship-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: .75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .sf-ship-box {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        padding: .7rem .9rem;
+        background: var(--sf-bg);
+        border: 1px solid var(--sf-border);
+        border-radius: var(--sf-radius-sm);
+        font-size: .82rem;
+    }
+
+    .sf-ship-box i {
+        color: var(--sf-primary);
+        font-size: .95rem;
+    }
+
+    .sf-related {
+        margin-top: 3rem;
+    }
+
+    .sf-related-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .sf-product-card {
+        background: var(--sf-card-bg);
+        border: 1px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+        overflow: hidden;
+        transition: var(--sf-transition);
+        text-decoration: none;
+        color: var(--sf-text);
+    }
+
+    .sf-product-card:hover {
+        border-color: var(--sf-primary);
+        box-shadow: var(--sf-shadow-md);
+        transform: translateY(-3px);
+        color: var(--sf-text);
+    }
+
+    .sf-product-img {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        background: #f1f5f9;
+    }
+
+    .sf-product-body {
+        padding: .9rem;
+    }
+
+    .sf-product-name {
+        font-weight: 700;
+        font-size: .92rem;
+    }
+
+    .sf-product-price {
+        font-weight: 800;
+        color: var(--sf-primary);
+    }
+
+    @media (max-width: 768px) {
+        .sf-detail-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .sf-gallery {
+            position: static;
+        }
+
+        .sf-ship-info {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container sf-detail">
+    <nav aria-label="breadcrumb" style="margin-bottom:1rem;">
+        <ol class="breadcrumb" style="font-size:.85rem;">
+            <li class="breadcrumb-item"><a href="/" style="color:var(--sf-primary);text-decoration:none;">الرئيسية</a>
+            </li>
+            {% if product.category %}
+            <li class="breadcrumb-item"><a href="/category/{{ product.category.slug }}"
+                    style="color:var(--sf-primary);text-decoration:none;">{{ product.category.name }}</a></li>
+            {% else %}
+            <li class="breadcrumb-item"><a href="/shop"
+                    style="color:var(--sf-primary);text-decoration:none;">المنتجات</a></li>
+            {% endif %}
+            <li class="breadcrumb-item active">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="sf-detail-grid">
+        <div class="sf-gallery">
+            {% if product.images %}
+            <img id="mainImage" src="{{ product.images[0].image_url }}" alt="{{ product.name }}"
+                class="sf-gallery-main">
+            {% if product.images|length > 1 %}
+            <div class="sf-gallery-thumbs">
+                {% for img in product.images %}
+                <img src="{{ img.image_url }}" alt="{{ product.name }}"
+                    onclick="document.getElementById('mainImage').src=this.src;document.querySelectorAll('.sf-gallery-thumbs img').forEach(i=>i.classList.remove('active'));this.classList.add('active');"
+                    class="{% if loop.first %}active{% endif %}">
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="sf-gallery-main d-flex align-items-center justify-content-center" style="background:#f1f5f9;">
+                <i class="fas fa-image fa-4x" style="color:#cbd5e1;"></i>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="sf-info">
+            <h1>{{ product.name }}</h1>
+
+            {% if product.variants %}
+            {% set default_variant = product.variants[0] %}
+            <div class="sf-sku">SKU: <span id="skuDisplay">{{ default_variant.sku }}</span></div>
+
+            <div class="sf-price-block">
+                <span class="sf-detail-price" id="priceDisplay">{{ default_variant.price | convert_price }}</span>
+                {% if default_variant.compare_at_price and default_variant.compare_at_price > default_variant.price %}
+                <span class="sf-detail-old-price" id="oldPriceDisplay">{{ default_variant.compare_at_price |
+                    convert_price }}</span>
+                {% set discount_pct = ((default_variant.compare_at_price - default_variant.price) /
+                default_variant.compare_at_price * 100)|int %}
+                <span class="sf-discount-percent" id="discountDisplay">-{{ discount_pct }}%</span>
+                {% endif %}
+            </div>
+
+            <div class="sf-stock-info">
+                {% if total_stock > 0 %}
+                <span class="sf-stock-dot available"></span>
+                <span style="color:#15803d;font-weight:600;">متوفر</span>
+                <span style="color:var(--sf-text-muted);">({{ total_stock }} قطعة)</span>
+                {% else %}
+                <span class="sf-stock-dot oos"></span>
+                <span style="color:#ef4444;font-weight:600;">نفدت الكمية</span>
+                {% endif %}
+            </div>
+
+            {% if product.variants|length > 1 %}
+            <div class="sf-variant-group">
+                <label>اختر المتغير:</label>
+                <div class="sf-variant-options" id="variantSelector">
+                    {% for v in variants_data %}
+                    <button type="button"
+                        class="sf-variant-opt {% if loop.first %}selected{% endif %} {% if v.quantity <= 0 %}oos{% endif %}"
+                        data-variant-id="{{ v.id }}" data-price="{{ v.price | convert_price }}"
+                        data-raw-price="{{ v.price }}"
+                        data-compare="{{ v.compare_at_price | convert_price if v.compare_at_price else '' }}"
+                        data-raw-compare="{{ v.compare_at_price or 0 }}" data-stock="{{ v.quantity }}"
+                        data-sku="{{ v.sku }}" onclick="selectVariant(this)">
+                        {% if v.options %}{% for key, val in v.options.items() %}{{ val }}{% if not loop.last %} / {%
+                        endif %}{% endfor %}{% else %}{{ v.sku }}{% endif %}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="sf-add-section">
+                <div class="sf-qty-control">
+                    <button class="sf-qty-btn" onclick="changeQty(-1)">−</button>
+                    <input type="number" id="qtyInput" class="sf-qty-input" value="1" min="1" max="{{ total_stock }}">
+                    <button class="sf-qty-btn" onclick="changeQty(1)">+</button>
+                </div>
+                <button class="sf-btn-primary" id="addToCartBtn" onclick="handleAddToCart()" {% if total_stock <=0
+                    %}disabled{% endif %} style="flex:1;padding:.65rem;">
+                    <i class="fas fa-cart-plus"></i>
+                    {% if total_stock > 0 %}أضف للسلة{% else %}نفدت الكمية{% endif %}
+                </button>
+                <button class="sf-wishlist-inline" onclick="toggleWishlist('{{ product.id }}', this)">
+                    <i class="far fa-heart"></i>
+                </button>
+            </div>
+
+            <!-- Shipping Info -->
+            <div class="sf-ship-info">
+                <div class="sf-ship-box"><i class="fas fa-truck-fast"></i><span>توصيل خلال 2-4 أيام عمل</span></div>
+                <div class="sf-ship-box"><i class="fas fa-rotate-left"></i><span>إرجاع مجاني 30 يوم</span></div>
+                <div class="sf-ship-box"><i class="fas fa-shield-halved"></i><span>ضمان المنتج</span></div>
+                <div class="sf-ship-box"><i class="fas fa-credit-card"></i><span>دفع آمن 100%</span></div>
+            </div>
+            {% endif %}
+
+            {% if product.description %}
+            <div class="sf-desc">
+                <h6><i class="fas fa-info-circle me-1" style="color:var(--sf-primary)"></i> وصف المنتج</h6>
+                {{ product.description | safe }}
+            </div>
+            {% endif %}
+
+            <!-- VAT Badge -->
+            {% set ss = request.state.store_settings %}
+            {% if ss and ss.is_vat_enabled and product.taxable %}
+            <div style="margin-top:.5rem;">
+                {% if ss.prices_include_vat %}
+                <span class="badge bg-success bg-opacity-10 text-success border border-success"
+                    style="font-size:.75rem;">(شامل الضريبة)</span>
+                {% else %}
+                <span class="badge bg-warning bg-opacity-10 text-warning border border-warning"
+                    style="font-size:.75rem;">(غير شامل الضريبة)</span>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Custom Fields Specifications Table -->
+            {% if product_custom_fields %}
+            <div class="sf-desc" style="margin-top:1.5rem;">
+                <h6><i class="fas fa-list-check me-1" style="color:var(--sf-primary)"></i> المواصفات</h6>
+                <table style="width:100%;border-collapse:collapse;font-size:.9rem;">
+                    {% set ns = namespace(current_group='') %}
+                    {% for cf in product_custom_fields %}
+                    {% if cf.group and cf.group != ns.current_group %}
+                    {% set ns.current_group = cf.group %}
+                    <tr>
+                        <td colspan="2"
+                            style="padding:.6rem .5rem .3rem;font-weight:700;color:var(--sf-primary);font-size:.85rem;border-bottom:2px solid var(--sf-primary);">
+                            {{ cf.group }}</td>
+                    </tr>
+                    {% endif %}
+                    <tr style="border-bottom:1px solid var(--sf-border);">
+                        <td style="padding:.55rem .5rem;color:var(--sf-text-muted);width:40%;">{{ cf.name }}</td>
+                        <td style="padding:.55rem .5rem;font-weight:600;">
+                            {% if cf.field_type == 'url' %}
+                            <a href="{{ cf.value }}" target="_blank" style="color:var(--sf-primary);">{{ cf.value }}</a>
+                            {% elif cf.field_type == 'checkbox' %}
+                            {% if cf.value in ['true','True','1'] %}<i class="fas fa-check text-success"></i>{% else
+                            %}<i class="fas fa-times text-muted"></i>{% endif %}
+                            {% else %}
+                            {{ cf.value }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if related_products %}
+    <div class="sf-related">
+        <h2 class="sf-section-title"><i class="fas fa-gem me-2" style="color:var(--sf-primary)"></i>منتجات ذات صلة</h2>
+        <div class="sf-related-grid">
+            {% for p in related_products %}
+            <a href="/product/{{ p.slug }}" class="sf-product-card">
+                {% if p.images %}
+                <img src="{{ p.images[0].image_url }}" alt="{{ p.name }}" class="sf-product-img">
+                {% else %}
+                <div class="sf-product-img d-flex align-items-center justify-content-center"><i
+                        class="fas fa-image fa-3x" style="color:#cbd5e1;"></i></div>
+                {% endif %}
+                <div class="sf-product-body">
+                    <div class="sf-product-name">{{ p.name }}</div>
+                    {% if p.variants %}<span class="sf-product-price">{{ p.variants[0].price | convert_price }}</span>{%
+                    endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let selectedVariantId = '{{ variants_data[0].id if variants_data else "" }}';
+
+    function selectVariant(btn) {
+        if (btn.classList.contains('oos')) return;
+        document.querySelectorAll('.sf-variant-opt').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedVariantId = btn.dataset.variantId;
+        const priceNum = parseFloat(btn.dataset.rawPrice);
+        const compareNum = parseFloat(btn.dataset.rawCompare);
+        const stock = parseInt(btn.dataset.stock);
+        document.getElementById('priceDisplay').textContent = btn.dataset.price;
+        document.getElementById('skuDisplay').textContent = btn.dataset.sku;
+        const oldEl = document.getElementById('oldPriceDisplay');
+        const discEl = document.getElementById('discountDisplay');
+        if (compareNum > priceNum) {
+            if (oldEl) { oldEl.textContent = btn.dataset.compare; oldEl.style.display = ''; }
+            if (discEl) { discEl.textContent = '-' + Math.round((compareNum - priceNum) / compareNum * 100) + '%'; discEl.style.display = ''; }
+        } else {
+            if (oldEl) oldEl.style.display = 'none';
+            if (discEl) discEl.style.display = 'none';
+        }
+        const addBtn = document.getElementById('addToCartBtn');
+        const qtyInput = document.getElementById('qtyInput');
+        if (stock > 0) {
+            addBtn.disabled = false;
+            addBtn.innerHTML = '<i class="fas fa-cart-plus"></i> أضف للسلة';
+            qtyInput.max = stock;
+            if (parseInt(qtyInput.value) > stock) qtyInput.value = stock;
+        } else {
+            addBtn.disabled = true;
+            addBtn.innerHTML = '<i class="fas fa-ban"></i> نفدت الكمية';
+        }
+    }
+
+    function changeQty(delta) {
+        const input = document.getElementById('qtyInput');
+        let val = parseInt(input.value) + delta;
+        val = Math.max(1, Math.min(val, parseInt(input.max) || 999));
+        input.value = val;
+    }
+
+    function handleAddToCart() {
+        const qty = parseInt(document.getElementById('qtyInput').value);
+        addToCart(selectedVariantId, qty);
+    }
+</script>
+{% endblock %}

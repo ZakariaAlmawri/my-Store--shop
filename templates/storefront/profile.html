@@ -1,0 +1,172 @@
+{% extends "storefront/base.html" %}
+{% block title %}حسابي — {{ request.state.store_settings.store_name or 'المتجر' }}{% endblock %}
+
+{% block styles %}
+<style>
+    .sf-profile {
+        padding: 2rem 0;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .sf-profile-header {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        background: var(--sf-card-bg);
+        border: 1px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .sf-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: var(--sf-primary-light);
+        color: var(--sf-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .sf-profile-header h2 {
+        font-weight: 800;
+        margin-bottom: 0;
+        font-size: 1.3rem;
+    }
+
+    .sf-profile-header p {
+        color: var(--sf-text-muted);
+        font-size: .9rem;
+        margin: .15rem 0 0;
+    }
+
+    .sf-info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .sf-info-box {
+        background: var(--sf-card-bg);
+        border: 1px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+        padding: 1.25rem;
+    }
+
+    .sf-info-box label {
+        font-size: .82rem;
+        color: var(--sf-text-muted);
+        margin-bottom: .25rem;
+        display: block;
+    }
+
+    .sf-info-box span {
+        font-weight: 600;
+        font-size: .95rem;
+    }
+
+    .sf-quick-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: .75rem;
+    }
+
+    .sf-quick-link {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        padding: .9rem 1rem;
+        background: var(--sf-card-bg);
+        border: 1px solid var(--sf-border);
+        border-radius: var(--sf-radius-sm);
+        text-decoration: none;
+        color: var(--sf-text);
+        font-weight: 600;
+        font-size: .9rem;
+        transition: var(--sf-transition);
+    }
+
+    .sf-quick-link:hover {
+        border-color: var(--sf-primary);
+        background: var(--sf-primary-light);
+        color: var(--sf-primary);
+    }
+
+    .sf-quick-link i {
+        font-size: 1.1rem;
+        color: var(--sf-primary);
+    }
+
+    @media (max-width: 640px) {
+        .sf-info-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container sf-profile">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="sf-section-title mb-0"><i class="fas fa-user me-2" style="color:var(--sf-primary);"></i>حسابي</h1>
+        <a href="/account/dashboard" class="sf-btn-outline" style="font-size:.85rem;padding:.4rem .8rem;">
+            <i class="fas fa-arrow-right me-1"></i> لوحة التحكم
+        </a>
+    </div>
+
+    <div class="sf-profile-header">
+        <div class="sf-avatar">{{ customer.name[0] if customer.name else 'م' }}</div>
+        <div>
+            <h2>{{ customer.name }}</h2>
+            <p><i class="fas fa-envelope me-1"></i>{{ customer.email or '' }}</p>
+            {% if customer.mobile %}<p><i class="fas fa-phone me-1"></i>{{ customer.mobile }}</p>{% endif %}
+        </div>
+    </div>
+
+    <div class="sf-info-grid">
+        <div class="sf-info-box">
+            <label><i class="fas fa-user me-1"></i>الاسم</label>
+            <span>{{ customer.name }}</span>
+        </div>
+        <div class="sf-info-box">
+            <label><i class="fas fa-envelope me-1"></i>البريد</label>
+            <span dir="ltr">{{ customer.email or 'غير محدد' }}</span>
+        </div>
+        <div class="sf-info-box">
+            <label><i class="fas fa-phone me-1"></i>الجوال</label>
+            <span dir="ltr">{{ customer.mobile or 'غير محدد' }}</span>
+        </div>
+        <div class="sf-info-box">
+            <label><i class="fas fa-calendar me-1"></i>تاريخ الانضمام</label>
+            <span>{{ customer.created_at.strftime('%Y-%m-%d') if customer.created_at else '' }}</span>
+        </div>
+        <div class="sf-info-box">
+            <label><i class="fas fa-map-marker-alt me-1"></i>المدينة</label>
+            <span>{{ customer.city or 'غير محدد' }}</span>
+        </div>
+        <div class="sf-info-box">
+            <label><i class="fas fa-box me-1"></i>إجمالي الطلبات</label>
+            <span>{{ customer.total_orders or 0 }}</span>
+        </div>
+    </div>
+
+    <h3 style="font-weight:800;font-size:1.1rem;margin-bottom:.75rem;"><i class="fas fa-link me-2"
+            style="color:var(--sf-primary);"></i>روابط سريعة</h3>
+    <div class="sf-quick-links">
+        <a href="/account/dashboard" class="sf-quick-link"><i class="fas fa-th-large"></i>لوحة التحكم</a>
+        <a href="/account/orders" class="sf-quick-link"><i class="fas fa-box"></i>طلباتي</a>
+        <a href="/account/wishlist" class="sf-quick-link"><i class="fas fa-heart"></i>المفضلة</a>
+        <a href="/account/addresses" class="sf-quick-link"><i class="fas fa-map-marker-alt"></i>العناوين</a>
+        <a href="/account/logout" class="sf-quick-link" style="color:var(--sf-danger);"><i class="fas fa-sign-out-alt"
+                style="color:var(--sf-danger);"></i>تسجيل الخروج</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+
+{% block title %}طلبات الإرجاع | منصة التاجر{% endblock %}
+
+{% block styles %}
+<style>
+    .filters-bar {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 20px;
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        flex-wrap: wrap;
+    }
+
+    .filter-group {
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .filter-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 0.9rem;
+        color: #64748b;
+    }
+
+    .input-style {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-family: 'Tajawal';
+        outline: none;
+        transition: all 0.2s;
+    }
+
+    .action-btn {
+        background: #10b981;
+        color: white;
+        padding: 6px 15px;
+        border-radius: 6px;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+
+    .action-btn.secondary {
+        background: #ffffff;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+    }
+    
+    .action-btn.danger {
+        background: #ef4444;
+    }
+
+    .status-badge {
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        display: inline-block;
+    }
+
+    .status-pending { background: #fef3c7; color: #d97706; }
+    .status-approved { background: #dcfce7; color: #15803d; }
+    .status-rejected { background: #fee2e2; color: #b91c1c; }
+    .status-refunded { background: #e0e7ff; color: #4338ca; }
+
+    .table-card {
+        background: white;
+        padding: 0;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        background: #f8fafc;
+        padding: 15px;
+        text-align: right;
+        color: #64748b;
+        font-weight: 600;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    td {
+        padding: 15px;
+        border-bottom: 1px solid #f1f5f9;
+        color: #334155;
+        vertical-align: middle;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-header" style="margin-bottom: 20px;">
+    <div>
+        <h1 style="margin: 0; font-size: 1.8rem; color: #0f172a;">طلبات الإرجاع</h1>
+        <p style="color:#64748b; margin-top:5px; margin-bottom: 0;">إدارة ومعالجة طلبات الإرجاع والاسترداد</p>
+    </div>
+</div>
+
+<div class="card table-card">
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>رقم الطلب</th>
+                    <th>العميل</th>
+                    <th>السبب</th>
+                    <th>تاريخ الطلب</th>
+                    <th>الحالة</th>
+                    <th>مبلغ الاسترداد</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody id="returnsTableBody">
+                <tr><td colspan="7" class="text-center py-4 text-muted"><i class="fa fa-spinner fa-spin"></i> جاري التحميل...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Review Modal -->
+<div class="modal fade" id="reviewModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">مراجعة طلب الإرجاع</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label text-muted">القرار</label>
+                    <select id="reviewStatus" class="form-select input-style py-2" onchange="toggleRefundAmount()">
+                        <option value="approved">موافقة واسترداد</option>
+                        <option value="rejected">رفض الطلب</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3" id="refundAmountGroup">
+                    <label class="form-label text-muted">مبلغ الاسترداد (SAR)</label>
+                    <input type="number" id="refundAmount" class="form-control input-style" step="0.01" min="0">
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label text-muted">ملاحظات الإدارة (تظهر للعميل أحياناً)</label>
+                    <textarea id="adminNotes" class="form-control input-style" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-primary" onclick="submitReview()">حفظ</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script>
+    let currentReturnId = null;
+    let reviewModalInstance = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadReturns();
+        reviewModalInstance = new bootstrap.Modal(document.getElementById('reviewModal'));
+    });
+
+    async function loadReturns() {
+        const tbody = document.getElementById('returnsTableBody');
+        try {
+            const res = await axios.get('/api/admin/returns', {
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` }
+            });
+
+            if (res.data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">لا يوجد طلبات إرجاع حالياً</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = res.data.map(r => {
+                const statusDict = {
+                    'pending': { text: 'قيد المراجعة', class: 'status-pending' },
+                    'approved': { text: 'مقبول', class: 'status-approved' },
+                    'rejected': { text: 'مرفوض', class: 'status-rejected' },
+                    'refunded': { text: 'مسترد ومكتمل', class: 'status-refunded' },
+                };
+                
+                const s = statusDict[r.status] || { text: r.status, class: 'bg-secondary' };
+                const dateHuman = new Date(r.created_at).toLocaleString('ar-SA');
+
+                let actionBtn = '';
+                if (r.status === 'pending') {
+                    actionBtn = `<button onclick="openReviewModal(${r.id})" class="action-btn text-white"><i class="fa fa-eye"></i> مراجعة</button>`;
+                } else {
+                    actionBtn = `<span class="text-muted"><i class="fa fa-lock"></i> مكتمل (${s.text})</span>`;
+                }
+
+                return `
+                    <tr>
+                        <td class="fw-bold"><a href="/orders/${r.order_id}">#${r.order_id}</a></td>
+                        <td>${r.customer_name}</td>
+                        <td style="max-width:200px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${r.reason}">${r.reason}</td>
+                        <td dir="ltr" class="text-end">${dateHuman}</td>
+                        <td><span class="status-badge ${s.class}">${s.text}</span></td>
+                        <td class="fw-medium">${r.refund_amount ? r.refund_amount + ' SAR' : '-'}</td>
+                        <td>${actionBtn}</td>
+                    </tr>
+                `;
+            }).join('');
+            
+        } catch (e) {
+            console.error('Error loading returns:', e);
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-danger">حدث خطأ أثناء تحميل البيانات</td></tr>';
+        }
+    }
+
+    function openReviewModal(returnId) {
+        currentReturnId = returnId;
+        document.getElementById('reviewStatus').value = 'approved';
+        document.getElementById('refundAmount').value = '';
+        document.getElementById('adminNotes').value = '';
+        toggleRefundAmount();
+        reviewModalInstance.show();
+    }
+
+    function toggleRefundAmount() {
+        const val = document.getElementById('reviewStatus').value;
+        const display = val === 'approved' ? 'block' : 'none';
+        document.getElementById('refundAmountGroup').style.display = display;
+    }
+
+    async function submitReview() {
+        if (!currentReturnId) return;
+
+        const status = document.getElementById('reviewStatus').value;
+        const refundAmount = document.getElementById('refundAmount').value;
+        const adminNotes = document.getElementById('adminNotes').value;
+
+        try {
+            const data = { status, admin_notes: adminNotes };
+            if (status === 'approved' && refundAmount) {
+                data.refund_amount = parseFloat(refundAmount);
+            }
+
+            const res = await axios.patch(`/api/admin/returns/${currentReturnId}`, data, {
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` }
+            });
+
+            if (res.data.status === 'success') {
+                swal('نجاح', 'تم تحديث حالة طلب الإرجاع بنجاح.', 'success');
+                reviewModalInstance.hide();
+                loadReturns();
+            }
+        } catch (e) {
+            console.error(e);
+            swal('خطأ', 'حدث خطأ أثناء حفظ التحديث', 'error');
+        }
+    }
+</script>
+{% endblock %}

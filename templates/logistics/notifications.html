@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}إشعارات الشحن{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="mb-1"><i class="fa-solid fa-bell me-2 text-warning"></i>إشعارات الشحن</h4>
+            <p class="text-muted mb-0">إدارة قوالب الإشعارات التلقائية لأحداث الشحن</p>
+        </div>
+        <button class="btn btn-primary rounded-pill" onclick="showTemplateEditor()">
+            <i class="fa-solid fa-plus me-1"></i>إضافة قالب جديد
+        </button>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs mb-3" role="tablist">
+        <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tabTemplates">قوالب الإشعارات</a>
+        </li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tabLogs">سجل الإشعارات</a></li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- Templates Tab -->
+        <div class="tab-pane fade show active" id="tabTemplates">
+            <div id="templatesList" class="row g-3"></div>
+            <div id="templatesEmpty" class="text-center py-5 d-none">
+                <i class="fa-solid fa-bell-slash fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">لا يوجد قوالب</h5>
+                <p class="text-muted">ابدأ بإضافة قوالب إشعارات لأحداث الشحن المختلفة</p>
+            </div>
+        </div>
+
+        <!-- Logs Tab -->
+        <div class="tab-pane fade" id="tabLogs">
+            <div class="card border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>التاريخ</th>
+                                <th>الحدث</th>
+                                <th>القناة</th>
+                                <th>المستلم</th>
+                                <th>الحالة</th>
+                                <th>معاينة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Template Editor Modal -->
+<div class="modal fade" id="templateModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editorTitle">إضافة قالب إشعار</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="templateForm">
+                    <input type="hidden" id="editId">
+                    <!-- Event -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">حدث الشحن</label>
+                            <select class="form-select" id="triggerEvent" required>
+                                <option value="">اختر الحدث...</option>
+                                <option value="picked_up">تم استلامه من شركة الشحن</option>
+                                <option value="in_warehouse">الشحنة في المستودع</option>
+                                <option value="out_for_delivery">خرجت للتوصيل</option>
+                                <option value="delivery_attempt">محاولة توصيل فاشلة</option>
+                                <option value="delivered">تم التوصيل بنجاح</option>
+                                <option value="returned">تم إعادة الشحنة</option>
+                                <option value="delayed">تأخر في التوصيل</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">اسم الحدث (عربي)</label>
+                            <input type="text" class="form-control" id="eventLabel"
+                                placeholder="مثال: تم التوصيل بنجاح">
+                        </div>
+                    </div>
+
+                    <!-- Variable Helper -->
+                    <div class="alert alert-info border-0 py-2 small mb-3">
+                        <strong>المتغيرات المتاحة:</strong>
+                        <span class="badge bg-light text-dark me-1 cursor-pointer" onclick="insertVar('customer_name')"
+                            style="cursor:pointer">{{customer_name}}</span>
+                        <span class="badge bg-light text-dark me-1" onclick="insertVar('tracking_number')"
+                            style="cursor:pointer">{{tracking_number}}</span>
+                        <span class="badge bg-light text-dark me-1" onclick="insertVar('estimated_date')"
+                            style="cursor:pointer">{{estimated_date}}</span>
+                        <span class="badge bg-light text-dark me-1" onclick="insertVar('order_number')"
+                            style="cursor:pointer">{{order_number}}</span>
+                        <span class="badge bg-light text-dark me-1" onclick="insertVar('company_name')"
+                            style="cursor:pointer">{{company_name}}</span>
+                        <span class="badge bg-light text-dark me-1" onclick="insertVar('delivery_attempts')"
+                            style="cursor:pointer">{{delivery_attempts}}</span>
+                    </div>
+
+                    <!-- SMS -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center py-2">
+                            <span><i class="fa-solid fa-comment-sms me-1 text-success"></i>رسالة SMS</span>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="smsEnabled">
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <textarea class="form-control" id="smsTemplate" rows="3" dir="rtl"
+                                placeholder="عزيزي {{customer_name}}، شحنتك رقم {{tracking_number}} ..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center py-2">
+                            <span><i class="fa-solid fa-envelope me-1 text-primary"></i>بريد إلكتروني</span>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="emailEnabled">
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <input type="text" class="form-control mb-2" id="emailSubject" placeholder="عنوان البريد"
+                                dir="rtl">
+                            <textarea class="form-control" id="emailBody" rows="5" dir="rtl"
+                                placeholder="نص البريد الإلكتروني مع HTML..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- WhatsApp -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center py-2">
+                            <span><i class="fa-brands fa-whatsapp me-1 text-success"></i>واتساب</span>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="whatsappEnabled">
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <textarea class="form-control" id="whatsappTemplate" rows="3" dir="rtl"
+                                placeholder="رسالة الواتساب..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Settings -->
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">تأخير الإرسال (بالدقائق)</label>
+                            <input type="number" class="form-control" id="sendDelay" value="0" min="0">
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="isActive" checked>
+                                <label class="form-check-label fw-semibold" for="isActive">تفعيل القالب</label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary" onclick="previewTemplate()"><i
+                        class="fa-solid fa-eye me-1"></i>معاينة</button>
+                <button class="btn btn-primary" onclick="saveTemplate()"><i
+                        class="fa-solid fa-save me-1"></i>حفظ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal fade" id="previewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">معاينة الإشعار</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="previewContent"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/shipping_notifications.js"></script>
+{% endblock %}

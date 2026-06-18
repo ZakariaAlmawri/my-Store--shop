@@ -34,6 +34,14 @@ class PasswordChange(BaseModel):
     new_password: str
     confirm_password: str
 
+class ForgotPasswordRequest(BaseModel):
+    email_or_username: str
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str
+    confirm_password: str
+
 from app.modules.auth.models import SessionPolicy, OTPMethod
 
 class SecuritySettingsBase(BaseModel):

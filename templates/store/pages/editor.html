@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}
+{% if page %}تعديل صفحة: {{ page.title_ar }}{% else %}إنشاء صفحة جديدة{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-title">
+        <a href="/store/pages" class="text-muted text-decoration-none small mb-2 d-inline-block">
+            <i class="fa-solid fa-arrow-right"></i> العودة للصفحات
+        </a>
+        <h1>
+            {% if page %}
+            <i class="fa-solid fa-pen-to-square me-2"></i> تعديل الصفحة
+            {% else %}
+            <i class="fa-solid fa-plus me-2"></i> إنشاء صفحة جديدة
+            {% endif %}
+        </h1>
+    </div>
+    <div class="header-actions">
+        <button onclick="savePage()" class="btn btn-primary">
+            <i class="fa-solid fa-save"></i> حفظ التغييرات
+        </button>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <!-- Main Content -->
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>خصائص الصفحة</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">الرابط (Slug) <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text" dir="ltr">/store/</span>
+                        <input type="text" name="slug" class="form-control" dir="ltr"
+                            value="{{ page.slug if page else '' }}" required>
+                    </div>
+                    <div class="form-text small">يستخدم في رابط الصفحة: example.com/store/slug</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">الحالة</label>
+                    <select name="is_active" class="form-select">
+                        <option value="true" {% if not page or page.is_active %}selected{% endif %}>نشط</option>
+                        <option value="false" {% if page and not page.is_active %}selected{% endif %}>غير نشط</option>
+                    </select>
+                </div>
+
+                <!-- Custom Fields -->
+                <div class="mt-4">
+                    <h6>حقول مخصصة</h6>
+                    <div id="customFieldsContainer"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title mb-3">المحتوى الأساسي</h5>
+
+                <div class="mb-3">
+                    <label class="form-label">عنوان الصفحة (عربي) <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="title_ar" value="{{ page.title_ar if page else '' }}"
+                        oninput="generateSlug()">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">عنوان الصفحة (English)</label>
+                    <input type="text" class="form-control" name="title_en" dir="ltr"
+                        value="{{ page.title_en if page else '' }}">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">المحتوى (عربي) <span class="text-danger">*</span></label>
+
+                    <!-- Toolbar -->
+                    <div class="border rounded-top p-2 bg-light d-flex gap-2 flex-wrap" id="editorToolbar">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="execCmd('bold')" title="Bold"><i
+                                class="fa-solid fa-bold"></i></button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="execCmd('italic')" title="Italic"><i
+                                class="fa-solid fa-italic"></i></button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="execCmd('underline')"
+                            title="Underline"><i class="fa-solid fa-underline"></i></button>
+                        <div class="vr"></div>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="execCmd('justifyRight')"
+                            title="Align Right"><i class="fa-solid fa-align-right"></i></button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="execCmd('justifyCenter')"
+                            title="Align Center"><i class="fa-solid fa-align-center"></i></button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="execCmd('justifyLeft')"
+                            title="Align Left"><i class="fa-solid fa-align-left"></i></button>
+                        <div class="vr"></div>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="execCmd('insertUnorderedList')"
+                            title="List"><i class="fa-solid fa-list-ul"></i></button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="execCmd('formatBlock', 'h2')"
+                            title="Heading">H2</button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="execCmd('formatBlock', 'h3')"
+                            title="Heading">H3</button>
+                    </div>
+
+                    <!-- Editable Area -->
+                    <div id="content_ar_editor" class="form-control rounded-0 rounded-bottom"
+                        style="min-height: 400px; overflow-y: auto;" contenteditable="true">{{ page.content_ar|safe if
+                        page else '' }}</div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">المحتوى (English)</label>
+                    <div id="content_en_editor" class="form-control" style="min-height: 200px; overflow-y: auto;"
+                        dir="ltr" contenteditable="true">{{ page.content_en|safe if page else '' }}</div>
+                    <div class="form-text">اختياري - يمكنك استخدام نفس أدوات التنسيق</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Settings -->
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title mb-3">تحسين محركات البحث (SEO)</h5>
+
+                <div class="mb-3">
+                    <label class="form-label">عنوان الميتا (Meta Title)</label>
+                    <input type="text" class="form-control" id="meta_title"
+                        value="{{ page.meta_title if page else '' }}">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">وصف الميتا (Meta Description)</label>
+                    <textarea class="form-control" id="meta_description"
+                        rows="3">{{ page.meta_description if page else '' }}</textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+<script src="/static/js/custom-fields-renderer.js"></script>
+{% if page %}
+<script id="customFieldsData" type="application/json">
+{{ custom_fields_json | default('{}') | safe }}
+</script>
+{% endif %}
+
+<script>
+    var quill = new Quill('#content_ar_editor', {
+        theme: 'snow',
+        modules: {
+            toolbar: '#editorToolbar'
+        }
+    });
+
+    const pageIdStr = "{{ page.id if page else '' }}";
+    var PAGE_ID = pageIdStr ? parseInt(pageIdStr) : null;
+
+    // Custom Fields Renderer
+    const cfRenderer = new CustomFieldsRenderer({
+        containerId: 'customFieldsContainer',
+        entityType: 'page',
+        apiBase: '/api/settings'
+    });
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        // Init renderer
+        await cfRenderer.init();
+
+        // Load values if edit mode
+        let customValues = {};
+        const customFieldsElem = document.getElementById('customFieldsData');
+        if (customFieldsElem && customFieldsElem.textContent.trim()) {
+            try {
+                customValues = JSON.parse(customFieldsElem.textContent);
+            } catch (e) {
+                console.error("Error parsing custom fields", e);
+            }
+        }
+        cfRenderer.render(customValues);
+    });
+
+
+    function execCmd(command, value = null) {
+        document.execCommand(command, false, value);
+    }
+
+    // Ensure toolbar works for both editors, ideally would track focus
+    // For simplicity, user clicks editor then clicks toolbar.
+
+    function generateSlug() {
+        if (PAGE_ID) return; // Don't auto-change slug on edit unless empty
+        const title = document.getElementById('title_ar').value;
+        const slug = title.trim().toLowerCase()
+            .replace(/[^\w\s؀-ۿ]/g, '') // Remove special chars
+            .replace(/\s+/g, '-'); // Replace spaces with -
+
+        document.querySelector('input[name="slug"]').value = slug;
+    }
+
+    async function savePage() {
+        const data = {
+            title_ar: document.getElementById('title_ar').value,
+            title_en: document.querySelector('input[name="title_en"]').value,
+            slug: document.querySelector('input[name="slug"]').value,
+            content_ar: quill.root.innerHTML,
+            content_en: document.getElementById('content_en_editor').innerHTML,
+            meta_title: document.getElementById('meta_title').value,
+            meta_description: document.getElementById('meta_description').value,
+            is_active: document.querySelector('select[name="is_active"]').value === 'true',
+            custom_fields: cfRenderer.getValues()
+        };
+
+        if (!data.title_ar || !data.slug || !data.content_ar) {
+            notifier.showToast('يرجى ملء جميع الحقول المطلوبة (*)', 'warning');
+            return;
+        }
+
+        const url = PAGE_ID ? `/api/store/static-pages/${PAGE_ID}` : '/api/store/static-pages';
+        const method = PAGE_ID ? 'PUT' : 'POST';
+
+        try {
+            const res = await fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if (res.ok) {
+                notifier.showToast('تم الحفظ بنجاح', 'success');
+                window.location.href = '/store/pages';
+            } else {
+                const err = await res.json();
+                notifier.showToast(err.detail || 'حدث خطأ أثناء الحفظ', 'error');
+            }
+        } catch (error) {
+            console.error(error);
+            notifier.showToast('خطأ في الاتصال', 'error');
+        }
+    }
+</script>
+{% endblock %}

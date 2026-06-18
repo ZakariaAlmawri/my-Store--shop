@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% block title %}مناطق الشحن - الخدمات اللوجستية{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/shipping-zones.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="sz-page-header">
+    <div>
+        <h2><i class="fa-solid fa-map-location-dot" style="color:var(--st-primary,#4f46e5);margin-left:8px"></i>مناطق
+            الشحن</h2>
+        <p>قم بتقسيم المدن والمناطق لتسعير الشحن بناءً عليها.</p>
+    </div>
+    <button class="sz-btn-add" onclick="szOpenAdd()" id="sz-add-btn">
+        <i class="fa-solid fa-plus"></i> إضافة منطقة جديدة
+    </button>
+</div>
+
+<!-- Toolbar -->
+<div class="sz-toolbar">
+    <div class="sz-search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="sz-search" placeholder="بحث بالاسم..." aria-label="بحث">
+    </div>
+    <div class="sz-filter-pills">
+        <button class="sz-pill active" data-filter="all">الكل</button>
+        <button class="sz-pill" data-filter="active">مفعّل</button>
+        <button class="sz-pill" data-filter="inactive">معطّل</button>
+        <button class="sz-pill" data-filter="country">🌍 دولة</button>
+        <button class="sz-pill" data-filter="region">🗺️ منطقة</button>
+        <button class="sz-pill" data-filter="city">🏙️ مدينة</button>
+    </div>
+</div>
+
+<!-- Table -->
+<div class="sz-card" id="sz-table-container">
+    <!-- Skeleton loader -->
+    <div id="sz-skeleton" class="sz-skeleton-wrap">
+        <div class="sz-skeleton-row" style="--delay:0"></div>
+        <div class="sz-skeleton-row" style="--delay:1"></div>
+        <div class="sz-skeleton-row" style="--delay:2"></div>
+        <div class="sz-skeleton-row" style="--delay:3"></div>
+    </div>
+
+    <!-- Actual table (hidden until load) -->
+    <div id="sz-content" style="display:none">
+        <div class="table-responsive">
+            <table class="sz-table">
+                <thead>
+                    <tr>
+                        <th>المنطقة</th>
+                        <th>النوع</th>
+                        <th>الدولة</th>
+                        <th>شركات الشحن</th>
+                        <th>مدة التوصيل</th>
+                        <th>الحالة</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="sz-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="sz-empty" class="sz-empty-state" style="display:none">
+        <div class="sz-empty-icon">
+            <i class="fa-solid fa-map fa-3x"></i>
+        </div>
+        <h5>لا توجد مناطق شحن مضافة</h5>
+        <p>قم بإضافة منطقة لتخصيص الشحن لمدن ومناطق معينة</p>
+        <button class="sz-btn-add" onclick="szOpenAdd()">
+            <i class="fa-solid fa-plus"></i> إضافة منطقة جديدة
+        </button>
+    </div>
+</div>
+
+<!-- Add/Edit Zone Modal -->
+<div class="modal fade" id="szZoneModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content sz-modal-content">
+            <div class="modal-header sz-modal-header">
+                <h5 class="modal-title fw-bold" id="szModalTitle">إضافة منطقة شحن جديدة</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+            </div>
+            <div class="modal-body sz-modal-body">
+                <input type="hidden" id="sz-edit-id" value="">
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label sz-label"><span class="text-danger">*</span> اسم المنطقة (عربي)</label>
+                        <input type="text" class="form-control sz-input" id="sz-name-ar"
+                            placeholder="مثال: المنطقة الوسطى" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label sz-label"><span class="text-danger">*</span> اسم المنطقة
+                            (إنجليزي)</label>
+                        <input type="text" class="form-control sz-input" id="sz-name-en"
+                            placeholder="e.g. Central Region">
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label sz-label"><span class="text-danger">*</span> نوع المنطقة</label>
+                        <select class="form-select sz-input" id="sz-zone-type">
+                            <option value="region">🗺️ منطقة</option>
+                            <option value="country">🌍 دولة</option>
+                            <option value="city">🏙️ مدينة</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label sz-label"><span class="text-danger">*</span> الدولة</label>
+                        <select class="form-select sz-input" id="sz-country">
+                            <option value="">-- اختر الدولة --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Cities multi-select -->
+                <div class="mb-3" id="sz-cities-group">
+                    <label class="form-label sz-label">المدن / المناطق الفرعية</label>
+                    <div class="sz-cities-picker" id="sz-cities-picker">
+                        <div class="sz-cities-selected" id="sz-cities-selected"></div>
+                        <div class="sz-cities-search-wrap">
+                            <input type="text" class="sz-cities-search" id="sz-cities-search"
+                                placeholder="ابحث عن مدينة...">
+                        </div>
+                        <div class="sz-cities-dropdown" id="sz-cities-dropdown"></div>
+                    </div>
+                </div>
+
+                <!-- Linked Companies -->
+                <div class="mb-3">
+                    <label class="form-label sz-label"><span class="text-danger">*</span> شركات الشحن المرتبطة</label>
+                    <div id="sz-companies-checkboxes" class="sz-checkbox-group"></div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-3">
+                        <label class="form-label sz-label"><span class="text-danger">*</span> أقل مدة توصيل</label>
+                        <input type="number" class="form-control sz-input" id="sz-days-min" min="0" max="30" value="1">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label sz-label"><span class="text-danger">*</span> أقصى مدة توصيل</label>
+                        <input type="number" class="form-control sz-input" id="sz-days-max" min="0" max="30" value="5">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label sz-label">ترتيب العرض</label>
+                        <input type="number" class="form-control sz-input" id="sz-sort-order" min="0" value="0">
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="sz-status" checked>
+                            <label class="form-check-label" for="sz-status">مفعّلة</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label sz-label">ملاحظات</label>
+                    <textarea class="form-control sz-input" id="sz-notes" rows="2"
+                        placeholder="ملاحظات اختيارية..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer sz-modal-footer">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-primary rounded-pill px-4 shadow-sm" id="sz-save-btn"
+                    onclick="szSaveZone()">
+                    <i class="fa-solid fa-check me-1"></i> حفظ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cities Drill-down Modal -->
+<div class="modal fade" id="szCitiesModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content sz-modal-content">
+            <div class="modal-header sz-modal-header">
+                <h5 class="modal-title fw-bold" id="szCitiesTitle">مدن المنطقة</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+            </div>
+            <div class="modal-body">
+                <div id="szCitiesList" class="sz-cities-list"></div>
+                <div class="text-center text-muted py-3" id="szCitiesEmpty" style="display:none">
+                    <i class="fa-solid fa-city fa-2x mb-2 opacity-50"></i>
+                    <p>لا توجد مدن مضافة لهذه المنطقة</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="szDeleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content sz-modal-content text-center">
+            <div class="modal-body py-4">
+                <div class="mb-3 text-danger"><i class="fa-solid fa-triangle-exclamation fa-3x"></i></div>
+                <h6 class="fw-bold mb-2">هل أنت متأكد؟</h6>
+                <p class="text-muted small">سيتم حذف هذه المنطقة نهائياً</p>
+            </div>
+            <div class="modal-footer justify-content-center border-0 pt-0 pb-4">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-danger rounded-pill px-4" id="sz-confirm-delete"
+                    onclick="szConfirmDelete()">حذف</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/shipping_zones.js') }}"></script>
+{% endblock %}

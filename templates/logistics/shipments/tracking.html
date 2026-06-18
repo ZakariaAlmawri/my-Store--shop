@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% block title %}تتبع الشحنات{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/shipments.css') }}">
+<style>
+    .tracking-search-box {
+        max-width: 600px;
+        margin: 0 auto 30px;
+    }
+
+    .tracking-search-input {
+        padding: 15px 20px;
+        font-size: 1.1rem;
+        border-radius: 30px 0 0 30px;
+        border: 2px solid #e2e8f0;
+        border-right: none;
+    }
+
+    .tracking-search-input:focus {
+        border-color: var(--st-primary, #4f46e5);
+        box-shadow: none;
+    }
+
+    .tracking-search-btn {
+        padding: 15px 30px;
+        border-radius: 0 30px 30px 0;
+        font-weight: 600;
+        background: var(--st-primary, #4f46e5);
+        border: 2px solid var(--st-primary, #4f46e5);
+        color: #fff;
+    }
+
+    .tracking-result-card {
+        max-width: 800px;
+        margin: 0 auto;
+        display: none;
+    }
+
+    .current-status-banner {
+        background: #f8fafc;
+        border-radius: 16px;
+        padding: 24px;
+        text-align: center;
+        margin-bottom: 30px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .status-icon-large {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        margin-bottom: 16px;
+    }
+
+    /* Horizontal Stepper override for this page */
+    .timeline-item.completed::before {
+        background: #16a34a;
+        border-color: #16a34a;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-header text-center pt-4 pb-2">
+    <h1><i class="fa-solid fa-location-dot text-primary me-2"></i>تتبع الشحنات</h1>
+    <p class="text-muted">أدخل رقم التتبع حالة الشحنة المباشرة من جميع شركات الشحن</p>
+</div>
+
+<div class="tracking-search-box">
+    <form id="trackingForm" onsubmit="searchTracking(event)">
+        <div class="input-group input-group-lg shadow-sm rounded-pill">
+            <input type="text" class="form-control tracking-search-input" id="trackingInput"
+                placeholder="أدخل رقم بوليصة الشحن (Tracking Number)..." required>
+            <button class="btn tracking-search-btn" type="submit" id="searchBtn">
+                <i class="fa-solid fa-search me-2"></i> تتبع الآن
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Loading State -->
+<div id="loadingState" class="text-center py-5 d-none">
+    <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;"></div>
+    <p class="mt-3 text-muted">جاري الاتصال بشركة الشحن...</p>
+</div>
+
+<!-- Error State -->
+<div id="errorState" class="text-center py-5 d-none">
+    <div class="text-danger mb-3"><i class="fa-solid fa-triangle-exclamation fa-4x opacity-50"></i></div>
+    <h4 class="text-danger">لم يتم العثور على الشحنة</h4>
+    <p class="text-muted" id="errorMessage">يرجى التأكد من رقم التتبع والمحاولة مرة أخرى.</p>
+</div>
+
+<!-- Tracking Result -->
+<div class="card card-custom tracking-result-card border-0 shadow-sm" id="resultCard">
+    <div class="card-body p-4 p-md-5">
+
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+            <div>
+                <span class="text-muted small d-block mb-1">رقم التتبع</span>
+                <h4 class="fw-bold mb-0 font-monospace text-primary" id="resTrackingNumber"></h4>
+            </div>
+            <div class="text-end">
+                <button class="btn btn-outline-secondary btn-sm rounded-pill" onclick="syncWithCompany()">
+                    <i class="fa-solid fa-rotate me-1"></i> مزامنة مع الشركة
+                </button>
+            </div>
+        </div>
+
+        <div class="current-status-banner">
+            <div class="status-icon-large" id="resStatusIcon">
+                <i class="fa-solid fa-truck"></i>
+            </div>
+            <h3 class="fw-bold mb-2" id="resCurrentStatus"></h3>
+            <p class="text-muted mb-0" id="resEstDelivery"></p>
+        </div>
+
+        <h5 class="fw-bold mb-4"><i class="fa-solid fa-clock-rotate-left text-muted me-2"></i>سجل الحركات</h5>
+
+        <div class="tracking-timeline" id="resTimeline">
+            <!-- Populated by JS -->
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function searchTracking(e) {
+        if (e) e.preventDefault();
+
+        const input = document.getElementById('trackingInput').value.trim();
+        if (!input) return;
+
+        const btn = document.getElementById('searchBtn');
+        const loader = document.getElementById('loadingState');
+        const error = document.getElementById('errorState');
+        const card = document.getElementById('resultCard');
+
+        // Reset UI
+        btn.disabled = true;
+        card.style.display = 'none';
+        error.classList.add('d-none');
+        loader.classList.remove('d-none');
+
+        try {
+            const res = await fetch(`/api/shipments/${input}/tracking`);
+            const data = await res.json();
+
+            loader.classList.add('d-none');
+
+            if (res.ok && data.success) {
+                renderTrackingResult(data);
+            } else {
+                showError(data.detail || 'رقم التتبع غير صحيح أو الشحنة غير موجودة');
+            }
+        } catch (err) {
+            loader.classList.add('d-none');
+            showError('حدث خطأ في الاتصال بالخادم. يرجى المحاولة لاحقاً.');
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    function showError(msg) {
+        document.getElementById('errorMessage').textContent = msg;
+        document.getElementById('errorState').classList.remove('d-none');
+    }
+
+    function renderTrackingResult(data) {
+        document.getElementById('resTrackingNumber').textContent = data.tracking_number;
+        document.getElementById('resCurrentStatus').textContent = data.current_status;
+
+        // Date formatting
+        if (data.estimated_delivery) {
+            const dateStr = new Date(data.estimated_delivery).toLocaleDateString('ar-SA', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+            document.getElementById('resEstDelivery').innerHTML = `التوصيل المتوقع: <strong>${dateStr}</strong>`;
+        } else {
+            document.getElementById('resEstDelivery').textContent = '';
+        }
+
+        // Set Icon and Banner Color
+        const iconDiv = document.getElementById('resStatusIcon');
+        const st = data.current_status.toLowerCase();
+
+        iconDiv.className = 'status-icon-large'; // reset
+        if (st.includes('deliver')) {
+            iconDiv.classList.add('icon-success');
+            iconDiv.innerHTML = '<i class="fa-solid fa-box-open"></i>';
+        } else if (st.includes('return') || st.includes('fail')) {
+            iconDiv.classList.add('icon-danger');
+            iconDiv.innerHTML = '<i class="fa-solid fa-rotate-left"></i>';
+        } else if (st.includes('transit') || st.includes('out')) {
+            iconDiv.classList.add('icon-primary');
+            iconDiv.innerHTML = '<i class="fa-solid fa-truck-fast"></i>';
+        } else {
+            iconDiv.classList.add('icon-info');
+            iconDiv.innerHTML = '<i class="fa-solid fa-box"></i>';
+        }
+
+        // Render Timeline
+        const tl = document.getElementById('resTimeline');
+        tl.innerHTML = '';
+
+        if (data.events && data.events.length > 0) {
+            data.events.forEach((ev, idx) => {
+                const isCurrent = idx === 0;
+                const d = new Date(ev.date);
+                const timeStr = d.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+                const dateStr = d.toLocaleDateString('ar-SA');
+
+                tl.innerHTML += `
+                    <div class="timeline-item ${isCurrent ? 'current' : 'completed'}">
+                        <div class="row w-100">
+                            <div class="col-sm-3 text-sm-end text-muted small pb-2 pb-sm-0" dir="ltr">
+                                <div class="fw-bold">${dateStr}</div>
+                                <div>${timeStr}</div>
+                            </div>
+                            <div class="col-sm-9 pl-4">
+                                <div class="timeline-title fs-6">${ev.status}</div>
+                                ${ev.location ? `<div class="timeline-note small text-primary"><i class="fa-solid fa-location-dot me-1"></i> ${ev.location}</div>` : ''}
+                                ${ev.note ? `<div class="timeline-note mt-1">${ev.note}</div>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        } else {
+            tl.innerHTML = `<div class="text-center text-muted py-4">لم يتم تسجيل حركات تتبع لهذه الشحنة حتى الآن.</div>`;
+        }
+
+        document.getElementById('resultCard').style.display = 'block';
+    }
+
+    function syncWithCompany() {
+        alert("جاري الاتصال بـ API شركة الشحن لجلب أحدث حالة...");
+        // In real impl: call a /sync endpoint that forces an API pull.
+        setTimeout(() => searchTracking(), 1000);
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="h3 fw-bold text-gray-800">{{ page_title }}</h2>
+        <p class="text-gray-500 mb-0">تحليل أداء العملاء والقيمة الدائمة (LTV)</p>
+        <small class="text-muted"><i class="fa-solid fa-clock me-1"></i> تم التحديث للتو</small>
+    </div>
+    <div class="actions">
+        <!-- Date filter logic is built into the fetching -->
+        <button class="btn btn-outline-primary" onclick="window.print()"><i
+                class="fa-solid fa-file-export me-1"></i>تصدير</button>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row gx-2 gy-2 align-items-center">
+            <div class="col-md-4">
+                <input type="text" class="form-control" placeholder="البحث بالعميل أو الهاتف" id="searchInput"
+                    oninput="filterTable()">
+            </div>
+            <div class="col-md-8 text-end">
+                <select class="form-select d-inline-block w-auto text-muted ms-2">
+                    <option>25</option>
+                    <option>50</option>
+                </select>
+                <span class="text-muted small ms-2">عدد السطور لكل صفحة</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="text-muted small text-uppercase">رقم هاتف العميل</th>
+                    <th class="text-muted small text-uppercase">اسم العميل</th>
+                    <th class="text-muted small text-uppercase text-end">القيمة الكلية للعميل (LTV)</th>
+                    <th class="text-muted small text-uppercase text-end">متوسط قيمة الطلب</th>
+                    <th class="text-muted small text-uppercase text-center">عدد الطلبات</th>
+                    <th class="text-muted small text-uppercase text-center">كافة الفواتير</th>
+                    <th class="text-muted small text-uppercase text-center">فواتير المشتراة</th>
+                    <th class="text-muted small text-uppercase text-center">فواتير المستخدمة</th>
+                    <th class="text-muted small text-uppercase">تاريخ أول طلب</th>
+                    <th class="text-muted small text-uppercase">تاريخ آخر طلب</th>
+                    <th class="text-muted small text-uppercase text-center">عدد المنتجات المشتراة</th>
+                    <th class="text-muted small text-uppercase">كيفية الإضافة</th>
+                    <th class="text-muted small text-uppercase">قناة الإضافة</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr id="emptyState" style="display: none;">
+                    <td colspan="13" class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-users fa-3x mb-3 opacity-50"></i>
+                        <p class="mb-0">لا توجد بيانات متاحة حالياً</p>
+                    </td>
+                </tr>
+                <tr id="loadingState">
+                    <td colspan="13" class="text-center py-5">
+                        <div class="spinner-border text-primary" role="status"></div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let rowsData = [];
+    async function loadData() {
+        try {
+            const res = await fetch('/analytics/api/customers');
+            const data = await res.json();
+            rowsData = data.data;
+            renderTable();
+        } catch (e) { }
+    }
+
+    function renderTable() {
+        document.getElementById('loadingState').style.display = 'none';
+        const tb = document.getElementById('tableBody');
+        if (!rowsData.length) {
+            document.getElementById('emptyState').style.display = 'table-row';
+            return;
+        }
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const filtered = rowsData.filter(r => (r.name || '').toLowerCase().includes(query) || (r.phone || '').includes(query));
+
+        if (!filtered.length) {
+            document.getElementById('emptyState').style.display = 'table-row';
+            tb.innerHTML = '';
+        } else {
+            document.getElementById('emptyState').style.display = 'none';
+            tb.innerHTML = filtered.map(r => `
+                <tr>
+                    <td class="text-nowrap" dir="ltr"><i class="fa-solid fa-phone text-muted me-1"></i>${r.phone}</td>
+                    <td class="fw-bold">${r.name}</td>
+                    <td class="text-end fw-semibold text-primary">${r.ltv.toFixed(2)}</td>
+                    <td class="text-end text-muted">${r.avg_order.toFixed(2)}</td>
+                    <td class="text-center"><span class="badge bg-primary rounded-pill">${r.orders_count}</span></td>
+                    <td class="text-center">${r.total_invoices}</td>
+                    <td class="text-center text-success">${r.total_invoices}</td>
+                    <td class="text-center text-muted">0</td>
+                    <td class="text-nowrap small text-muted">${r.first_order}</td>
+                    <td class="text-nowrap small text-muted">${r.last_order}</td>
+                    <td class="text-center">${r.items_bought}</td>
+                    <td><span class="badge bg-light text-dark">${r.acquisition_how}</span></td>
+                    <td><span class="badge bg-light text-dark">${r.acquisition_channel}</span></td>
+                </tr>
+            `).join('');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadData);
+</script>
+{% endblock %}

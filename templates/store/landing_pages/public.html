@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page.seo_title_ar or page.title }}</title>
+    {% if page.seo_desc_ar %}
+    <meta name="description" content="{{ page.seo_desc_ar }}">
+    {% endif %}
+    {% if page.seo_title_en %}
+    <meta property="og:title" content="{{ page.seo_title_en }}">
+    {% endif %}
+    {% if page.seo_desc_en %}
+    <meta property="og:description" content="{{ page.seo_desc_en }}">
+    {% endif %}
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            line-height: 1.8;
+        }
+
+        .lp-public-container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Hero Section */
+        .lp-public-hero {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: #fff;
+            padding: 80px 0 60px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lp-public-hero::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            left: -80px;
+            width: 400px;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+        }
+
+        .lp-public-hero::after {
+            content: '';
+            position: absolute;
+            bottom: -120px;
+            right: -60px;
+            width: 350px;
+            height: 350px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 50%;
+        }
+
+        .lp-public-hero h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .lp-public-hero p {
+            font-size: 1.15rem;
+            opacity: 0.85;
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .lp-public-hero-img {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 16px;
+            margin-top: 32px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Content Body */
+        .lp-public-body {
+            padding: 48px 0;
+        }
+
+        .lp-public-body h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #1e293b;
+        }
+
+        .lp-public-body p {
+            font-size: 1rem;
+            color: #475569;
+            margin-bottom: 16px;
+        }
+
+        .lp-public-body img {
+            max-width: 100%;
+            border-radius: 12px;
+            margin: 16px 0;
+        }
+
+        /* Footer */
+        .lp-public-footer {
+            text-align: center;
+            padding: 32px 0;
+            border-top: 1px solid #e2e8f0;
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 768px) {
+            .lp-public-hero {
+                padding: 48px 0 36px;
+            }
+
+            .lp-public-hero h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Hero -->
+    <div class="lp-public-hero">
+        <div class="lp-public-container">
+            <h1>{{ page.content.hero_title if page.content and page.content.hero_title else page.title }}</h1>
+            {% if page.content and page.content.hero_subtitle %}
+            <p>{{ page.content.hero_subtitle }}</p>
+            {% endif %}
+            {% if page.content and page.content.hero_image %}
+            <img src="{{ page.content.hero_image }}" alt="{{ page.title }}" class="lp-public-hero-img">
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Body Content -->
+    <div class="lp-public-body">
+        <div class="lp-public-container">
+            {% if page.content and page.content.body_html %}
+            {{ page.content.body_html | safe }}
+            {% else %}
+            <p style="text-align:center; color:#94a3b8; padding:40px 0;">محتوى الصفحة سيظهر هنا</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="lp-public-footer">
+        <div class="lp-public-container">
+            <p>جميع الحقوق محفوظة &copy; {{ page.title }}</p>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -273,11 +273,14 @@ const Wizard = {
     cart: [],
     customerId: null,
     step: 1,
+    shippingCompanies: [],
+    selectedShippingId: null,
 
     reset() {
         this.cart = [];
         this.customerId = null;
         this.step = 1;
+        this.selectedShippingId = null;
         this.updateUI();
         this.renderCart();
 
@@ -285,6 +288,189 @@ const Wizard = {
         const searchInput = document.getElementById('productSearch');
         searchInput.value = '';
         searchInput.oninput = (e) => this.searchProducts(e.target.value);
+
+        // Customer Search Listener  
+        this.initCustomerSearch();
+
+        // Load currencies for Step 1
+        this.loadCurrencies();
+
+        // Load shipping companies for Step 3
+        this.loadShippingCompanies();
+    },
+
+    /** Initialize dynamic customer search with dropdown */
+    initCustomerSearch() {
+        const input = document.getElementById('customerSearch');
+        const results = document.getElementById('customerSearchResults');
+        if (!input || !results) return;
+
+        input.value = '';
+        let timeout = null;
+
+        input.oninput = (e) => {
+            clearTimeout(timeout);
+            const q = e.target.value.trim();
+            if (q.length < 2) {
+                results.style.display = 'none';
+                return;
+            }
+            timeout = setTimeout(() => this.searchCustomers(q), 300);
+        };
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#customerSearch') && !e.target.closest('#customerSearchResults')) {
+                results.style.display = 'none';
+            }
+        });
+    },
+
+    /** Load currencies from settings API and populate dropdown */
+    async loadCurrencies() {
+        const select = document.getElementById('orderCurrency');
+        if (!select) return;
+
+        try {
+            const res = await fetch(`${API_BASE}/settings/currencies`);
+            const currencies = await res.json();
+
+            select.innerHTML = '';
+            if (!currencies || currencies.length === 0) {
+                select.innerHTML = '<option value="SAR">ريال سعودي (SAR)</option>';
+                return;
+            }
+
+            currencies.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.code;
+                opt.textContent = `${c.name_ar || c.name || c.code} (${c.code})`;
+                if (c.is_default) opt.selected = true;
+                select.appendChild(opt);
+            });
+        } catch (e) {
+            console.error('Currency load error:', e);
+            select.innerHTML = '<option value="SAR">ريال سعودي (SAR)</option>';
+        }
+    },
+
+    /** Search customers via API and show dropdown */
+    async searchCustomers(query) {
+        const results = document.getElementById('customerSearchResults');
+        results.innerHTML = '<div style="padding:10px;text-align:center;color:#94a3b8"><i class="fa fa-spinner fa-spin"></i> جاري البحث...</div>';
+        results.style.display = 'block';
+
+        try {
+            const res = await fetch(`${API_BASE}/customers?search=${encodeURIComponent(query)}&limit=10`);
+            const data = await res.json();
+            const customers = data.customers || data.data || [];
+
+            if (!customers.length) {
+                results.innerHTML = '<div style="padding:10px;text-align:center;color:#94a3b8">لا توجد نتائج</div>';
+                return;
+            }
+
+            results.innerHTML = customers.map(c => `
+                <div class="search-item" style="padding:10px;cursor:pointer;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:10px" 
+                     onclick="Wizard.selectCustomer(${c.id}, '${(c.name || '').replace(/'/g, "\\'")}', '${c.mobile || ''}', '${c.email || ''}')">
+                    <div style="width:36px;height:36px;background:#e2e8f0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#64748b;flex-shrink:0">
+                        ${(c.name || '?')[0]}
+                    </div>
+                    <div style="flex:1;min-width:0">
+                        <div style="font-weight:600;font-size:0.9rem">${c.name || 'بدون اسم'}</div>
+                        <div style="font-size:0.8rem;color:#94a3b8">${c.mobile || ''} ${c.email ? '• ' + c.email : ''}</div>
+                    </div>
+                    <div style="font-size:0.75rem;color:#10b981">${c.total_orders || 0} طلب</div>
+                </div>
+            `).join('');
+        } catch (e) {
+            console.error('Customer search error:', e);
+            results.innerHTML = '<div style="padding:10px;text-align:center;color:#e74c3c">فشل البحث</div>';
+        }
+    },
+
+    /** Select a customer from the dropdown */
+    selectCustomer(id, name, mobile, email) {
+        this.customerId = id;
+        document.getElementById('customerSearch').value = name;
+        document.getElementById('customerSearchResults').style.display = 'none';
+        document.getElementById('guestName').value = name;
+        document.getElementById('guestPhone').value = mobile;
+
+        // Show selected customer badge
+        const badge = document.getElementById('selectedCustomerBadge');
+        if (badge) {
+            badge.innerHTML = `
+                <div class="alert alert-success py-2 px-3 d-flex align-items-center gap-2 mt-2" style="font-size:0.9rem">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>تم اختيار: <strong>${name}</strong></span>
+                    <button type="button" class="btn-close ms-auto" style="font-size:0.6rem" onclick="Wizard.clearCustomer()"></button>
+                </div>`;
+        }
+    },
+
+    /** Clear selected customer */
+    clearCustomer() {
+        this.customerId = null;
+        document.getElementById('customerSearch').value = '';
+        document.getElementById('guestName').value = '';
+        document.getElementById('guestPhone').value = '';
+        const badge = document.getElementById('selectedCustomerBadge');
+        if (badge) badge.innerHTML = '';
+    },
+
+    /** Load real shipping companies from the database */
+    async loadShippingCompanies() {
+        try {
+            const res = await fetch(`${API_BASE}/shipping-companies`, {
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` }
+            });
+            const data = await res.json();
+            const companies = data.companies || data || [];
+            this.shippingCompanies = companies.filter(c => c.is_active !== false);
+            this.renderShippingOptions();
+        } catch (e) {
+            console.error('Shipping companies load error:', e);
+        }
+    },
+
+    /** Render shipping companies as radio options in Step 3 */
+    renderShippingOptions() {
+        const container = document.getElementById('shippingOptionsContainer');
+        if (!container) return;
+
+        if (!this.shippingCompanies.length) {
+            container.innerHTML = `
+                <div class="p-3 bg-light border rounded mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="shipping" value="standard" id="shipStandard" checked>
+                        <label class="form-check-label" for="shipStandard">
+                            شحن قياسي (يتم حسابه تلقائياً)
+                        </label>
+                    </div>
+                </div>`;
+            return;
+        }
+
+        container.innerHTML = this.shippingCompanies.map((c, i) => `
+            <div class="p-3 bg-light border rounded mb-2" style="cursor:pointer" onclick="document.getElementById('ship_${c.id}').checked=true; Wizard.selectedShippingId=${c.id}">
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="shipping" value="${c.id}" id="ship_${c.id}" ${i === 0 ? 'checked' : ''} onchange="Wizard.selectedShippingId=${c.id}">
+                    <label class="form-check-label d-flex align-items-center gap-2" for="ship_${c.id}" style="cursor:pointer">
+                        <i class="fa-solid fa-truck text-primary"></i>
+                        <div>
+                            <div class="fw-bold">${c.name}</div>
+                            <small class="text-muted">${c.provider || 'شحن مخصص'} ${c.estimated_days ? '• ' + c.estimated_days + ' أيام عمل' : ''}</small>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        `).join('');
+
+        // Auto-select first
+        if (this.shippingCompanies.length > 0) {
+            this.selectedShippingId = this.shippingCompanies[0].id;
+        }
     },
 
     updateUI() {
@@ -487,19 +673,12 @@ const Wizard = {
         if (!await window.notifier.showConfirm("تأكيد إنشاء الطلب؟")) return;
 
         const guestName = document.getElementById('guestName').value;
-        // Mock payload structure matching OrderCreate schema
-        // Note: For real guest, backend handles it if customer_id is null/0?
-        // Our backend implementation expects customer_id or auto-creates guest if ID provided but not found?
-        // Actually the backend code: `if order.customer_id: ... if not customer: create guest`. 
-        // We will pass customer_id=0 for guest or real ID.
 
         const payload = {
-            customer_id: this.customerId || 0, // 0 triggers guest logic in some flows, or we can handle it
+            customer_id: this.customerId || 0,
             items: this.cart.map(i => ({ variant_id: i.variant_id, quantity: i.quantity })),
-            shipping_method: "standard"
-            // Backend will likely create a guest named "Guest" if ID=0. 
-            // Better to update backend to accept "guest_info". 
-            // For now, let's assume standard flow.
+            shipping_method: "standard",
+            shipping_company: this.selectedShippingId || null
         };
 
         try {

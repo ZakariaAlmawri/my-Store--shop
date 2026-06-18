@@ -1,0 +1,47 @@
+<div class="dropdown currency-switcher">
+    <button class="btn btn-outline-secondary dropdown-toggle btn-sm rtl-dropdown" type="button" id="currencyDropdown"
+        data-bs-toggle="dropdown" aria-expanded="false" style="min-width: 90px;">
+        <i class="fa-solid fa-coins me-1 ms-1"></i>
+        {{ request.state.currency.code }}
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" aria-labelledby="currencyDropdown">
+        <li><a class="dropdown-item" href="#" onclick="switchCurrency('SAR')">ر.س (SAR)</a></li>
+        <li><a class="dropdown-item" href="#" onclick="switchCurrency('USD')">$ (USD)</a></li>
+        <li><a class="dropdown-item" href="#" onclick="switchCurrency('EUR')">€ (EUR)</a></li>
+        <li><a class="dropdown-item" href="#" onclick="switchCurrency('AED')">د.إ (AED)</a></li>
+        <li><a class="dropdown-item" href="#" onclick="switchCurrency('GBP')">£ (GBP)</a></li>
+    </ul>
+</div>
+
+<script>
+    async function switchCurrency(currencyCode) {
+        try {
+            const res = await fetch('/api/session/currency', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ currency: currencyCode })
+            });
+
+            if (res.ok) {
+                // Reload page to reflect new prices
+                window.location.reload();
+            } else {
+                console.error('Failed to update currency');
+            }
+        } catch (e) {
+            console.error('Error updating currency:', e);
+        }
+    }
+</script>
+<style>
+    .currency-switcher .dropdown-item {
+        text-align: right;
+        font-size: 0.9rem;
+    }
+
+    .currency-switcher .dropdown-item:active {
+        background-color: var(--st-primary);
+    }
+</style>

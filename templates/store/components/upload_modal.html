@@ -1,0 +1,101 @@
+{# ── Upload Theme Modal Component ───────────────────────────────────────
+Usage: {% include "store/components/upload_modal.html" %}
+──────────────────────────────────────────────────────────────────────── #}
+
+<!-- Upload Modal Backdrop -->
+<div class="upload-modal-backdrop" id="uploadModalBackdrop">
+    <div class="upload-modal" role="dialog" aria-labelledby="uploadModalTitle" aria-modal="true">
+
+        <!-- Header -->
+        <div class="upload-modal-header">
+            <h3 id="uploadModalTitle"><i class="fa-solid fa-cloud-arrow-up me-2" style="color:var(--st-primary)"></i>
+                رفع ثيم جديد</h3>
+            <button class="btn-modal-close" onclick="uploadController.closeUploadModal()" aria-label="إغلاق">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Body -->
+        <div class="upload-modal-body">
+            <!-- Theme Name -->
+            <div class="upload-form-group">
+                <label for="uploadThemeName">الاسم <span class="required">*</span></label>
+                <input type="text" id="uploadThemeName" placeholder="اسم الثيم" autocomplete="off">
+            </div>
+
+            <!-- Theme Description -->
+            <div class="upload-form-group">
+                <label for="uploadThemeDesc">الوصف</label>
+                <textarea id="uploadThemeDesc" placeholder="وصف مختصر للثيم (اختياري)" rows="2"></textarea>
+            </div>
+
+            <!-- Drop Zone -->
+            <div class="upload-form-group">
+                <label>ملف الثيم <span class="required">*</span></label>
+                <div class="drop-zone" id="uploadDropZone">
+                    <div class="drop-zone-icon">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <div class="drop-zone-text">
+                        <a onclick="document.getElementById('uploadFileInput').click()">استعراض</a>
+                        أو اسحب الملف وأفلته هنا
+                    </div>
+                    <div class="drop-zone-hint">ZIP فقط — الحد الأقصى 50 ميغابايت</div>
+                </div>
+                <input type="file" id="uploadFileInput" accept=".zip" style="display:none">
+
+                <!-- File Preview -->
+                <div class="file-preview" id="filePreview">
+                    <div class="file-preview-icon">
+                        <i class="fa-solid fa-file-zipper"></i>
+                    </div>
+                    <div class="file-preview-info">
+                        <div class="file-preview-name"></div>
+                        <div class="file-preview-size"></div>
+                    </div>
+                    <button class="btn-remove-file" onclick="uploadController.removeSelectedFile()"
+                        aria-label="إزالة الملف">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="upload-progress" id="uploadProgress">
+                    <div class="progress-bar-track">
+                        <div class="progress-bar-fill" id="progressBarFill"></div>
+                    </div>
+                    <div class="progress-text" id="progressText">0%</div>
+                </div>
+
+                <!-- Error Message -->
+                <div class="upload-error" id="uploadError">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="upload-modal-footer">
+            <button class="btn-themes-primary" onclick="uploadController.uploadThemeFile()">
+                <i class="fa-solid fa-upload"></i> حفظ
+            </button>
+            <button class="btn-themes-secondary" onclick="uploadController.closeUploadModal()">إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<!-- Rename Modal -->
+<div class="rename-modal-backdrop" id="renameModalBackdrop">
+    <div class="rename-modal">
+        <h3><i class="fa-solid fa-pen me-2" style="color:var(--st-primary)"></i>إعادة تسمية الثيم</h3>
+        <input type="text" id="renameInput" placeholder="الاسم الجديد" autocomplete="off">
+        <div class="rename-modal-actions">
+            <button class="btn-themes-primary" id="renameSaveBtn">
+                <i class="fa-solid fa-check"></i> حفظ
+            </button>
+            <button class="btn-themes-secondary"
+                onclick="document.getElementById('renameModalBackdrop').classList.remove('open'); document.body.style.overflow='';">إلغاء</button>
+        </div>
+    </div>
+</div>

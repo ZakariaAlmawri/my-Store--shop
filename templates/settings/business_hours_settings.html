@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block title %}أوقات العمل والإجازات - الإعدادات{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a href="/settings" class="text-decoration-none text-muted">الإعدادات</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">أوقات العمل</li>
+            </ol>
+        </nav>
+        <h2 class="h4 fw-bold mb-0">أوقات العمل والإجازات</h2>
+    </div>
+    <button class="btn btn-primary rounded-pill px-4" onclick="saveBusinessHours()">
+        <i class="fa-solid fa-floppy-disk me-2"></i>حفظ التغييرات
+    </button>
+</div>
+
+<div class="row g-4">
+    <!-- Weekly Schedule -->
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom-0 pt-4 px-4">
+                <h6 class="fw-bold mb-0"><i class="fa-solid fa-clock me-2 text-primary"></i>الجدول الأسبوعي</h6>
+            </div>
+            <div class="card-body px-4 pb-4">
+                <div class="table-responsive">
+                    <table class="table table-borderless align-middle mb-0" id="hoursTable">
+                        <thead>
+                            <tr class="text-muted small">
+                                <th style="width:130px">اليوم</th>
+                                <th style="width:80px" class="text-center">مفتوح</th>
+                                <th>من</th>
+                                <th>إلى</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Holidays -->
+        <div class="card border-0 shadow-sm mt-4">
+            <div
+                class="card-header bg-white border-bottom-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0"><i class="fa-solid fa-calendar-xmark me-2 text-danger"></i>الإجازات والعطل</h6>
+                <button class="btn btn-sm btn-outline-primary rounded-pill" onclick="showAddHoliday()">
+                    <i class="fa-solid fa-plus me-1"></i>إضافة إجازة
+                </button>
+            </div>
+            <div class="card-body px-4 pb-4">
+                <div id="addHolidayForm" class="border rounded p-3 mb-3" style="display:none;">
+                    <div class="row g-2">
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted">التاريخ</label>
+                            <input type="date" class="form-control form-control-sm" id="holidayDate">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted">الوصف (عربي)</label>
+                            <input type="text" class="form-control form-control-sm" id="holidayDescAr"
+                                placeholder="مثال: عيد الفطر">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted">الوصف (إنجليزي)</label>
+                            <input type="text" class="form-control form-control-sm" id="holidayDescEn"
+                                placeholder="e.g. Eid Al-Fitr">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="holidayRecurring">
+                                <label class="form-check-label small" for="holidayRecurring">سنوي</label>
+                            </div>
+                        </div>
+                        <div class="col-md-1 d-flex align-items-end">
+                            <button class="btn btn-sm btn-primary w-100" onclick="addHoliday()"><i
+                                    class="fa-solid fa-check"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle small mb-0">
+                        <thead>
+                            <tr class="text-muted">
+                                <th>التاريخ</th>
+                                <th>الوصف</th>
+                                <th class="text-center">سنوي</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="holidaysBody">
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-3">جاري التحميل...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom-0 pt-4 px-4">
+                <h6 class="fw-bold mb-0"><i class="fa-solid fa-eye me-2 text-success"></i>معاينة — أقرب 5 أيام عمل</h6>
+            </div>
+            <div class="card-body px-4 pb-4">
+                <ul class="list-group list-group-flush" id="previewList">
+                    <li class="list-group-item text-muted small text-center">احفظ التغييرات لتحديث المعاينة</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-body px-4 py-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center"
+                        style="width:48px;height:48px;">
+                        <i class="fa-solid fa-info text-primary"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold small">كيف يعمل؟</div>
+                        <p class="text-muted small mb-0">أوقات العمل تؤثر على حساب مواعيد التسليم المتوقعة (ETA) والردود
+                            التلقائية على نموذج التواصل.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const DAY_NAMES = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+    let hoursData = [];
+
+    async function loadHours() {
+        try {
+            const res = await fetch('/api/settings/business-hours');
+            hoursData = await res.json();
+        } catch (e) {
+            hoursData = [];
+        }
+
+        const tbody = document.querySelector('#hoursTable tbody');
+        tbody.innerHTML = '';
+
+        for (let d = 0; d < 7; d++) {
+            const existing = hoursData.find(h => h.day_of_week === d);
+            const open_time = existing ? existing.open_time : '09:00';
+            const close_time = existing ? existing.close_time : '21:00';
+            const is_closed = existing ? existing.is_closed : (d === 5);  // Friday off by default
+
+            const row = document.createElement('tr');
+            row.innerHTML = `
+            <td class="fw-bold">${DAY_NAMES[d]}</td>
+            <td class="text-center">
+                <div class="form-check form-switch d-flex justify-content-center">
+                    <input class="form-check-input" type="checkbox" data-day="${d}" ${!is_closed ? 'checked' : ''} onchange="toggleDay(this)">
+                </div>
+            </td>
+            <td>
+                <input type="time" class="form-control form-control-sm" data-day="${d}" data-field="open" value="${open_time}" ${is_closed ? 'disabled' : ''}>
+            </td>
+            <td>
+                <input type="time" class="form-control form-control-sm" data-day="${d}" data-field="close" value="${close_time}" ${is_closed ? 'disabled' : ''}>
+            </td>
+        `;
+            tbody.appendChild(row);
+        }
+    }
+
+    function toggleDay(el) {
+        const day = el.dataset.day;
+        const disabled = !el.checked;
+        document.querySelectorAll(`input[type="time"][data-day="${day}"]`).forEach(i => i.disabled = disabled);
+    }
+
+    async function saveBusinessHours() {
+        const rows = [];
+        for (let d = 0; d < 7; d++) {
+            const toggle = document.querySelector(`input[type="checkbox"][data-day="${d}"]`);
+            const openInput = document.querySelector(`input[data-day="${d}"][data-field="open"]`);
+            const closeInput = document.querySelector(`input[data-day="${d}"][data-field="close"]`);
+            rows.push({
+                day_of_week: d,
+                open_time: openInput.value,
+                close_time: closeInput.value,
+                is_closed: !toggle.checked
+            });
+        }
+        try {
+            const res = await fetch('/api/settings/business-hours', {
+                method: 'PUT', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(rows)
+            });
+            if (res.ok) {
+                if (typeof notifier !== 'undefined') notifier.showToast('تم حفظ أوقات العمل بنجاح', 'success');
+                loadPreview();
+            }
+        } catch (e) { console.error(e); }
+    }
+
+    // Holidays
+    async function loadHolidays() {
+        try {
+            const res = await fetch('/api/settings/holidays');
+            const data = await res.json();
+            const tbody = document.getElementById('holidaysBody');
+            if (!data.length) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">لا توجد إجازات مضافة</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map(h => `
+            <tr>
+                <td>${h.date}</td>
+                <td>${h.description_ar || h.description_en || '-'}</td>
+                <td class="text-center">${h.is_recurring ? '<i class="fa-solid fa-check text-success"></i>' : '-'}</td>
+                <td class="text-end">
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteHoliday(${h.id})"><i class="fa-solid fa-trash-can"></i></button>
+                </td>
+            </tr>
+        `).join('');
+        } catch (e) { console.error(e); }
+    }
+
+    function showAddHoliday() {
+        document.getElementById('addHolidayForm').style.display = document.getElementById('addHolidayForm').style.display === 'none' ? 'block' : 'none';
+    }
+
+    async function addHoliday() {
+        const body = {
+            date: document.getElementById('holidayDate').value,
+            description_ar: document.getElementById('holidayDescAr').value,
+            description_en: document.getElementById('holidayDescEn').value,
+            is_recurring: document.getElementById('holidayRecurring').checked
+        };
+        if (!body.date) return;
+        try {
+            await fetch('/api/settings/holidays', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            document.getElementById('addHolidayForm').style.display = 'none';
+            loadHolidays();
+            loadPreview();
+        } catch (e) { console.error(e); }
+    }
+
+    async function deleteHoliday(id) {
+        if (!confirm('حذف هذه الإجازة؟')) return;
+        await fetch(`/api/settings/holidays/${id}`, { method: 'DELETE' });
+        loadHolidays();
+        loadPreview();
+    }
+
+    // Preview
+    async function loadPreview() {
+        try {
+            const res = await fetch('/api/settings/business-hours/preview');
+            const data = await res.json();
+            const ul = document.getElementById('previewList');
+            ul.innerHTML = data.map(d => `
+            <li class="list-group-item d-flex justify-content-between align-items-center py-2">
+                <span><i class="fa-regular fa-calendar-check text-success me-2"></i>${d.day_name} — ${d.date}</span>
+                <span class="badge bg-primary bg-opacity-10 text-primary">${d.hours}</span>
+            </li>
+        `).join('');
+        } catch (e) { console.error(e); }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadHours();
+        loadHolidays();
+        loadPreview();
+    });
+</script>
+{% endblock %}

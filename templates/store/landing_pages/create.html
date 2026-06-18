@@ -1,0 +1,880 @@
+{% extends "base.html" %}
+
+{% block title %}إنشاء صفحة هبوط — المتجر الإلكتروني{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/landing-pages.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- Back Link -->
+<a href="/store/landing-pages"
+    style="display:inline-flex; align-items:center; gap:8px; color:#64748b; font-size:0.9rem; font-weight:600; margin-bottom:20px; text-decoration:none;">
+    <i class="fa-solid fa-arrow-right"></i> العودة إلى صفحات الهبوط
+</a>
+
+<!-- ═══════════════════════  Stepper  ═══════════════════════ -->
+<div class="wizard-stepper" id="wizardStepper">
+    <div class="wizard-step-item active" data-step="1">
+        <div class="wizard-step-circle">1</div>
+        <span class="wizard-step-label">الإعدادات</span>
+    </div>
+    <div class="wizard-step-connector"></div>
+    <div class="wizard-step-item" data-step="2">
+        <div class="wizard-step-circle">2</div>
+        <span class="wizard-step-label">المنتجات والقوالب</span>
+    </div>
+    <div class="wizard-step-connector"></div>
+    <div class="wizard-step-item" data-step="3">
+        <div class="wizard-step-circle">3</div>
+        <span class="wizard-step-label">تخصيص ونشر</span>
+    </div>
+</div>
+
+<!-- ═══════════════════════  Wizard Body  ═══════════════════════ -->
+<div class="wizard-body">
+
+    <!-- ★ Step 1: Settings ★ -->
+    <div class="wizard-panel active" id="wizStep1">
+        <h2><i class="fa-solid fa-gear me-2" style="color:var(--lp-primary);"></i> إعدادات الصفحة</h2>
+        <p class="wizard-subtitle">حدد العنوان والرابط ومعلومات SEO لصفحة الهبوط الخاصة بك</p>
+
+        <div class="wiz-form-row single">
+            <div class="wiz-field">
+                <label>عنوان الصفحة <span class="required">*</span></label>
+                <input type="text" id="wizTitle" placeholder="مثال: عروض الصيف الحصرية" oninput="autoGenerateSlug()">
+                <div class="field-error" id="wizTitleError">عنوان الصفحة مطلوب</div>
+            </div>
+        </div>
+
+        <div class="wiz-form-row single">
+            <div class="wiz-field">
+                <label>رابط الصفحة (Slug) <span class="required">*</span></label>
+                <input type="text" id="wizSlug" placeholder="summer-offers" dir="ltr" style="text-align:left;"
+                    oninput="checkSlugAvailability()">
+                <div class="slug-preview">
+                    <span class="slug-base">mystore.com/store/p/</span>
+                    <span class="slug-value" id="slugPreview">---</span>
+                    <span class="slug-status" id="slugStatus"></span>
+                </div>
+                <div class="field-error" id="wizSlugError">رابط الصفحة مطلوب</div>
+            </div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0;">
+        <h3 style="font-size:1rem; font-weight:700; color:#475569; margin-bottom:16px;">
+            <i class="fa-solid fa-search-plus me-2"></i> تحسين محركات البحث (SEO)
+        </h3>
+
+        <div class="wiz-form-row">
+            <div class="wiz-field">
+                <label>عنوان SEO (عربي)</label>
+                <input type="text" id="wizSeoTitleAr" placeholder="عنوان يظهر في نتائج البحث">
+                <div class="field-hint">يفضل ألا يتجاوز 60 حرفاً</div>
+            </div>
+            <div class="wiz-field">
+                <label>عنوان SEO (English)</label>
+                <input type="text" id="wizSeoTitleEn" placeholder="Title shown in search results" dir="ltr"
+                    style="text-align:left;">
+                <div class="field-hint">Recommended: under 60 characters</div>
+            </div>
+        </div>
+
+        <div class="wiz-form-row">
+            <div class="wiz-field">
+                <label>وصف SEO (عربي)</label>
+                <textarea id="wizSeoDescAr" placeholder="وصف مختصر يظهر في نتائج البحث..." rows="3"></textarea>
+                <div class="field-hint">يفضل ألا يتجاوز 160 حرفاً</div>
+            </div>
+            <div class="wiz-field">
+                <label>وصف SEO (English)</label>
+                <textarea id="wizSeoDescEn" placeholder="Brief description for search results..." rows="3" dir="ltr"
+                    style="text-align:left;"></textarea>
+                <div class="field-hint">Recommended: under 160 characters</div>
+            </div>
+        </div>
+
+        <div class="wizard-footer">
+            <div></div>
+            <button class="btn-wizard-next" onclick="wizardNext()">
+                التالي <i class="fa-solid fa-arrow-left"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ★ Step 2: Products & Templates ★ -->
+    <div class="wizard-panel" id="wizStep2">
+        <h2><i class="fa-solid fa-boxes-stacked me-2" style="color:var(--lp-primary);"></i> المنتجات والقوالب</h2>
+        <p class="wizard-subtitle">اختر المنتج الذي تريد عرضه واختر قالب تصميم الصفحة</p>
+
+        <!-- Product Selection -->
+        <div class="wiz-product-selector">
+            <h3><i class="fa-solid fa-box"></i> المنتجات المرتبطة (اختياري)</h3>
+            <button type="button" class="btn-open-picker" onclick="openProductPicker()">
+                <i class="fa-solid fa-grid-2"></i>
+                اختيار المنتجات
+            </button>
+            <div class="wiz-selected-products" id="selectedProductsArea"></div>
+        </div>
+
+        <!-- Template Gallery -->
+        <div class="wiz-template-gallery">
+            <h3><i class="fa-solid fa-palette"></i> اختر قالب التصميم <span class="required">*</span></h3>
+            <div class="wiz-templates-grid" id="templatesGrid">
+                {% for tpl in lp_templates %}
+                <div class="wiz-template-card" data-tpl-id="{{ tpl.id }}" data-pricing="{{ tpl.pricing }}"
+                    data-price="{{ tpl.price or 0 }}" onclick="selectTemplate(this)">
+                    <div class="wiz-tpl-thumb">
+                        <div class="thumb-gradient"
+                            style="--thumb-bg: {{ tpl.thumbnail_gradient|default('linear-gradient(45deg, #f3f4f6, #e5e7eb)') }}; background: var(--thumb-bg);">
+                            <i class="fa-solid fa-file-code"></i>
+                        </div>
+                        {% if tpl.pricing == 'free' %}
+                        <span class="wiz-tpl-badge free">مجاني</span>
+                        {% else %}
+                        <span class="wiz-tpl-badge paid">{{ tpl.price }} ر.س</span>
+                        {% endif %}
+                    </div>
+                    <div class="wiz-tpl-info">
+                        <div class="wiz-tpl-name">{{ tpl.name_ar }}</div>
+                        <div class="wiz-tpl-desc">{{ tpl.description }}</div>
+                        <div class="wiz-tpl-meta">
+                            {% if tpl.pricing == 'free' %}
+                            <span class="wiz-tpl-price free">مجاني</span>
+                            {% else %}
+                            <span class="wiz-tpl-price">{{ tpl.price }} ر.س</span>
+                            {% endif %}
+                            <span class="wiz-tpl-rating"><i class="fa-solid fa-star"></i> {{ tpl.rating }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="field-error" id="wizTemplateError" style="margin-top:8px;">يرجى اختيار قالب</div>
+        </div>
+
+        <div class="wizard-footer">
+            <button class="btn-wizard-back" onclick="wizardBack()">
+                <i class="fa-solid fa-arrow-right"></i> السابق
+            </button>
+            <button class="btn-wizard-next" onclick="wizardNext()">
+                التالي <i class="fa-solid fa-arrow-left"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ★ Step 3: Customize & Publish ★ -->
+    <div class="wizard-panel" id="wizStep3">
+        <h2><i class="fa-solid fa-wand-magic-sparkles me-2" style="color:var(--lp-primary);"></i> تخصيص ونشر</h2>
+        <p class="wizard-subtitle">خصّص محتوى صفحة الهبوط ثم انشرها للزوار</p>
+
+        <div class="wiz-editor-area">
+            <!-- Hero Section Fields -->
+            <div class="wiz-form-row">
+                <div class="wiz-field">
+                    <label>عنوان البطل (Hero Title)</label>
+                    <input type="text" id="wizHeroTitle" placeholder="أدخل عنوان رئيسي جذاب">
+                </div>
+                <div class="wiz-field">
+                    <label>العنوان الفرعي (Subtitle)</label>
+                    <input type="text" id="wizHeroSubtitle" placeholder="نص تحت العنوان الرئيسي">
+                </div>
+            </div>
+
+            <div class="wiz-form-row single">
+                <div class="wiz-field">
+                    <label>رابط صورة البطل (Hero Image URL)</label>
+                    <input type="text" id="wizHeroImage" placeholder="https://example.com/image.jpg" dir="ltr"
+                        style="text-align:left;">
+                    <div class="field-hint">رابط الصورة التي ستظهر في أعلى الصفحة</div>
+                </div>
+            </div>
+
+            <!-- Rich Text Editor -->
+            <div class="wiz-field">
+                <label>محتوى الصفحة</label>
+                <div class="wiz-content-editor">
+                    <div class="wiz-editor-toolbar">
+                        <button class="wiz-editor-btn" onclick="execCmd('bold')" title="غامق"><i
+                                class="fa-solid fa-bold"></i></button>
+                        <button class="wiz-editor-btn" onclick="execCmd('italic')" title="مائل"><i
+                                class="fa-solid fa-italic"></i></button>
+                        <button class="wiz-editor-btn" onclick="execCmd('underline')" title="تسطير"><i
+                                class="fa-solid fa-underline"></i></button>
+                        <button class="wiz-editor-btn" onclick="execCmd('strikeThrough')" title="يتوسطه خط"><i
+                                class="fa-solid fa-strikethrough"></i></button>
+                        <div class="wiz-editor-separator"></div>
+                        <button class="wiz-editor-btn" onclick="execCmd('justifyRight')" title="محاذاة يمين"><i
+                                class="fa-solid fa-align-right"></i></button>
+                        <button class="wiz-editor-btn" onclick="execCmd('justifyCenter')" title="محاذاة وسط"><i
+                                class="fa-solid fa-align-center"></i></button>
+                        <button class="wiz-editor-btn" onclick="execCmd('justifyLeft')" title="محاذاة يسار"><i
+                                class="fa-solid fa-align-left"></i></button>
+                        <div class="wiz-editor-separator"></div>
+                        <button class="wiz-editor-btn" onclick="execCmd('insertUnorderedList')" title="قائمة نقطية"><i
+                                class="fa-solid fa-list-ul"></i></button>
+                        <button class="wiz-editor-btn" onclick="execCmd('insertOrderedList')" title="قائمة رقمية"><i
+                                class="fa-solid fa-list-ol"></i></button>
+                        <div class="wiz-editor-separator"></div>
+                        <button class="wiz-editor-btn" onclick="insertLink()" title="رابط"><i
+                                class="fa-solid fa-link"></i></button>
+                        <button class="wiz-editor-btn" onclick="execCmdArg('formatBlock', 'h2')" title="عنوان"><i
+                                class="fa-solid fa-heading"></i></button>
+                        <button class="wiz-editor-btn" onclick="execCmdArg('formatBlock', 'blockquote')"
+                            title="اقتباس"><i class="fa-solid fa-quote-right"></i></button>
+                    </div>
+                    <div class="wiz-editor-content" contenteditable="true" id="wizEditorContent" dir="rtl"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary before publish -->
+        <div id="wizSummary"
+            style="margin-top:24px; padding:20px; background:#f8fafc; border-radius:12px; border:1px solid #e2e8f0;">
+            <h3 style="font-size:1rem; font-weight:700; color:#1e293b; margin-bottom:12px;">
+                <i class="fa-solid fa-clipboard-check me-2" style="color:var(--lp-success);"></i> ملخص الصفحة
+            </h3>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; font-size:0.88rem; color:#475569;">
+                <div><strong>العنوان:</strong> <span id="sumTitle">—</span></div>
+                <div><strong>الرابط:</strong> <span id="sumSlug" dir="ltr">—</span></div>
+                <div><strong>القالب:</strong> <span id="sumTemplate">—</span></div>
+                <div><strong>المنتج:</strong> <span id="sumProduct">—</span></div>
+            </div>
+        </div>
+
+        <div class="wizard-footer">
+            <button class="btn-wizard-back" onclick="wizardBack()">
+                <i class="fa-solid fa-arrow-right"></i> السابق
+            </button>
+            <div style="display:flex; gap:10px;">
+                <button class="btn-wizard-next" onclick="saveDraft()" style="background:#64748b;">
+                    <i class="fa-solid fa-save"></i> حفظ كمسودة
+                </button>
+                <button class="btn-wizard-publish" onclick="publishPage()">
+                    <i class="fa-solid fa-rocket"></i> نشر الصفحة
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════  Product Picker Modal  ═══════════ -->
+<div class="lp-modal-overlay" id="productPickerModal">
+    <div class="pp-modal">
+        <div class="pp-header">
+            <div class="pp-header-gradient"></div>
+            <div class="pp-header-content">
+                <h3><i class="fa-solid fa-grid-2"></i> اختيار المنتجات</h3>
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <span class="pp-selection-badge" id="ppSelectionBadge">
+                        <i class="fa-solid fa-check-double"></i>
+                        <span id="ppSelectionCount">0</span> محدد
+                    </span>
+                    <button class="lp-modal-close" onclick="closeProductPicker()">
+                        <i class="fa-solid fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="pp-toolbar">
+            <div class="pp-search-wrap">
+                <i class="fa-solid fa-search"></i>
+                <input type="text" class="pp-search-input" id="ppSearchInput" placeholder="ابحث عن منتج بالاسم..."
+                    oninput="ppSearchProducts()">
+            </div>
+            <div class="pp-categories-row" id="ppCategoriesRow">
+                <button class="pp-cat-pill active" data-cat-id="" onclick="ppFilterCategory(this)">
+                    <i class="fa-solid fa-border-all"></i> الكل
+                </button>
+                <!-- categories injected by JS -->
+            </div>
+        </div>
+
+        <div class="pp-products-area" id="ppProductsArea">
+            <div class="pp-loading-shimmer" id="ppLoadingShimmer">
+                <div class="pp-shimmer-card"></div>
+                <div class="pp-shimmer-card"></div>
+                <div class="pp-shimmer-card"></div>
+                <div class="pp-shimmer-card"></div>
+                <div class="pp-shimmer-card"></div>
+                <div class="pp-shimmer-card"></div>
+            </div>
+            <div class="pp-products-grid" id="ppProductsGrid" style="display:none;"></div>
+            <div class="pp-empty-state" id="ppEmptyState" style="display:none;">
+                <i class="fa-solid fa-box-open"></i>
+                <p>لا توجد منتجات مطابقة للبحث</p>
+            </div>
+        </div>
+
+        <div class="pp-footer">
+            <div class="pp-footer-info">
+                تم تحديد <strong id="ppFooterCount">0</strong> منتج
+            </div>
+            <div class="pp-footer-actions">
+                <button class="btn-lp-secondary" onclick="closeProductPicker()">إلغاء</button>
+                <button class="btn-lp-primary" onclick="confirmProductSelection()">
+                    <i class="fa-solid fa-check"></i> تأكيد الاختيار
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Purchase Confirmation Modal -->
+<div class="lp-modal-overlay lp-purchase-modal" id="purchaseModal">
+    <div class="lp-modal" style="max-width:440px;">
+        <div class="lp-modal-header">
+            <h3><i class="fa-solid fa-cart-shopping me-2"></i> شراء القالب</h3>
+            <button class="lp-modal-close" onclick="closePurchaseModal()">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+        <div class="lp-modal-body" style="text-align:center;">
+            <div style="font-size:3rem; color:var(--lp-primary); margin-bottom:12px;">
+                <i class="fa-solid fa-bag-shopping"></i>
+            </div>
+            <div class="purchase-price" id="purchasePrice">500 ر.س</div>
+            <div class="purchase-desc">
+                سيتم خصم المبلغ من رصيد المحفظة. بعد الشراء سيكون القالب متاحاً للاستخدام.
+            </div>
+        </div>
+        <div class="lp-modal-footer" style="justify-content:center;">
+            <button class="btn-lp-secondary" onclick="closePurchaseModal()">إلغاء</button>
+            <button class="btn-lp-primary" onclick="confirmPurchase()"
+                style="background:linear-gradient(135deg,#059669,#10b981);">
+                <i class="fa-solid fa-check"></i> تأكيد الشراء
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="lp-toast" id="lpToast"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/landing-pages.js') }}"></script>
+<script>
+    // ═════════════════════════════════════════════════════════════════
+    // Wizard Controller (in-page, manages state between steps)
+    // ═════════════════════════════════════════════════════════════════
+    const wizardState = {
+        currentStep: 1,
+        title: '',
+        slug: '',
+        slugAvailable: false,
+        seoTitleAr: '',
+        seoTitleEn: '',
+        seoDescAr: '',
+        seoDescEn: '',
+        productId: null,
+        productName: null,
+        templateId: null,
+        templateName: null,
+        templatePricing: null,
+        templatePrice: null,
+        templatePurchased: false,
+        content: {},
+    };
+
+    let slugCheckTimeout = null;
+
+    // ── Step Navigation ─────────────────────────────────────────
+    function wizardNext() {
+        if (!validateCurrentStep()) return;
+        saveCurrentStepData();
+        if (wizardState.currentStep < 3) {
+            wizardState.currentStep++;
+            renderWizard();
+        }
+    }
+
+    function wizardBack() {
+        saveCurrentStepData();
+        if (wizardState.currentStep > 1) {
+            wizardState.currentStep--;
+            renderWizard();
+        }
+    }
+
+    function renderWizard() {
+        const step = wizardState.currentStep;
+
+        // Update stepper
+        document.querySelectorAll('.wizard-step-item').forEach(item => {
+            const s = parseInt(item.dataset.step);
+            item.classList.remove('active', 'completed');
+            if (s === step) item.classList.add('active');
+            else if (s < step) item.classList.add('completed');
+        });
+        document.querySelectorAll('.wizard-step-connector').forEach((conn, i) => {
+            conn.classList.toggle('completed', i + 1 < step);
+        });
+
+        // Show/hide panels
+        document.querySelectorAll('.wizard-panel').forEach((panel, i) => {
+            panel.classList.toggle('active', i + 1 === step);
+        });
+
+        // Update summary on step 3
+        if (step === 3) updateSummary();
+    }
+
+    // ── Validation ──────────────────────────────────────────────
+    function validateCurrentStep() {
+        clearErrors();
+        const step = wizardState.currentStep;
+
+        if (step === 1) {
+            let valid = true;
+            const title = document.getElementById('wizTitle').value.trim();
+            const slug = document.getElementById('wizSlug').value.trim();
+
+            if (!title) {
+                showError('wizTitle', 'wizTitleError');
+                valid = false;
+            }
+            if (!slug) {
+                showError('wizSlug', 'wizSlugError');
+                valid = false;
+            }
+            return valid;
+        }
+
+        if (step === 2) {
+            if (!wizardState.templateId) {
+                document.getElementById('wizTemplateError').style.display = 'block';
+                LPToast.show('يرجى اختيار قالب تصميم', 'error');
+                return false;
+            }
+            // Check if paid template needs purchase
+            if (wizardState.templatePricing === 'paid' && !wizardState.templatePurchased) {
+                openPurchaseModal();
+                return false;
+            }
+            return true;
+        }
+
+        return true;
+    }
+
+    function showError(inputId, errorId) {
+        const field = document.getElementById(inputId).closest('.wiz-field');
+        field.classList.add('has-error');
+    }
+    function clearErrors() {
+        document.querySelectorAll('.wiz-field.has-error').forEach(f => f.classList.remove('has-error'));
+        document.getElementById('wizTemplateError').style.display = 'none';
+    }
+
+    // ── Save Step Data ──────────────────────────────────────────
+    function saveCurrentStepData() {
+        const step = wizardState.currentStep;
+
+        if (step === 1) {
+            wizardState.title = document.getElementById('wizTitle').value.trim();
+            wizardState.slug = document.getElementById('wizSlug').value.trim();
+            wizardState.seoTitleAr = document.getElementById('wizSeoTitleAr').value.trim();
+            wizardState.seoTitleEn = document.getElementById('wizSeoTitleEn').value.trim();
+            wizardState.seoDescAr = document.getElementById('wizSeoDescAr').value.trim();
+            wizardState.seoDescEn = document.getElementById('wizSeoDescEn').value.trim();
+        }
+
+        if (step === 3) {
+            wizardState.content = {
+                hero_title: document.getElementById('wizHeroTitle').value.trim(),
+                hero_subtitle: document.getElementById('wizHeroSubtitle').value.trim(),
+                hero_image: document.getElementById('wizHeroImage').value.trim(),
+                body_html: document.getElementById('wizEditorContent').innerHTML,
+            };
+        }
+    }
+
+    // ── Auto-generate slug from title ───────────────────────────
+    function autoGenerateSlug() {
+        const title = document.getElementById('wizTitle').value.trim();
+        const slug = title
+            .toLowerCase()
+            .replace(/[\u0600-\u06FF]+/g, m => m.replace(/\s+/g, '-'))
+            .replace(/[^a-z0-9\u0600-\u06FF-]/g, '-')
+            .replace(/-+/g, '-')
+            .replace(/^-|-$/g, '');
+
+        // Transliterate Arabic to a simple slug
+        const latinSlug = title
+            .toLowerCase()
+            .replace(/\s+/g, '-')
+            .replace(/[^a-z0-9-]/g, '')
+            .replace(/-+/g, '-')
+            .replace(/^-|-$/g, '') || slug;
+
+        document.getElementById('wizSlug').value = latinSlug || 'page-' + Date.now();
+        document.getElementById('slugPreview').textContent = document.getElementById('wizSlug').value;
+        checkSlugAvailability();
+    }
+
+    // ── Slug Check ──────────────────────────────────────────────
+    function checkSlugAvailability() {
+        const slug = document.getElementById('wizSlug').value.trim();
+        document.getElementById('slugPreview').textContent = slug || '---';
+
+        if (slugCheckTimeout) clearTimeout(slugCheckTimeout);
+        if (!slug) {
+            document.getElementById('slugStatus').textContent = '';
+            return;
+        }
+
+        document.getElementById('slugStatus').textContent = '⏳';
+        document.getElementById('slugStatus').className = 'slug-status';
+
+        slugCheckTimeout = setTimeout(async () => {
+            try {
+                const res = await fetch('/api/store/landing-pages/check-slug', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ slug }),
+                });
+                const data = await res.json();
+                const statusEl = document.getElementById('slugStatus');
+                if (data.available) {
+                    statusEl.textContent = '✓ متاح';
+                    statusEl.className = 'slug-status available';
+                    wizardState.slugAvailable = true;
+                } else {
+                    statusEl.textContent = '✗ مستخدم';
+                    statusEl.className = 'slug-status taken';
+                    wizardState.slugAvailable = false;
+                    if (data.suggestion) {
+                        statusEl.textContent += ` — جرب: ${data.suggestion}`;
+                    }
+                }
+            } catch (e) {
+                document.getElementById('slugStatus').textContent = '';
+            }
+        }, 400);
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // Product Picker Modal
+    // ═══════════════════════════════════════════════════════════════
+    const ppState = {
+        allProducts: [],
+        categories: [],
+        selectedIds: new Set(),        // current in-modal selection
+        confirmedProducts: [],         // [{id, name}] saved into wizard
+        activeCategoryId: '',
+        searchQuery: '',
+    };
+    let ppSearchTimeout = null;
+
+    // ── Open modal ────────────────────────────────────────────────
+    async function openProductPicker() {
+        const modal = document.getElementById('productPickerModal');
+        modal.classList.add('active');
+
+        // Carry confirmed products into the modal selection
+        ppState.selectedIds = new Set(ppState.confirmedProducts.map(p => p.id));
+        ppUpdateSelectionUI();
+
+        // Load categories if not loaded
+        if (ppState.categories.length === 0) await ppLoadCategories();
+
+        // Load all products
+        ppState.activeCategoryId = '';
+        ppState.searchQuery = '';
+        document.getElementById('ppSearchInput').value = '';
+        ppSetActiveCategory('');
+        await ppFetchProducts();
+    }
+
+    function closeProductPicker() {
+        document.getElementById('productPickerModal').classList.remove('active');
+    }
+
+    // ── Load categories ──────────────────────────────────────────
+    async function ppLoadCategories() {
+        try {
+            const res = await fetch('/api/store/categories');
+            ppState.categories = await res.json();
+            const row = document.getElementById('ppCategoriesRow');
+            // Keep the "All" pill, append dynamic pills
+            const allPill = row.querySelector('[data-cat-id=""]');
+            row.innerHTML = '';
+            row.appendChild(allPill);
+            ppState.categories.forEach(c => {
+                const btn = document.createElement('button');
+                btn.className = 'pp-cat-pill';
+                btn.dataset.catId = c.id;
+                btn.onclick = () => ppFilterCategory(btn);
+                btn.innerHTML = `<i class="fa-solid fa-tag"></i> ${c.name}`;
+                row.appendChild(btn);
+            });
+        } catch (e) { console.error('ppLoadCategories', e); }
+    }
+
+    // ── Filter by category ───────────────────────────────────────
+    function ppFilterCategory(btn) {
+        ppState.activeCategoryId = btn.dataset.catId;
+        ppSetActiveCategory(btn.dataset.catId);
+        ppFetchProducts();
+    }
+
+    function ppSetActiveCategory(id) {
+        document.querySelectorAll('.pp-cat-pill').forEach(p => {
+            p.classList.toggle('active', p.dataset.catId === id);
+        });
+    }
+
+    // ── Search ──────────────────────────────────────────────────
+    function ppSearchProducts() {
+        if (ppSearchTimeout) clearTimeout(ppSearchTimeout);
+        ppState.searchQuery = document.getElementById('ppSearchInput').value.trim();
+        ppSearchTimeout = setTimeout(() => ppFetchProducts(), 300);
+    }
+
+    // ── Fetch products from API ─────────────────────────────────
+    async function ppFetchProducts() {
+        const grid = document.getElementById('ppProductsGrid');
+        const shimmer = document.getElementById('ppLoadingShimmer');
+        const empty = document.getElementById('ppEmptyState');
+
+        shimmer.style.display = 'grid';
+        grid.style.display = 'none';
+        empty.style.display = 'none';
+
+        try {
+            let url = '/api/store/products?';
+            if (ppState.searchQuery) url += `q=${encodeURIComponent(ppState.searchQuery)}&`;
+            if (ppState.activeCategoryId) url += `category_id=${ppState.activeCategoryId}&`;
+
+            const res = await fetch(url);
+            const products = await res.json();
+            ppState.allProducts = products;
+
+            shimmer.style.display = 'none';
+
+            if (products.length === 0) {
+                empty.style.display = 'flex';
+                return;
+            }
+
+            grid.innerHTML = products.map(p => {
+                const isSelected = ppState.selectedIds.has(p.id);
+                return `
+                    <div class="pp-product-card ${isSelected ? 'selected' : ''}"
+                         data-product-id="${p.id}" data-product-name="${p.name}"
+                         onclick="ppToggleProduct(this)">
+                        <div class="pp-product-icon">
+                            <i class="fa-solid fa-box"></i>
+                        </div>
+                        <div class="pp-product-info">
+                            <div class="pp-product-name">${p.name}</div>
+                        </div>
+                        <div class="pp-product-check">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            grid.style.display = 'grid';
+        } catch (e) {
+            shimmer.style.display = 'none';
+            empty.style.display = 'flex';
+            console.error('ppFetchProducts', e);
+        }
+    }
+
+    // ── Toggle selection ─────────────────────────────────────────
+    function ppToggleProduct(card) {
+        const id = card.dataset.productId;
+        if (ppState.selectedIds.has(id)) {
+            ppState.selectedIds.delete(id);
+            card.classList.remove('selected');
+        } else {
+            ppState.selectedIds.add(id);
+            card.classList.add('selected');
+        }
+        ppUpdateSelectionUI();
+    }
+
+    function ppUpdateSelectionUI() {
+        const count = ppState.selectedIds.size;
+        document.getElementById('ppSelectionCount').textContent = count;
+        document.getElementById('ppFooterCount').textContent = count;
+    }
+
+    // ── Confirm selection ────────────────────────────────────────
+    function confirmProductSelection() {
+        // Build confirmed list from selected IDs
+        ppState.confirmedProducts = [];
+        ppState.selectedIds.forEach(id => {
+            const p = ppState.allProducts.find(x => x.id === id);
+            if (p) ppState.confirmedProducts.push({ id: p.id, name: p.name });
+        });
+
+        // Update wizard state — use the first product as the primary
+        if (ppState.confirmedProducts.length > 0) {
+            wizardState.productId = ppState.confirmedProducts[0].id;
+            wizardState.productName = ppState.confirmedProducts.map(p => p.name).join('، ');
+        } else {
+            wizardState.productId = null;
+            wizardState.productName = null;
+        }
+
+        renderSelectedChips();
+        closeProductPicker();
+        if (ppState.confirmedProducts.length > 0) {
+            LPToast.show(`تم اختيار ${ppState.confirmedProducts.length} منتج`, 'success');
+        }
+    }
+
+    // ── Render chips in wizard ───────────────────────────────────
+    function renderSelectedChips() {
+        const area = document.getElementById('selectedProductsArea');
+        if (ppState.confirmedProducts.length === 0) {
+            area.innerHTML = '';
+            return;
+        }
+        area.innerHTML = ppState.confirmedProducts.map(p => `
+            <div class="wiz-product-chip">
+                <i class="fa-solid fa-box"></i>
+                ${p.name}
+                <button class="chip-remove" onclick="removeSelectedProduct('${p.id}')">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+        `).join('');
+    }
+
+    function removeSelectedProduct(id) {
+        ppState.confirmedProducts = ppState.confirmedProducts.filter(p => p.id !== id);
+        ppState.selectedIds.delete(id);
+
+        if (ppState.confirmedProducts.length > 0) {
+            wizardState.productId = ppState.confirmedProducts[0].id;
+            wizardState.productName = ppState.confirmedProducts.map(p => p.name).join('، ');
+        } else {
+            wizardState.productId = null;
+            wizardState.productName = null;
+        }
+        renderSelectedChips();
+    }
+
+    // ── Template Selection ──────────────────────────────────────
+    function selectTemplate(card) {
+        const id = parseInt(card.dataset.tplId);
+        const pricing = card.dataset.pricing;
+        const price = parseFloat(card.dataset.price);
+        const name = card.querySelector('.wiz-tpl-name').textContent;
+
+        // Remove previous selection
+        document.querySelectorAll('.wiz-template-card.selected').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+
+        wizardState.templateId = id;
+        wizardState.templateName = name;
+        wizardState.templatePricing = pricing;
+        wizardState.templatePrice = price;
+
+        // If free, mark as purchased automatically
+        if (pricing === 'free') {
+            wizardState.templatePurchased = true;
+        } else {
+            wizardState.templatePurchased = false;
+        }
+
+        document.getElementById('wizTemplateError').style.display = 'none';
+    }
+
+    // ── Purchase Modal ──────────────────────────────────────────
+    function openPurchaseModal() {
+        document.getElementById('purchasePrice').textContent = `${wizardState.templatePrice} ر.س`;
+        document.getElementById('purchaseModal').classList.add('active');
+    }
+    function closePurchaseModal() {
+        document.getElementById('purchaseModal').classList.remove('active');
+    }
+    function confirmPurchase() {
+        wizardState.templatePurchased = true;
+        closePurchaseModal();
+        LPToast.show(`تم شراء القالب "${wizardState.templateName}" بنجاح!`, 'success');
+        // Auto-advance to step 3
+        wizardNext();
+    }
+
+    // ── Summary ─────────────────────────────────────────────────
+    function updateSummary() {
+        document.getElementById('sumTitle').textContent = wizardState.title || '—';
+        document.getElementById('sumSlug').textContent = wizardState.slug || '—';
+        document.getElementById('sumTemplate').textContent = wizardState.templateName || '—';
+        document.getElementById('sumProduct').textContent = wizardState.productName || 'لا يوجد';
+    }
+
+    // ── Rich Text Editor Commands ───────────────────────────────
+    function execCmd(cmd) {
+        document.execCommand(cmd, false, null);
+        document.getElementById('wizEditorContent').focus();
+    }
+    function execCmdArg(cmd, val) {
+        document.execCommand(cmd, false, val);
+        document.getElementById('wizEditorContent').focus();
+    }
+    function insertLink() {
+        const url = prompt('أدخل رابط URL:');
+        if (url) document.execCommand('createLink', false, url);
+    }
+
+    // ── Publish / Save Draft ────────────────────────────────────
+    async function publishPage() {
+        saveCurrentStepData();
+        await savePageToServer('published');
+    }
+
+    async function saveDraft() {
+        saveCurrentStepData();
+        await savePageToServer('draft');
+    }
+
+    async function savePageToServer(status) {
+        if (!wizardState.title || !wizardState.slug) {
+            LPToast.show('العنوان والرابط مطلوبان', 'error');
+            return;
+        }
+
+        const payload = {
+            title: wizardState.title,
+            slug: wizardState.slug,
+            seo_title_ar: wizardState.seoTitleAr || null,
+            seo_title_en: wizardState.seoTitleEn || null,
+            seo_desc_ar: wizardState.seoDescAr || null,
+            seo_desc_en: wizardState.seoDescEn || null,
+            product_id: wizardState.productId,
+            product_name: wizardState.productName,
+            template_id: wizardState.templateId,
+            template_name: wizardState.templateName,
+            content: wizardState.content,
+            status: status,
+        };
+
+        try {
+            const res = await fetch('/api/store/landing-pages', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+
+            if (res.ok) {
+                const msg = status === 'published' ? 'تم نشر الصفحة بنجاح! 🎉' : 'تم حفظ المسودة بنجاح';
+                LPToast.show(msg, 'success');
+                setTimeout(() => window.location.href = '/store/landing-pages', 1200);
+            } else {
+                const err = await res.json();
+                LPToast.show(err.detail || 'حدث خطأ أثناء الحفظ', 'error');
+            }
+        } catch (e) {
+            LPToast.show('خطأ في الاتصال بالسيرفر', 'error');
+        }
+    }
+</script>
+{% endblock %}

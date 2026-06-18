@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}تحسين محركات البحث{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="h3 fw-bold text-gray-800">تحسين الظهور بمحركات البحث</h2>
+        <p class="text-gray-500">ساعد العملاء ووكلاء الذكاء الاصطناعي في العثور على متجرك.</p>
+    </div>
+</div>
+
+<form method="POST" action="/store/seo">
+    <div class="row">
+        <!-- Settings Form -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+
+                <!-- Language Tabs -->
+                <ul class="nav nav-tabs mb-4" id="seoTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="ar-tab" data-bs-toggle="tab" data-bs-target="#ar-content"
+                            type="button" role="tab" aria-controls="ar-content" aria-selected="true"
+                            onclick="updatePreview('ar')">
+                            العربية <img src="https://flagcdn.com/w20/sa.png" class="ms-1" width="20">
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="en-tab" data-bs-toggle="tab" data-bs-target="#en-content"
+                            type="button" role="tab" aria-controls="en-content" aria-selected="false"
+                            onclick="updatePreview('en')">
+                            English <img src="https://flagcdn.com/w20/us.png" class="ms-1" width="20">
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="seoTabContent">
+                    <!-- Arabic UI -->
+                    <div class="tab-pane fade show active" id="ar-content" role="tabpanel" aria-labelledby="ar-tab">
+                        <div class="form-group mb-4">
+                            <label class="form-label">عنوان الصفحة الرئيسية (العربية)</label>
+                            <input type="text" class="form-control" name="seo_title_ar" id="seoTitleAr"
+                                value="{{ settings.seo_title_ar or settings.store_name or '' }}"
+                                placeholder="مثال: متجر الأناقة | أفضل الأزياء العصرية"
+                                oninput="updateCounter(this, 'titleCounterAr', 70); updatePreview('ar')">
+                            <div class="char-counter" id="titleCounterAr">0/70</div>
+                            <small class="text-muted">العنوان الذي يظهر في أعلى المتصفح وفي نتائج البحث.</small>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="form-label">وصف الصفحة الرئيسية (العربية)</label>
+                            <textarea class="form-control" name="seo_desc_ar" id="seoDescAr" rows="4"
+                                placeholder="اكتب وصفاً جذاباً ومختصراً يلخص نشاط متجرك ومنتجاتك..."
+                                oninput="updateCounter(this, 'descCounterAr', 160); updatePreview('ar')">{{ settings.seo_desc_ar or settings.store_desc or '' }}</textarea>
+                            <div class="char-counter" id="descCounterAr">0/160</div>
+                            <small class="text-muted">الوصف المختصر الذي يظهر تحت العنوان في نتائج البحث.</small>
+                        </div>
+                    </div>
+
+                    <!-- English UI -->
+                    <div class="tab-pane fade" id="en-content" role="tabpanel" aria-labelledby="en-tab">
+                        <div class="form-group mb-4">
+                            <label class="form-label text-start d-block" dir="ltr">Homepage Title (English)</label>
+                            <input type="text" class="form-control" name="seo_title_en" id="seoTitleEn" dir="ltr"
+                                value="{{ settings.seo_title_en or settings.store_name_en or settings.store_name or '' }}"
+                                placeholder="e.g. Elegance Store | Best Modern Fashion"
+                                oninput="updateCounter(this, 'titleCounterEn', 70); updatePreview('en')">
+                            <div class="char-counter text-start" dir="ltr" id="titleCounterEn">0/70</div>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="form-label text-start d-block" dir="ltr">Homepage Description
+                                (English)</label>
+                            <textarea class="form-control" name="seo_desc_en" id="seoDescEn" rows="4" dir="ltr"
+                                placeholder="Write a catchy and concise description..."
+                                oninput="updateCounter(this, 'descCounterEn', 160); updatePreview('en')">{{ settings.seo_desc_en or settings.store_desc_en or settings.store_desc or '' }}</textarea>
+                            <div class="char-counter text-start" dir="ltr" id="descCounterEn">0/160</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions text-end mt-4">
+                    {% if success_message %}
+                    <span class="text-success small fw-bold me-3 align-self-center">
+                        <i class="fa-solid fa-check me-1"></i> {{ success_message }}
+                    </span>
+                    {% endif %}
+                    <button type="submit" class="btn btn-primary px-5">حفظ التغييرات</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Preview Sidebar -->
+        <div class="col-lg-4">
+            <div class="seo-preview-container sticky-top" style="top: 20px; z-index: 1;">
+                <h5 class="text-center mb-4 text-muted small fw-bold">
+                    <i class="fa-brands fa-google me-1"></i> معاينة النتيجة على Google
+                </h5>
+
+                <!-- Preview Card -->
+                <div class="seo-preview-card" dir="ltr">
+                    <div class="seo-site-name">
+                        <div class="seo-favicon-mock">
+                            {% if settings.favicon_url %}
+                            <img src="{{ settings.favicon_url }}"
+                                style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                            {% else %}
+                            <i class="fa-solid fa-globe"></i>
+                            {% endif %}
+                        </div>
+                        <div class="seo-site-url">
+                            Zid Demo Store <br>
+                            <span>your-store.com</span>
+                        </div>
+                    </div>
+
+                    <a href="#" class="seo-title" id="previewTitle" onclick="return false;">
+                        <!-- JS injected -->
+                    </a>
+
+                    <div class="seo-description" id="previewDesc">
+                        <!-- JS injected -->
+                    </div>
+                </div>
+
+                <div class="mt-4 text-center">
+                    <div class="small text-gray-500 mb-2">كيف تبدو النتيجة؟</div>
+                    <div class="text-xs text-gray-400">
+                        هذه محاكاة تقريبية. قد تظهر جوجل نتائج مختلفة بناءً على معاييرها الخاصة وسياق البحث.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function updateCounter(input, counterId, limit) {
+        const len = input.value.length;
+        const counter = document.getElementById(counterId);
+        counter.textContent = `${len}/${limit}`;
+
+        counter.classList.remove('warning', 'danger');
+        if (len > limit) {
+            counter.classList.add('danger');
+        } else if (len >= limit * 0.9) {
+            counter.classList.add('warning');
+        }
+    }
+
+    function updatePreview(lang) {
+        const titleInput = document.getElementById(lang === 'ar' ? 'seoTitleAr' : 'seoTitleEn');
+        const descInput = document.getElementById(lang === 'ar' ? 'seoDescAr' : 'seoDescEn');
+
+        const previewTitle = document.getElementById('previewTitle');
+        const previewDesc = document.getElementById('previewDesc');
+        const previewCard = document.querySelector('.seo-preview-card');
+
+        // Set direction based on active tab
+        previewCard.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+
+        // Update Text
+        const titleText = titleInput.value.trim() || (lang === 'ar' ? 'عنوان المتجر هنا' : 'Your Store Title');
+        const descText = descInput.value.trim() || (lang === 'ar' ? 'وصف المتجر سيظهر هنا...' : 'Store description will appear here...');
+
+        previewTitle.textContent = titleText;
+        previewDesc.textContent = descText;
+    }
+
+    // Initialize counters and preview on load
+    document.addEventListener('DOMContentLoaded', () => {
+        // Initialize counters
+        ['seoTitleAr', 'seoDescAr', 'seoTitleEn', 'seoDescEn'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.dispatchEvent(new Event('input'));
+        });
+
+        // Initialize preview (default to Arabic)
+        updatePreview('ar');
+    });
+</script>
+{% endblock %}

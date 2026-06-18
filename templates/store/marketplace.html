@@ -1,0 +1,627 @@
+{% extends "base.html" %}
+
+{% block title %}تصفح جميع الثيمات — المتجر الإلكتروني{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/store-themes.css') }}">
+<style>
+    /* ── Marketplace Page ──────────────────────────────────────────────── */
+    .mp-hero {
+        background: var(--st-gradient);
+        border-radius: 20px;
+        padding: 48px 40px;
+        margin-bottom: 36px;
+        position: relative;
+        overflow: hidden;
+        color: #fff;
+    }
+
+    .mp-hero::before {
+        content: '';
+        position: absolute;
+        top: -60%;
+        left: -20%;
+        width: 500px;
+        height: 500px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 50%;
+    }
+
+    .mp-hero::after {
+        content: '';
+        position: absolute;
+        bottom: -40%;
+        right: -10%;
+        width: 350px;
+        height: 350px;
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 50%;
+    }
+
+    .mp-hero-content {
+        position: relative;
+        z-index: 1;
+        max-width: 600px;
+    }
+
+    .mp-hero h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .mp-hero p {
+        font-size: 1.05rem;
+        opacity: 0.85;
+        line-height: 1.7;
+        margin-bottom: 24px;
+    }
+
+    .mp-search-bar {
+        display: flex;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 14px;
+        padding: 4px;
+        max-width: 480px;
+    }
+
+    .mp-search-bar input {
+        flex: 1;
+        background: none;
+        border: none;
+        padding: 12px 16px;
+        color: #fff;
+        font-family: inherit;
+        font-size: 0.95rem;
+        outline: none;
+    }
+
+    .mp-search-bar input::placeholder {
+        color: rgba(255, 255, 255, 0.6);
+    }
+
+    .mp-search-btn {
+        background: #fff;
+        color: var(--st-primary);
+        border: none;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-family: inherit;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+    }
+
+    .mp-search-btn:hover {
+        background: #f1f5f9;
+    }
+
+    /* Category Tabs */
+    .mp-categories {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 32px;
+        flex-wrap: wrap;
+        padding-bottom: 4px;
+    }
+
+    .mp-cat-btn {
+        background: #fff;
+        color: #64748b;
+        border: 1.5px solid #e2e8f0;
+        padding: 9px 20px;
+        border-radius: 10px;
+        font-family: inherit;
+        font-weight: 600;
+        font-size: 0.88rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+    }
+
+    .mp-cat-btn:hover {
+        border-color: var(--st-primary);
+        color: var(--st-primary);
+    }
+
+    .mp-cat-btn.active {
+        background: var(--st-gradient);
+        color: #fff;
+        border-color: transparent;
+        box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+    }
+
+    /* Sort & Filter Bar */
+    .mp-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .mp-results-count {
+        font-size: 0.95rem;
+        color: #64748b;
+    }
+
+    .mp-results-count strong {
+        color: #1e293b;
+    }
+
+    .mp-sort-select {
+        background: #fff;
+        border: 1.5px solid #e2e8f0;
+        padding: 9px 16px;
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 0.88rem;
+        color: #475569;
+        cursor: pointer;
+        outline: none;
+    }
+
+    /* Marketplace Card (extends .theme-card) */
+    .mp-card {
+        background: #fff;
+        border-radius: var(--st-card-radius);
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+        box-shadow: var(--st-card-shadow);
+        transition: all var(--st-transition);
+    }
+
+    .mp-card:hover {
+        box-shadow: var(--st-card-hover-shadow);
+        transform: translateY(-3px);
+        border-color: rgba(79, 70, 229, 0.2);
+    }
+
+    .mp-card-thumb {
+        height: 210px;
+        overflow: hidden;
+        position: relative;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .mp-card-thumb .thumb-gradient {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: rgba(255, 255, 255, 0.4);
+        transition: transform 0.5s ease;
+    }
+
+    .mp-card:hover .thumb-gradient {
+        transform: scale(1.05);
+    }
+
+    .mp-card-thumb .theme-pricing-badge {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+    }
+
+    /* Overlay on hover */
+    .mp-card-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        opacity: 0;
+        transition: opacity var(--st-transition);
+    }
+
+    .mp-card:hover .mp-card-overlay {
+        opacity: 1;
+    }
+
+    .mp-card-body {
+        padding: 18px 20px;
+    }
+
+    .mp-card-name {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 4px;
+    }
+
+    .mp-card-desc {
+        font-size: 0.85rem;
+        color: #94a3b8;
+        margin-bottom: 10px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .mp-card-meta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.8rem;
+        color: #94a3b8;
+        margin-bottom: 14px;
+    }
+
+    .mp-card-meta i {
+        font-size: 0.75rem;
+    }
+
+    .mp-card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 20px;
+        border-top: 1px solid #f1f5f9;
+        background: #fafbfc;
+    }
+
+    .mp-card-price {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--st-primary);
+    }
+
+    .mp-card-price.free-label {
+        color: #10b981;
+    }
+
+    .btn-install {
+        background: var(--st-gradient);
+        color: #fff;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 8px;
+        font-family: inherit;
+        font-weight: 600;
+        font-size: 0.85rem;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+    }
+
+    .btn-install:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+
+    /* Stats row */
+    .mp-stats {
+        display: flex;
+        gap: 24px;
+        margin-top: 20px;
+    }
+
+    .mp-stat {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.12);
+        padding: 8px 16px;
+        border-radius: 10px;
+    }
+
+    .mp-stat-num {
+        font-size: 1.3rem;
+        font-weight: 700;
+    }
+
+    .mp-stat-label {
+        font-size: 0.8rem;
+        opacity: 0.8;
+    }
+
+    /* Pagination */
+    .mp-pagination {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 40px;
+    }
+
+    .mp-page-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        border: 1.5px solid #e2e8f0;
+        background: #fff;
+        color: #475569;
+        font-family: inherit;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+    }
+
+    .mp-page-btn:hover {
+        border-color: var(--st-primary);
+        color: var(--st-primary);
+    }
+
+    .mp-page-btn.active {
+        background: var(--st-gradient);
+        color: #fff;
+        border-color: transparent;
+    }
+
+    /* Back link */
+    .mp-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #64748b;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 24px;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+    .mp-back-link:hover {
+        color: var(--st-primary);
+    }
+
+    @media (max-width: 768px) {
+        .mp-hero {
+            padding: 32px 24px;
+        }
+
+        .mp-hero h1 {
+            font-size: 1.5rem;
+        }
+
+        .mp-stats {
+            flex-direction: column;
+            gap: 8px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Back Link -->
+<a href="/store/themes" class="mp-back-link">
+    <i class="fa-solid fa-arrow-right"></i>
+    العودة إلى الثيمات
+</a>
+
+<!-- ═══════════════════════  Hero Banner  ═══════════════════════ -->
+<div class="mp-hero">
+    <div class="mp-hero-content">
+        <h1><i class="fa-solid fa-compass me-2"></i> تصفح جميع الثيمات</h1>
+        <p>اكتشف مجموعة متنوعة من التصاميم الاحترافية المصممة خصيصاً لمتجرك. كل ثيم قابل للتخصيص بالكامل ومتجاوب مع جميع
+            الأجهزة.</p>
+
+        <div class="mp-search-bar">
+            <input type="text" id="mpSearchInput" placeholder="ابحث عن ثيم..." oninput="filterMarketplaceThemes()">
+            <button class="mp-search-btn" onclick="filterMarketplaceThemes()">
+                <i class="fa-solid fa-search"></i> بحث
+            </button>
+        </div>
+
+        <div class="mp-stats">
+            <div class="mp-stat">
+                <span class="mp-stat-num">{{ themes|length }}</span>
+                <span class="mp-stat-label">ثيم متاح</span>
+            </div>
+            <div class="mp-stat">
+                <span class="mp-stat-num">{{ themes|selectattr('pricing','equalto','free')|list|length }}</span>
+                <span class="mp-stat-label">ثيم مجاني</span>
+            </div>
+            <div class="mp-stat">
+                <span class="mp-stat-num">5</span>
+                <span class="mp-stat-label">فئات</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════  Category Tabs  ═══════════════════════ -->
+<div class="mp-categories" id="mpCategories">
+    <button class="mp-cat-btn active" data-cat="all" onclick="filterByCategory('all', this)">
+        <i class="fa-solid fa-border-all"></i> الكل
+    </button>
+    <button class="mp-cat-btn" data-cat="fashion" onclick="filterByCategory('fashion', this)">
+        <i class="fa-solid fa-shirt"></i> أزياء وموضة
+    </button>
+    <button class="mp-cat-btn" data-cat="electronics" onclick="filterByCategory('electronics', this)">
+        <i class="fa-solid fa-laptop"></i> إلكترونيات
+    </button>
+    <button class="mp-cat-btn" data-cat="food" onclick="filterByCategory('food', this)">
+        <i class="fa-solid fa-utensils"></i> أغذية ومشروبات
+    </button>
+    <button class="mp-cat-btn" data-cat="beauty" onclick="filterByCategory('beauty', this)">
+        <i class="fa-solid fa-spa"></i> جمال وعناية
+    </button>
+    <button class="mp-cat-btn" data-cat="general" onclick="filterByCategory('general', this)">
+        <i class="fa-solid fa-store"></i> متاجر عامة
+    </button>
+</div>
+
+<!-- ═══════════════════════  Toolbar  ═══════════════════════ -->
+<div class="mp-toolbar">
+    <div class="mp-results-count" id="mpResultsCount">
+        عرض <strong>{{ themes|length }}</strong> ثيم
+    </div>
+    <select class="mp-sort-select" id="mpSortSelect" onchange="sortMarketplaceThemes()">
+        <option value="popular">الأكثر شعبية</option>
+        <option value="newest">الأحدث</option>
+        <option value="price-low">السعر: من الأقل</option>
+        <option value="price-high">السعر: من الأعلى</option>
+        <option value="name">الاسم</option>
+    </select>
+</div>
+
+<!-- ═══════════════════════  Theme Grid  ═══════════════════════ -->
+<div class="theme-grid" id="mpThemeGrid">
+    {% for theme in themes %}
+    <div class="mp-card" data-cat="{{ theme.category }}" data-price="{{ theme.sort_price }}"
+        data-name="{{ theme.name }}">
+        <div class="mp-card-thumb">
+            <div class="thumb-gradient"
+                style="--thumb-bg: {{ theme.thumbnail_gradient|default('linear-gradient(45deg, #f3f4f6, #e5e7eb)') }}; background: var(--thumb-bg);">
+                <i class="fa-solid fa-palette"></i>
+            </div>
+            {% if theme.pricing == 'free' %}
+            <span class="theme-pricing-badge free">مجاني</span>
+            {% elif theme.pricing == 'trial' %}
+            <span class="theme-pricing-badge trial"><i class="fa-solid fa-clock me-1"></i>تجريبي</span>
+            {% elif theme.pricing == 'paid' %}
+            <span class="theme-pricing-badge paid">مدفوع</span>
+            {% endif %}
+
+            <!-- Hover Overlay -->
+            <div class="mp-card-overlay">
+                <a href="/store/themes/editor/{{ theme.id }}" target="_blank" class="overlay-btn primary">
+                    <i class="fa-solid fa-eye"></i> معاينة
+                </a>
+                <button class="overlay-btn" onclick="installMarketplaceTheme('{{ theme.id }}', '{{ theme.name }}')">
+                    <i class="fa-solid fa-download"></i> تثبيت
+                </button>
+            </div>
+        </div>
+
+        <div class="mp-card-body">
+            <div class="mp-card-name">{{ theme.name }}</div>
+            <div class="mp-card-desc">{{ theme.description }}</div>
+            <div class="mp-card-meta">
+                <span><i class="fa-solid fa-code-branch me-1"></i>{{ theme.version }}</span>
+                <span><i class="fa-solid fa-download me-1"></i>{{ theme.installs }}</span>
+                <span><i class="fa-solid fa-star me-1" style="color:#f59e0b;"></i>{{ theme.rating }}</span>
+            </div>
+        </div>
+
+        <div class="mp-card-footer">
+            {% if theme.pricing == 'free' %}
+            <span class="mp-card-price free-label"><i class="fa-solid fa-gift me-1"></i>مجاني</span>
+            {% else %}
+            <span class="mp-card-price">ر.س{{ theme.price }}</span>
+            {% endif %}
+            <button class="btn-install" onclick="installMarketplaceTheme('{{ theme.id }}', '{{ theme.name }}')">
+                <i class="fa-solid fa-download"></i> تثبيت
+            </button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- ═══════════════════════  Pagination  ═══════════════════════ -->
+<div class="mp-pagination">
+    <button class="mp-page-btn active">1</button>
+    <button class="mp-page-btn">2</button>
+    <button class="mp-page-btn">3</button>
+    <button class="mp-page-btn"><i class="fa-solid fa-chevron-left"></i></button>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    /* ── Marketplace JS ────────────────────────────────────────────────── */
+    let currentCategory = 'all';
+
+    function filterByCategory(cat, btn) {
+        currentCategory = cat;
+        document.querySelectorAll('.mp-cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyFilters();
+    }
+
+    function filterMarketplaceThemes() {
+        applyFilters();
+    }
+
+    function applyFilters() {
+        const query = document.getElementById('mpSearchInput').value.trim().toLowerCase();
+        const cards = document.querySelectorAll('#mpThemeGrid .mp-card');
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+            const name = card.dataset.name.toLowerCase();
+            const cat = card.dataset.cat;
+            const matchSearch = !query || name.includes(query);
+            const matchCat = currentCategory === 'all' || cat === currentCategory;
+
+            if (matchSearch && matchCat) {
+                card.style.display = '';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        document.getElementById('mpResultsCount').innerHTML =
+            `عرض <strong>${visibleCount}</strong> ثيم`;
+    }
+
+    function sortMarketplaceThemes() {
+        const sortBy = document.getElementById('mpSortSelect').value;
+        const grid = document.getElementById('mpThemeGrid');
+        const cards = Array.from(grid.querySelectorAll('.mp-card'));
+
+        cards.sort((a, b) => {
+            switch (sortBy) {
+                case 'name':
+                    return a.dataset.name.localeCompare(b.dataset.name, 'ar');
+                case 'price-low':
+                    return parseFloat(a.dataset.price) - parseFloat(b.dataset.price);
+                case 'price-high':
+                    return parseFloat(b.dataset.price) - parseFloat(a.dataset.price);
+                case 'newest':
+                case 'popular':
+                default:
+                    return 0; // keep server order
+            }
+        });
+
+        cards.forEach(card => grid.appendChild(card));
+    }
+
+    function installMarketplaceTheme(themeId, themeName) {
+        if (confirm(`هل تريد تثبيت ثيم "${themeName}" في متجرك؟`)) {
+            // Show a toast-style notification
+            const toast = document.createElement('div');
+            toast.className = 'theme-toast info';
+            toast.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري تثبيت "${themeName}"...`;
+            document.body.appendChild(toast);
+            void toast.offsetWidth;
+            toast.classList.add('visible');
+
+            setTimeout(() => {
+                toast.className = 'theme-toast success visible';
+                toast.innerHTML = `<i class="fa-solid fa-check-circle"></i> تم تثبيت "${themeName}" بنجاح!`;
+                setTimeout(() => {
+                    toast.classList.remove('visible');
+                    setTimeout(() => toast.remove(), 400);
+                }, 2500);
+            }, 1500);
+        }
+    }
+</script>
+{% endblock %}

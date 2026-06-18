@@ -1,0 +1,411 @@
+{% extends "base.html" %}
+
+{% block title %}القائمة الرئيسية - متجرك{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/store-menu.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-content">
+        <h1>القائمة الرئيسية للمتجر</h1>
+        <p>من هنا، يمكنك التحكم في إعدادات القائمة العلوية لمتجرك الإلكتروني، وتخصيص طريقة ظهور الروابط الرئيسية للأقسام
+            الداخلية والخارجية.</p>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Global Settings Section -->
+    <div class="col-lg-12 mb-4">
+        <div class="card settings-card highlight-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="icon-box">
+                        <i class="fa-solid fa-globe"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-1">إعداد لغات متعددة</h5>
+                        <p class="text-muted mb-0">يستخدم متجرك اللغة العربية بشكل افتراضي، ولكن يمكنك إضافة وتعديل لغات
+                            متعددة في أي وقت.</p>
+                    </div>
+                </div>
+                <!-- Fixed Link -->
+                <a href="/settings/languages-currencies" class="btn btn-outline-primary btn-sm rounded-pill px-4">
+                    إدارة اللغات
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Toggles Section -->
+    <div class="col-lg-12 mb-4">
+        <div class="card settings-card">
+            <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                <h5 class="mb-0">خيارات القائمة</h5>
+            </div>
+            <div class="card-body px-4">
+                <div class="system-toggle-item">
+                    <div class="d-flex justify-content-between align-items-center py-3 border-bottom">
+                        <div>
+                            <h6 class="mb-1">الصفحة الرئيسية</h6>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="toggleHome" {% if settings.menu_show_home %}checked{% endif %}
+                                onchange="updateMenuToggles()">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="system-toggle-item">
+                    <div class="d-flex justify-content-between align-items-center py-3 border-bottom">
+                        <div>
+                            <h6 class="mb-1">جميع المنتجات</h6>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="toggleProducts" {% if settings.menu_show_all_products %}checked{%
+                                endif %} onchange="updateMenuToggles()">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="system-toggle-item">
+                    <div class="d-flex justify-content-between align-items-center py-3">
+                        <div>
+                            <h6 class="mb-1">جميع التصنيفات</h6>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="toggleCategories" {% if settings.menu_show_all_categories
+                                %}checked{% endif %} onchange="updateMenuToggles()">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Menu Builder Section -->
+    <div class="col-lg-12">
+        <div class="card settings-card">
+            <div class="card-header bg-white border-0 pt-4 px-4 pb-0 d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-0">العناصر المخصصة</h5>
+                    <p class="text-muted small mt-1">من هنا يمكنك التحكم في روابط القائمة العامة للمتجر، وترتيبها حسب
+                        الأقسام الداخلية والخارجية</p>
+                </div>
+                <!-- Prominent Add Button -->
+                <button class="btn btn-primary btn-lg rounded-pill px-5" onclick="openAddMenuModal()">
+                    <i class="fa-solid fa-plus ms-2"></i> إضافة رابط جديد
+                </button>
+            </div>
+            <div class="card-body px-4 pb-5">
+                {% if not menu_items %}
+                <div class="empty-state text-center py-5" id="emptyState" style="display: none;">
+                    <!-- Hidden by default, toggled by JS -->
+                    <div class="empty-icon mb-3">
+                        <i class="fa-regular fa-star"></i>
+                    </div>
+                    <h5>لا توجد عناصر</h5>
+                </div>
+                {% endif %}
+
+                <div class="menu-builder-list" id="menuBuilderList">
+                    {% for item in menu_items %}
+                    <div class="menu-item-card" data-id="{{ item.id }}" draggable="true">
+                        <div class="drag-handle">
+                            <i class="fa-solid fa-grip-vertical"></i>
+                        </div>
+                        <div class="item-info">
+                            <div class="item-name">{{ item.label_ar }}</div>
+                            <div class="item-meta">
+                                <span class="badge badge-type {{ item.link_type }}">{{ item.link_type }}</span>
+                                {% if item.label_en %}
+                                <span class="lang-en text-muted ms-2"><small>EN:</small> {{ item.label_en }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="item-actions">
+                            <button class="btn-icon edit" onclick="editMenuItem('{{ item.id }}')"><i
+                                    class="fa-regular fa-pen-to-square"></i></button>
+                            <button class="btn-icon delete" onclick="deleteMenuItem('{{ item.id }}')"><i
+                                    class="fa-regular fa-trash-can"></i></button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Menu Item Modal -->
+<div class="modal fade" id="menuItemModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title" id="modalTitle">إضافة عنصر للقائمة</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="itemId">
+
+                <div class="mb-3">
+                    <label class="form-label">التسمية (العربية)</label>
+                    <input type="text" class="form-control" id="itemLabelAr" placeholder="مثال: من نحن">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">التسمية (الإنجليزية)</label>
+                    <input type="text" class="form-control" id="itemLabelEn" placeholder="Example: About Us">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">نوع الرابط</label>
+                    <select class="form-select" id="itemLinkType" onchange="handleLinkTypeChange()">
+                        <option value="" disabled selected>اختر نوع الرابط</option>
+                        <option value="product">منتج</option>
+                        <option value="category">تصنيف</option>
+                        <option value="legal_page">صفحة قانونية</option>
+                        <option value="custom_page">صفحة إضافية</option>
+                        <option value="external">رابط خارجي</option>
+                    </select>
+                </div>
+
+                <!-- Dynamic Link Content Area -->
+                <div id="linkContentArea">
+                    <!-- Product Selector Trigger -->
+                    <div id="type-product" class="link-type-content d-none">
+                        <label class="form-label">المنتج</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="selectedProductName" readonly
+                                placeholder="لم يتم اختيار منتج">
+                            <input type="hidden" id="selectedProductId">
+                            <button class="btn btn-outline-primary" type="button" onclick="openProductSelector()">
+                                تصفح المنتجات
+                            </button>
+                        </div>
+                        <div class="form-text text-muted">يمكنك اختيار منتج واحد لهذا الرابط. لإضافة عدة منتجات كروابط
+                            منفصلة، استخدم التحديد المتعدد داخل النافذة.</div>
+                    </div>
+
+                    <!-- Category Selector Trigger -->
+                    <div id="type-category" class="link-type-content d-none">
+                        <label class="form-label">التصنيف</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="selectedCategoryName" readonly
+                                placeholder="لم يتم اختيار تصنيف">
+                            <input type="hidden" id="selectedCategoryId">
+                            <button class="btn btn-outline-primary" type="button" onclick="openCategorySelector()">
+                                تصفح التصنيفات
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Legal Page Selector -->
+                    <div id="type-legal_page" class="link-type-content d-none">
+                        <label class="form-label">الصفحة القانونية</label>
+                        <select class="form-select" id="selectedLegalPage">
+                            <option value="" disabled selected>اختر الصفحة</option>
+                            <!-- Populated via JS -->
+                        </select>
+                    </div>
+
+                    <!-- Custom Page Selector -->
+                    <div id="type-custom_page" class="link-type-content d-none">
+                        <label class="form-label">الصفحة الإضافية</label>
+                        <select class="form-select" id="selectedCustomPage">
+                            <option value="" disabled selected>لا توجد صفحات إضافية</option>
+                        </select>
+                    </div>
+
+                    <!-- External Link Input -->
+                    <div id="type-external" class="link-type-content d-none">
+                        <label class="form-label">الرابط (URL)</label>
+                        <input type="url" class="form-control" id="externalUrl" placeholder="https://example.com"
+                            dir="ltr">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+                <button type="button" class="btn btn-primary" onclick="saveMenuItem()">حفظ</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Product Filter/Selector Modal (New Design) -->
+<div class="modal fade" id="productSelectorModal" tabindex="-1" aria-hidden="true" style="z-index: 1060;">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header border-bottom-0 pb-0">
+                <div class="d-flex justify-content-between w-100 align-items-center mb-2">
+                    <h5 class="modal-title fw-bold">اختر المنتج</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+            </div>
+
+            <div class="modal-body pt-0 bg-light-gray">
+                <!-- Filters Toolbar -->
+                <div class="filters-toolbar py-3">
+                    <div class="row g-2">
+                        <div class="col-md-5">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0"><i
+                                        class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                                <input type="text" class="form-control border-start-0 ps-0" id="productSearch"
+                                    placeholder="بحث" onkeyup="searchProducts()">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" id="productCategoryFilter" onchange="searchProducts()">
+                                <option value="">كل التصنيفات</option>
+                                <!-- Categories populated via JS -->
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <ul class="nav nav-tabs border-bottom-0 mb-3" id="productTabs" role="tablist">
+                    <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#all-products">الكل</a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#individual">المنتجات
+                            الفردية</a></li>
+                    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#bundles">المنتجات المجمعة</a>
+                    </li>
+                </ul>
+
+                <!-- Product Table -->
+                <div class="bg-white rounded shadow-sm border">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th style="width: 40px;" class="text-center">
+                                        <input type="checkbox" class="form-check-input" id="selectAllProducts"
+                                            onchange="toggleSelectAllProducts()">
+                                    </th>
+                                    <th>الاسم / كود SKU</th>
+                                    <th>الكمية</th>
+                                    <th>السعر</th>
+                                    <th>الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productTableBody">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Pagination/Loader -->
+                    <div id="productLoader" class="text-center py-4 d-none">
+                        <div class="spinner-border text-primary" role="status"></div>
+                    </div>
+                    <div id="productEmpty" class="text-center py-5 d-none">
+                        <i class="fa-solid fa-box-open fa-2x text-muted mb-3"></i>
+                        <p class="text-muted">لا توجد منتجات</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer bg-white shadow-top justify-content-between">
+                <div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="hideOutOfStock" onchange="searchProducts()">
+                        <label class="form-check-label text-muted" for="hideOutOfStock">
+                            إخفاء المنتجات غير المتوفرة في المخزون
+                        </label>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">إغلاق</button>
+                    <button type="button" class="btn btn-primary px-4" onclick="confirmProductSelection()">تأكيد
+                        الاختيار</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Category Selector Modal (Redesigned) -->
+<div class="modal fade" id="categorySelectorModal" tabindex="-1" aria-hidden="true" style="z-index: 1060;">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header border-bottom-0 pb-0">
+                <div class="d-flex justify-content-between w-100 align-items-center mb-2">
+                    <h5 class="modal-title fw-bold">اختر التصنيف</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+            </div>
+
+            <div class="modal-body pt-0 bg-light-gray">
+                <!-- Filters Toolbar -->
+                <div class="filters-toolbar py-3">
+                    <div class="row g-2">
+                        <div class="col-md-12">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0"><i
+                                        class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                                <input type="text" class="form-control border-start-0 ps-0" id="categorySearch"
+                                    placeholder="بحث باسم التصنيف..." onkeyup="searchCategories()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabs (Optional, keeping simple for now but matching style) -->
+                <ul class="nav nav-tabs border-bottom-0 mb-3" id="categoryTabs" role="tablist">
+                    <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#all-categories">كل
+                            التصنيفات</a></li>
+                </ul>
+
+                <!-- Category Table -->
+                <div class="bg-white rounded shadow-sm border">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th style="width: 40px;" class="text-center">
+                                        <input type="checkbox" class="form-check-input" id="selectAllCategories"
+                                            onchange="toggleSelectAllCategories()">
+                                    </th>
+                                    <th>اسم التصنيف</th>
+                                    <th>عدد المنتجات</th>
+                                    <th>الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="categoryTableBody">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Loader -->
+                    <div id="categoryLoader" class="text-center py-4 d-none">
+                        <div class="spinner-border text-primary" role="status"></div>
+                    </div>
+                    <div id="categoryEmpty" class="text-center py-5 d-none">
+                        <i class="fa-regular fa-folder-open fa-2x text-muted mb-3"></i>
+                        <p class="text-muted">لا توجد تصنيفات</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer bg-white shadow-top justify-content-between">
+                <div>
+                    <!-- Extra options if needed -->
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">إغلاق</button>
+                    <button type="button" class="btn btn-primary px-4" onclick="confirmCategorySelection()">تأكيد
+                        الاختيار</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/store-menu.js') }}"></script>
+{% endblock %}

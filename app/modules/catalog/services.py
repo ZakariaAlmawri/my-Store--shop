@@ -9,6 +9,7 @@ from typing import List, Optional, Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, update
 from sqlalchemy.orm import selectinload
+from datetime import datetime
 
 from app.modules.catalog.models import Category, Product, Attribute, AttributeValue
 from app.modules.catalog.schemas import (
@@ -562,10 +563,31 @@ class QuestionService:
 
     async def create(self, data: Any) -> Any:
         from app.modules.catalog.models import ProductQuestion
+        from app.modules.settings.models import StoreSettings, NotificationTemplate
+        from app.modules.settings.notification_service import NotificationService
+        
         question = ProductQuestion(**data.dict())
         self.db.add(question)
         await self.db.commit()
         await self.db.refresh(question)
+        
+        try:
+            # Send notifications
+            stmt = select(StoreSettings).limit(1)
+            settings = (await self.db.execute(stmt)).scalar_one_or_none()
+            if settings:
+                # To Admin if configured
+                if getattr(settings, 'is_question_merchant_notification_enabled', False):
+                    admin_email = getattr(settings, 'question_notification_email', None) or settings.support_email
+                    if admin_email:
+                        await NotificationService._dispatch("Email", admin_email, f"New product question from {question.customer_name}:\n\n{question.question_text}")
+                
+                # To Customer (acknowledgement)
+                if getattr(settings, 'is_question_customer_notification_enabled', False) and question.customer_email:
+                    await NotificationService._dispatch("Email", question.customer_email, f"Hi {question.customer_name}, we have received your question and will answer it shortly.")
+        except Exception:
+            pass # Non-blocking
+
         return question
 
     async def answer_question(self, question_id: str, answer_text: str) -> bool:
@@ -581,6 +603,20 @@ class QuestionService:
         question.answered_at = datetime.utcnow()
         question.status = "Approved"
         await self.db.commit()
+        
+        try:
+            # Notify customer
+            from app.modules.settings.models import StoreSettings
+            stmt = select(StoreSettings).limit(1)
+            settings = (await self.db.execute(stmt)).scalar_one_or_none()
+            
+            from app.modules.settings.notification_service import NotificationService
+            if getattr(settings, 'is_question_customer_notification_enabled', False) and question.customer_email:
+                message = f"Hi {question.customer_name},\n\nYour question about the product has been answered:\n\nQ: {question.question_text}\nA: {answer_text}"
+                await NotificationService._dispatch("Email", question.customer_email, message)
+        except Exception:
+            pass # Non-blocking
+            
         return True
 
     async def update_status(self, question_id: str, status: str) -> bool:

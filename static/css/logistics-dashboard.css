@@ -1,0 +1,83 @@
+/* Logistics Dashboard Styles */
+.kpi-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 1.25rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+    text-align: center;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .1);
+}
+
+.kpi-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    margin-bottom: .75rem;
+}
+
+.kpi-value {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #1e293b;
+    line-height: 1.2;
+}
+
+.kpi-label {
+    font-size: .82rem;
+    color: #64748b;
+    margin-top: .25rem;
+}
+
+.activity-item {
+    padding: .75rem 1rem;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    transition: background .15s;
+}
+
+.activity-item:hover {
+    background: #f8fafc;
+}
+
+.activity-icon {
+    font-size: 1.3rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.activity-content {
+    flex: 1;
+}
+
+.activity-content .tracking {
+    font-weight: 600;
+    color: #4f46e5;
+    font-size: .85rem;
+}
+
+.activity-content .status-label {
+    font-size: .85rem;
+    color: #334155;
+}
+
+.activity-content .time {
+    font-size: .75rem;
+    color: #94a3b8;
+}
+
+#periodBtns .btn.active {
+    background: #4f46e5;
+    border-color: #4f46e5;
+    color: #fff;
+}

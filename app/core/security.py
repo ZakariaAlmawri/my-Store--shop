@@ -4,8 +4,10 @@ from typing import Optional
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 
+from app.core.config import settings
+
 # Configuration
-SECRET_KEY = "your-secret-key-production-change-this" 
+SECRET_KEY = settings.secret_key
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 300 # 5 Hours for Dev
 

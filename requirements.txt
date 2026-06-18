@@ -14,3 +14,17 @@ openpyxl
 email-validator
 xlsxwriter
 python-dotenv
+Pillow
+pydantic-settings>=2.0.0
+alembic>=1.13.0
+slowapi>=0.1.9
+gunicorn
+gevent
+gevent-websocket
+tenacity
+qrcode
+reportlab
+itsdangerous
+bcrypt==3.2.0
+arabic-reshaper
+python-bidi

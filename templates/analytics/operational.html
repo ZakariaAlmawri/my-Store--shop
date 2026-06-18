@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="h3 fw-bold text-gray-800">{{ page_title }}</h2>
+        <p class="text-gray-500 mb-0">نظرة شاملة على أداء العمليات وحالات الطلب المتراكمة</p>
+    </div>
+    <div class="actions">
+        <div class="dropdown d-inline-block">
+            <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="dateFilterBtn"
+                data-bs-toggle="dropdown" aria-expanded="False">
+                <i class="fa-solid fa-calendar-day me-1"></i>
+                <span id="dateFilterLabel">آخر 90 يوم</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="dateFilterBtn">
+                <li><a class="dropdown-item" href="#" onclick="applyDateFilter('7')">آخر 7 أيام</a></li>
+                <li><a class="dropdown-item" href="#" onclick="applyDateFilter('30')">آخر 30 يوم</a></li>
+                <li><a class="dropdown-item" href="#" onclick="applyDateFilter('90')">آخر 90 يوم</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div id="loadingState" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status"></div>
+</div>
+
+<div id="dataContainer" style="display:none;">
+    <!-- KPI Bar -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center py-3">
+                <div class="text-muted small">إجمالي الطلبات</div>
+                <h3 class="fw-bold mb-0 text-primary" id="op-total-orders">0</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center py-3">
+                <div class="text-muted small">طلبات في المعالجة</div>
+                <h3 class="fw-bold mb-0 text-warning" id="op-processing">0</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center py-3">
+                <div class="text-muted small">طلبات تم الشحن</div>
+                <h3 class="fw-bold mb-0 text-info" id="op-shipped">0</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center py-3">
+                <div class="text-muted small">إجمالي المبيعات</div>
+                <h3 class="fw-bold mb-0 text-success" id="op-rev">0</h3>
+            </div>
+        </div>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm text-center py-3 bg-light">
+                <div class="text-muted small">متوسط معدل التحويل</div>
+                <h3 class="fw-bold mb-0 text-dark" id="op-conversion">0%</h3>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm text-center py-3 bg-light">
+                <div class="text-muted small">طلبات ملغية</div>
+                <h3 class="fw-bold mb-0 text-danger" id="op-cancelled">0</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 pt-3">
+                    <h5 class="card-title fw-bold">طريقة الدفع — نسب استخدام طرق الدفع</h5>
+                </div>
+                <div class="card-body">
+                    <div id="paymentEmpty" class="text-center text-muted py-4" style="display:none;">
+                        <i class="fa-solid fa-chart-pie fa-2x mb-2 opacity-50"></i>
+                        <p>لا توجد بيانات بطلب في هذا النطاق</p>
+                    </div>
+                    <canvas id="paymentChart" style="max-height: 250px;"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 pt-3">
+                    <h5 class="card-title fw-bold">طريقة الشحن — نسب استخدام طرق الشحن</h5>
+                </div>
+                <div class="card-body">
+                    <div id="shippingEmpty" class="text-center text-muted py-4" style="display:none;">
+                        <i class="fa-solid fa-truck fa-2x mb-2 opacity-50"></i>
+                        <p>لا توجد بيانات بطلب في هذا النطاق</p>
+                    </div>
+                    <canvas id="shippingChart" style="max-height: 250px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 pt-3 pb-0">
+            <h5 class="card-title fw-bold">ملخص حالة الطلبات</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="text-muted small text-uppercase w-50">الحالة</th>
+                        <th class="text-muted small text-uppercase text-center w-50">عدد الطلبات</th>
+                    </tr>
+                </thead>
+                <tbody id="statusTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    let pChart, sChart;
+
+    function formatDate(d) {
+        return d.toISOString().split('T')[0];
+    }
+
+    function applyDateFilter(days) {
+        const labels = { '7': 'آخر 7 أيام', '30': 'آخر 30 يوم', '90': 'آخر 90 يوم' };
+        document.getElementById('dateFilterLabel').innerText = labels[days];
+        const end = new Date();
+        const start = new Date();
+        start.setDate(end.getDate() - parseInt(days));
+        loadData(formatDate(start), formatDate(end));
+    }
+
+    async function loadData(sd, ed) {
+        document.getElementById('dataContainer').style.display = 'none';
+        document.getElementById('loadingState').style.display = 'block';
+
+        let url = '/analytics/api/operational';
+        if (sd && ed) url += `?start_date=${sd}&end_date=${ed}`;
+
+        try {
+            const res = await fetch(url);
+            const data = await res.json();
+
+            // KPIs
+            document.getElementById('op-total-orders').innerText = data.kpis.total_orders;
+            document.getElementById('op-processing').innerText = data.kpis.processing;
+            document.getElementById('op-shipped').innerText = data.kpis.shipped;
+            document.getElementById('op-rev').innerText = data.kpis.revenue.toFixed(2);
+            document.getElementById('op-conversion').innerText = data.kpis.conversion.toFixed(1) + '%';
+            document.getElementById('op-cancelled').innerText = data.kpis.cancelled;
+
+            // Build Status table
+            const tb = document.getElementById('statusTableBody');
+            if (data.statuses.length === 0) {
+                tb.innerHTML = '<tr><td colspan="2" class="text-center text-muted py-4">لا توجد حالات متوفرة</td></tr>';
+            } else {
+                tb.innerHTML = data.statuses.map(s => `<tr><td class="fw-semibold"><span class="badge bg-light text-dark">${s.label}</span></td><td class="text-center fs-5">${s.value}</td></tr>`).join('');
+            }
+
+            renderCharts(data.payments, data.shipping);
+
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('dataContainer').style.display = 'block';
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    function renderCharts(payments, shipping) {
+        if (pChart) pChart.destroy();
+        if (sChart) sChart.destroy();
+
+        const pCanvas = document.getElementById('paymentChart');
+        const sCanvas = document.getElementById('shippingChart');
+
+        if (payments.length === 0) {
+            pCanvas.style.display = 'none';
+            document.getElementById('paymentEmpty').style.display = 'block';
+        } else {
+            pCanvas.style.display = 'block';
+            document.getElementById('paymentEmpty').style.display = 'none';
+            pChart = new Chart(pCanvas, {
+                type: 'doughnut',
+                data: {
+                    labels: payments.map(x => x.label),
+                    datasets: [{ data: payments.map(x => x.value), backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#6366f1', '#ec4899'] }]
+                }
+            });
+        }
+
+        if (shipping.length === 0) {
+            sCanvas.style.display = 'none';
+            document.getElementById('shippingEmpty').style.display = 'block';
+        } else {
+            sCanvas.style.display = 'block';
+            document.getElementById('shippingEmpty').style.display = 'none';
+            sChart = new Chart(sCanvas, {
+                type: 'doughnut',
+                data: {
+                    labels: shipping.map(x => x.label),
+                    datasets: [{ data: shipping.map(x => x.value), backgroundColor: ['#8b5cf6', '#ef4444', '#14b8a6', '#f97316'] }]
+                }
+            });
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => applyDateFilter('90'));
+</script>
+{% endblock %}

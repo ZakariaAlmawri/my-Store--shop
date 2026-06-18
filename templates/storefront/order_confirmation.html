@@ -1,0 +1,341 @@
+{% extends "storefront/base.html" %}
+
+{% block title %}تأكيد الطلب #{{ order.id }} — {{ request.state.store_settings.store_name or 'المتجر' }}{% endblock %}
+
+{% block styles %}
+<style>
+    .sf-confirm {
+        padding: 2rem 0;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .sf-success-banner {
+        background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+        border: 1.5px solid #86efac;
+        border-radius: var(--sf-radius);
+        padding: 2.5rem;
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .sf-success-icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: #22c55e;
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin-bottom: 1rem;
+        animation: scaleIn .4s ease;
+    }
+
+    @keyframes scaleIn {
+        from {
+            transform: scale(0);
+        }
+
+        to {
+            transform: scale(1);
+        }
+    }
+
+    .sf-success-banner h2 {
+        font-weight: 800;
+        color: #15803d;
+        margin-bottom: .35rem;
+    }
+
+    .sf-success-banner p {
+        color: #166534;
+        margin: 0;
+    }
+
+    .sf-order-card {
+        background: var(--sf-card-bg);
+        border: 1.5px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+
+    .sf-order-card-header {
+        padding: 1rem 1.5rem;
+        background: var(--sf-bg);
+        border-bottom: 1px solid var(--sf-border);
+        font-weight: 700;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .sf-order-card-body {
+        padding: 1.5rem;
+    }
+
+    .sf-order-meta {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .sf-order-meta .meta-item {
+        display: flex;
+        flex-direction: column;
+        gap: .15rem;
+    }
+
+    .sf-order-meta .meta-label {
+        font-size: .8rem;
+        color: var(--sf-text-muted);
+    }
+
+    .sf-order-meta .meta-value {
+        font-weight: 700;
+        font-size: .95rem;
+    }
+
+    .sf-order-items {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .sf-order-items li {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: .75rem 0;
+        border-bottom: 1px solid var(--sf-border);
+    }
+
+    .sf-order-items li:last-child {
+        border-bottom: none;
+    }
+
+    .sf-order-items img {
+        width: 56px;
+        height: 56px;
+        border-radius: 8px;
+        object-fit: cover;
+        border: 1px solid var(--sf-border);
+    }
+
+    .sf-item-name {
+        font-weight: 600;
+        font-size: .9rem;
+    }
+
+    .sf-item-meta {
+        font-size: .8rem;
+        color: var(--sf-text-muted);
+    }
+
+    .sf-item-total {
+        margin-right: auto;
+        font-weight: 700;
+        color: var(--sf-primary);
+    }
+
+    .sf-totals {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .sf-totals li {
+        display: flex;
+        justify-content: space-between;
+        padding: .45rem 0;
+        font-size: .95rem;
+    }
+
+    .sf-totals li.total {
+        border-top: 2px solid var(--sf-border);
+        margin-top: .5rem;
+        padding-top: .75rem;
+        font-weight: 800;
+        font-size: 1.1rem;
+    }
+
+    .sf-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .sf-order-meta {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container sf-confirm">
+    <!-- Success Banner -->
+    <div class="sf-success-banner">
+        <div class="sf-success-icon"><i class="fas fa-check"></i></div>
+        <h2>تم تأكيد طلبك بنجاح!</h2>
+        <p>رقم الطلب: <strong>#{{ order.id }}</strong></p>
+    </div>
+
+    <!-- Order Info -->
+    <div class="sf-order-card">
+        <div class="sf-order-card-header">
+            <span><i class="fas fa-info-circle me-2" style="color:var(--sf-primary)"></i>معلومات الطلب</span>
+            <span class="sf-badge sf-badge-success">{{ order.status.value if order.status else order.status }}</span>
+        </div>
+        <div class="sf-order-card-body">
+            <div class="sf-order-meta">
+                <div class="meta-item">
+                    <span class="meta-label">رقم الطلب</span>
+                    <span class="meta-value">#{{ order.id }}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">طريقة الدفع</span>
+                    <span class="meta-value">{{ order.payment_method or '—' }}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">حالة الدفع</span>
+                    <span class="meta-value">{{ order.payment_status or '—' }}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">شركة الشحن</span>
+                    <span class="meta-value">{{ order.shipping_company or '—' }}</span>
+                </div>
+            </div>
+            <!-- Payment Instructions -->
+            {% if order.payment_status in ['pending', 'cod_pending'] %}
+
+            {% if order.payment_method == 'bank_transfer' %}
+            <div style="margin-top:1.5rem; padding-top:1.5rem; border-top:1px dashed var(--sf-border);">
+                <h6 style="color:var(--sf-primary); font-weight:700;"><i class="fas fa-university me-2"></i>معلومات
+                    التحويل البنكي</h6>
+                <p style="font-size:.9rem; color:var(--sf-text-muted); margin-bottom:1rem;">
+                    يرجى تحويل مبلغ <strong>{{ order.total_amount | convert_price }}</strong> إلى أحد الحسابات التالية،
+                    ثم التواصل معنا لتأكيد التحويل.
+                </p>
+
+                {% if bank_accounts %}
+                <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:1rem;">
+                    {% for bank in bank_accounts %}
+                    <div
+                        style="padding:1rem; border:1px solid var(--sf-border); border-radius:var(--sf-radius-sm); background:#fdfdfd;">
+                        <div style="font-weight:700; margin-bottom:.25rem;">{{ bank.bank_name }}</div>
+                        <div style="font-size:.85rem; color:var(--sf-text-muted);"><span
+                                style="display:inline-block;width:70px;">الاسم:</span> <strong
+                                style="color:var(--sf-text);">{{ bank.account_name }}</strong></div>
+                        <div style="font-size:.85rem; color:var(--sf-text-muted);"><span
+                                style="display:inline-block;width:70px;">رقم الحساب:</span> <strong
+                                style="color:var(--sf-text);" dir="ltr">{{ bank.account_number }}</strong></div>
+                        <div style="font-size:.85rem; color:var(--sf-text-muted);"><span
+                                style="display:inline-block;width:70px;">الايبان:</span> <strong
+                                style="color:var(--sf-text);" dir="ltr">{{ bank.iban }}</strong></div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="alert alert-warning" style="font-size:.85rem;">لا توجد حسابات بنكية مضافة حالياً.</div>
+                {% endif %}
+            </div>
+            {% elif order.payment_method == 'online' %}
+            <div
+                style="margin-top:1.5rem; padding-top:1.5rem; border-top:1px dashed var(--sf-border); text-align:center;">
+                <h6 style="color:var(--sf-primary); font-weight:700; margin-bottom:.5rem;">إكمال عملية الدفع</h6>
+                <p style="font-size:.9rem; color:var(--sf-text-muted); margin-bottom:1rem;">
+                    يرجى إتمام عملية الدفع أونلاين لتأكيد طلبك وتجهيزه للشحن.
+                </p>
+                <a href="/checkout/pay/{{ order.id }}" class="sf-btn-primary"
+                    style="display:inline-flex; align-items:center;">
+                    <i class="fas fa-credit-card me-2"></i> ادفع الآن ({{ order.total_amount | convert_price }})
+                </a>
+            </div>
+            {% endif %}
+
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Items -->
+    <div class="sf-order-card">
+        <div class="sf-order-card-header">
+            <span><i class="fas fa-box me-2" style="color:var(--sf-primary)"></i>المنتجات</span>
+            <span style="color:var(--sf-text-muted);font-size:.85rem;">{{ order.items|length }} منتج</span>
+        </div>
+        <div class="sf-order-card-body">
+            <ul class="sf-order-items">
+                {% for item in order.items %}
+                <li>
+                    {% if item.variant and item.variant.product and item.variant.product.images %}
+                    <img src="{{ item.variant.product.images[0].image_url }}" alt="">
+                    {% else %}
+                    <div
+                        style="width:56px;height:56px;background:#f1f5f9;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                        <i class="fas fa-image text-muted"></i>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <div class="sf-item-name">{{ item.variant.product.name if item.variant and item.variant.product
+                            else 'منتج' }}</div>
+                        <div class="sf-item-meta">الكمية: {{ item.quantity }} × {{ item.unit_price | convert_price }}
+                        </div>
+                    </div>
+                    <span class="sf-item-total">{{ (item.quantity * item.unit_price) | convert_price }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Totals -->
+    <div class="sf-order-card">
+        <div class="sf-order-card-header">
+            <span><i class="fas fa-receipt me-2" style="color:var(--sf-primary)"></i>ملخص المبالغ</span>
+        </div>
+        <div class="sf-order-card-body">
+            <ul class="sf-totals">
+                <li>
+                    <span style="color:var(--sf-text-muted);">الشحن</span>
+                    <span>{{ order.shipping_cost | convert_price }}</span>
+                </li>
+                <li>
+                    <span style="color:var(--sf-text-muted);">الضريبة</span>
+                    <span>{{ order.tax_amount | convert_price }}</span>
+                </li>
+                <li class="total">
+                    <span>الإجمالي</span>
+                    <span style="color:var(--sf-primary);">{{ order.total_amount | convert_price }}</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Shipping Address -->
+    {% if order.shipping_address %}
+    <div class="sf-order-card">
+        <div class="sf-order-card-header">
+            <span><i class="fas fa-map-marker-alt me-2" style="color:var(--sf-primary)"></i>عنوان الشحن</span>
+        </div>
+        <div class="sf-order-card-body">
+            <p style="margin:0;line-height:1.7;">{{ order.shipping_address.address_lines }}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Actions -->
+    <div class="sf-actions">
+        <a href="/order/track/{{ order.id }}" class="sf-btn-primary">
+            <i class="fas fa-shipping-fast"></i> تتبع الطلب
+        </a>
+        <a href="/shop" class="sf-btn-outline">
+            <i class="fas fa-shopping-bag"></i> متابعة التسوق
+        </a>
+    </div>
+</div>
+{% endblock %}

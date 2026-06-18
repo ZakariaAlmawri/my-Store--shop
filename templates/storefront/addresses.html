@@ -1,0 +1,241 @@
+{% extends "storefront/base.html" %}
+{% block title %}العناوين — {{ request.state.store_settings.store_name or 'المتجر' }}{% endblock %}
+
+{% block styles %}
+<style>
+    .sf-addresses {
+        padding: 2rem 0;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .sf-addr-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 1rem;
+    }
+
+    .sf-addr-card {
+        background: var(--sf-card-bg);
+        border: 1.5px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+        padding: 1.25rem;
+        position: relative;
+        transition: var(--sf-transition);
+    }
+
+    .sf-addr-card:hover {
+        box-shadow: var(--sf-shadow-md);
+    }
+
+    .sf-addr-card.default {
+        border-color: var(--sf-success);
+    }
+
+    .sf-addr-label {
+        font-weight: 700;
+        font-size: .88rem;
+        margin-bottom: .5rem;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    .sf-addr-text {
+        font-size: .88rem;
+        color: var(--sf-text-muted);
+        line-height: 1.7;
+        margin-bottom: .75rem;
+    }
+
+    .sf-addr-actions {
+        display: flex;
+        gap: .5rem;
+    }
+
+    .sf-addr-actions button {
+        background: none;
+        border: 1px solid var(--sf-border);
+        border-radius: 6px;
+        padding: .3rem .6rem;
+        font-size: .78rem;
+        font-family: inherit;
+        cursor: pointer;
+        transition: var(--sf-transition);
+        color: var(--sf-text-muted);
+    }
+
+    .sf-addr-actions button:hover {
+        border-color: var(--sf-primary);
+        color: var(--sf-primary);
+    }
+
+    .sf-addr-actions button.delete:hover {
+        border-color: var(--sf-danger);
+        color: var(--sf-danger);
+    }
+
+    .sf-modal-bg {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, .5);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .sf-modal-bg.show {
+        display: flex;
+    }
+
+    .sf-modal {
+        background: var(--sf-surface);
+        border-radius: var(--sf-radius);
+        padding: 2rem;
+        max-width: 480px;
+        width: 90%;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    .sf-modal h3 {
+        font-weight: 800;
+        margin-bottom: 1.25rem;
+        font-size: 1.15rem;
+    }
+
+    .sf-empty {
+        text-align: center;
+        padding: 3rem 1rem;
+        background: var(--sf-card-bg);
+        border: 1px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container sf-addresses">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="sf-section-title mb-0"><i class="fas fa-map-marker-alt me-2"
+                style="color:var(--sf-primary);"></i>عناويني</h1>
+        <button class="sf-btn-primary" style="font-size:.88rem;" onclick="openModal()">
+            <i class="fas fa-plus"></i> إضافة عنوان جديد
+        </button>
+    </div>
+
+    {% if addresses %}
+    <div class="sf-addr-grid" id="addrGrid">
+        {% for addr in addresses %}
+        <div class="sf-addr-card {% if addr.is_default %}default{% endif %}" id="addr-{{ addr.id }}">
+            <div class="sf-addr-label">
+                <i class="fas fa-{% if addr.label == 'العمل' %}briefcase{% else %}home{% endif %}"
+                    style="color:var(--sf-primary);"></i>
+                {{ addr.label }}
+                {% if addr.is_default %}<span class="sf-badge sf-badge-success">افتراضي ✓</span>{% endif %}
+            </div>
+            <div class="sf-addr-text">
+                <strong>{{ addr.full_name }}</strong><br>
+                {{ addr.address_line1 }}<br>
+                {% if addr.address_line2 %}{{ addr.address_line2 }}<br>{% endif %}
+                {{ addr.city or '' }} {{ addr.region or '' }} {{ addr.postal_code or '' }}<br>
+                {% if addr.phone %}<i class="fas fa-phone me-1"></i>{{ addr.phone }}{% endif %}
+            </div>
+            <div class="sf-addr-actions">
+                {% if not addr.is_default %}
+                <button onclick="setDefault('{{ addr.id }}')"><i class="fas fa-star me-1"></i>تعيين كافتراضي</button>
+                {% endif %}
+                <button class="delete" onclick="deleteAddr('{{ addr.id }}')"><i class="fas fa-trash me-1"></i>حذف</button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="sf-empty" id="emptyState">
+        <i class="fas fa-map-marked-alt fa-3x" style="color:var(--sf-text-muted);margin-bottom:1rem;display:block;"></i>
+        <h5>لا توجد عناوين محفوظة</h5>
+        <p style="color:var(--sf-text-muted);margin-bottom:1rem;">أضف عنوانك الأول لتسهيل عملية الدفع</p>
+        <button class="sf-btn-primary" onclick="openModal()"><i class="fas fa-plus"></i> إضافة عنوان</button>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Add Address Modal -->
+<div class="sf-modal-bg" id="addrModal" onclick="if(event.target===this)closeModal()">
+    <div class="sf-modal sf-animate-in">
+        <h3><i class="fas fa-plus me-2" style="color:var(--sf-primary);"></i>إضافة عنوان جديد</h3>
+        <form id="addrForm" onsubmit="submitAddr(event)">
+            <div class="sf-form-group">
+                <label>التصنيف</label>
+                <select class="sf-form-input" name="label">
+                    <option>المنزل</option>
+                    <option>العمل</option>
+                    <option>أخرى</option>
+                </select>
+            </div>
+            <div class="sf-form-group"><label>الاسم الكامل</label><input class="sf-form-input" name="full_name"
+                    required></div>
+            <div class="sf-form-group"><label>رقم الجوال</label><input class="sf-form-input" name="phone" dir="ltr"
+                    placeholder="05XXXXXXXX"></div>
+            <div class="sf-form-group"><label>العنوان (سطر 1)</label><input class="sf-form-input" name="address_line1"
+                    required placeholder="الشارع، الحي"></div>
+            <div class="sf-form-group"><label>العنوان (سطر 2)</label><input class="sf-form-input" name="address_line2"
+                    placeholder="شقة، مبنى (اختياري)"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+                <div class="sf-form-group"><label>المدينة</label><input class="sf-form-input" name="city" required>
+                </div>
+                <div class="sf-form-group"><label>المنطقة</label><input class="sf-form-input" name="region"></div>
+            </div>
+            <div class="sf-form-group"><label>الرمز البريدي</label><input class="sf-form-input" name="postal_code"
+                    dir="ltr"></div>
+            <div style="margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem;">
+                <input type="checkbox" name="is_default" id="isDefault" style="accent-color:var(--sf-primary);">
+                <label for="isDefault" style="font-size:.88rem;margin:0;">تعيين كعنوان افتراضي</label>
+            </div>
+            <div style="display:flex;gap:.75rem;">
+                <button type="submit" class="sf-btn-primary" style="flex:1;"><i class="fas fa-check"></i> حفظ
+                    العنوان</button>
+                <button type="button" class="sf-btn-outline" onclick="closeModal()">إلغاء</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function openModal() { document.getElementById('addrModal').classList.add('show'); }
+    function closeModal() { document.getElementById('addrModal').classList.remove('show'); }
+
+    async function submitAddr(e) {
+        e.preventDefault();
+        const form = document.getElementById('addrForm');
+        const fd = new FormData(form);
+        const data = Object.fromEntries(fd.entries());
+        data.is_default = !!form.querySelector('[name=is_default]').checked;
+
+        const res = await fetch('/account/addresses', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+        });
+        if (res.ok) { showToast('تم إضافة العنوان بنجاح ✓'); setTimeout(() => location.reload(), 500); }
+        else showToast('حدث خطأ', 'error');
+    }
+
+    async function deleteAddr(id) {
+        if (!confirm('هل أنت متأكد من حذف هذا العنوان؟')) return;
+        await fetch(`/account/addresses/${id}`, { method: 'DELETE' });
+        document.getElementById('addr-' + id)?.remove();
+        showToast('تم حذف العنوان');
+        if (!document.querySelector('.sf-addr-card')) location.reload();
+    }
+
+    async function setDefault(id) {
+        await fetch(`/account/addresses/${id}`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ is_default: true })
+        });
+        showToast('تم تعيين العنوان الافتراضي ✓');
+        setTimeout(() => location.reload(), 500);
+    }
+</script>
+{% endblock %}

@@ -7,7 +7,8 @@ const ProductEditor = {
     quill: null,
     uploadedImages: [],
     optionsMap: {},
-    customFieldDefinitions: [],
+    optionsMap: {},
+    customFieldsRenderer: null,
 
     async init(mode, productId) {
         this.mode = mode;
@@ -23,12 +24,30 @@ const ProductEditor = {
         this.setupSaveButton();
 
         await this.fetchCategories();
-        await this.fetchCustomFieldDefinitions();
+
+        // Initialize Custom Fields Renderer
+        this.customFieldsRenderer = new CustomFieldsRenderer({
+            containerId: 'customFieldsContainer',
+            entityType: 'product',
+            apiBase: '/catalog/api' // Using catalog API prefix specifically? No, definitions are in /api/settings usually but existing code used /catalog/api/custom-fields? 
+            // Wait, existing code used /catalog/api/custom-fields which serves HTML? No.
+            // Existing JS used axios.get('/catalog/api/custom-fields');
+            // But my renderer defaults to /api/settings.
+            // I should verify where custom field definitions come from for products.
+            // Catalog routes has `custom_fields_page` html route, but `CustomFieldService` is used.
+            // `settings` module has the API for definitions.
+            // I should use `/api/settings` as base.
+        });
+        // Override apiBase to /api/settings since that's where definitions are
+        this.customFieldsRenderer.apiBase = '/api/settings';
+
+        await this.customFieldsRenderer.init();
 
         if (mode === 'edit' && productId) {
             await this.loadProduct(productId);
         } else {
-            this.renderCustomFields({});
+            // New product - empty render
+            this.customFieldsRenderer.render({});
         }
     },
 
@@ -384,102 +403,26 @@ const ProductEditor = {
     // ============================================================
     // CUSTOM FIELDS
     // ============================================================
-    async fetchCustomFieldDefinitions() {
-        try {
-            const response = await axios.get('/catalog/api/custom-fields');
-            this.customFieldDefinitions = response.data;
-        } catch (error) {
-            console.error('Failed to load custom fields:', error);
-            document.getElementById('customFieldsLoader').innerHTML = '<span class="text-danger">فشل تحميل الحقول المخصصة</span>';
-        }
-    },
-
-    renderCustomFields(values = {}) {
-        const container = document.getElementById('customFieldsContainer');
-
-        if (this.customFieldDefinitions.length === 0) {
-            container.innerHTML = '<p style="text-align:center; padding:20px; color:#6b7280">لا توجد حقول مخصصة معرفة.</p>';
-            return;
-        }
-
-        container.innerHTML = '';
-
-        this.customFieldDefinitions.forEach(field => {
-            const value = values[field.id] || '';
-            const isRequired = field.is_required ? 'required' : '';
-            const labelStar = field.is_required ? '<span style="color:red">*</span>' : '';
-
-            let inputHtml = '';
-
-            if (field.type === 'boolean') {
-                inputHtml = `
-                    <div class="form-check form-switch">
-                        <input class="form-check-input custom-field-input" type="checkbox" 
-                            id="cf_${field.id}" 
-                            data-field-id="${field.id}"
-                            data-type="boolean"
-                            ${value === 'true' || value === true ? 'checked' : ''}>
-                        <label class="form-check-label" for="cf_${field.id}">${field.name}</label>
-                    </div>
-                `;
-            } else if (field.type === 'date') {
-                inputHtml = `
-                     <div class="form-group">
-                        <label>${field.name} ${labelStar}</label>
-                        <input type="date" class="form-control input-style custom-field-input" 
-                            id="cf_${field.id}" 
-                            data-field-id="${field.id}"
-                            data-type="date"
-                            value="${value}" ${isRequired}>
-                    </div>
-                `;
-            } else {
-                inputHtml = `
-                     <div class="form-group">
-                        <label>${field.name} ${labelStar}</label>
-                        <input type="${field.type === 'number' ? 'number' : 'text'}" 
-                            class="form-control input-style custom-field-input" 
-                            id="cf_${field.id}" 
-                            data-field-id="${field.id}"
-                            data-type="${field.type}"
-                            value="${value}" ${isRequired}>
-                    </div>
-                `;
-            }
-
-            const wrapper = document.createElement('div');
-            wrapper.className = 'mb-3';
-            wrapper.innerHTML = inputHtml;
-            container.appendChild(wrapper);
-        });
-    },
-
-    collectCustomFields() {
-        const fields = {};
-        document.querySelectorAll('.custom-field-input').forEach(input => {
-            const fieldId = input.dataset.fieldId;
-            const type = input.dataset.type;
-            let value = input.value;
-
-            if (type === 'boolean') {
-                value = input.checked;
-            }
-
-            if (value !== '') {
-                fields[fieldId] = value;
-            }
-        });
-        return fields;
-    },
+    // Custom fields methods removed (handled by renderer)
 
     // ============================================================
     // LOAD RESOURCES
     // ============================================================
     async fetchCategories() {
+        console.log("Fetching categories...");
+        const select = document.getElementById('productCategory');
+        if (!select) {
+            console.error("Critical Error: #productCategory element not found in DOM");
+            return;
+        }
+
         try {
             const response = await axios.get(`${API_BASE}/categories/tree`);
             const categories = response.data;
-            const select = document.getElementById('productCategory');
+            console.log("Categories data received:", categories);
+
+            // Clear existing options except the first one
+            select.innerHTML = '<option value="">اختر التصنيف...</option>';
 
             // Helper to render options recursively
             const renderOptions = (items, level = 0) => {
@@ -498,7 +441,9 @@ const ProductEditor = {
             renderOptions(categories);
         } catch (error) {
             console.error('Failed to load categories:', error);
-            window.notifier.showToast('فشل تحميل التصنيفات', 'error');
+            if (window.notifier) {
+                window.notifier.showToast('فشل تحميل التصنيفات', 'error');
+            }
         }
     },
 
@@ -594,13 +539,8 @@ const ProductEditor = {
             }
 
             // Load Custom Fields
-            const customFieldValues = {};
-            if (product.custom_field_values) {
-                product.custom_field_values.forEach(cf => {
-                    customFieldValues[cf.field_id] = cf.value;
-                });
-            }
-            this.renderCustomFields(customFieldValues);
+            // product.custom_fields is now a dict {id: val} from API
+            this.customFieldsRenderer.render(product.custom_fields || {});
 
         } catch (error) {
             window.notifier.showToast('فشل تحميل المنتج: ' + (error.response?.data?.detail || error.message), 'error');
@@ -667,7 +607,7 @@ const ProductEditor = {
                 values: values
             })),
             variants: variantsData,
-            custom_fields: this.collectCustomFields()
+            custom_fields: this.customFieldsRenderer.getValues()
         };
 
         try {

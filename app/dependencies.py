@@ -73,3 +73,48 @@ async def get_current_user(
         raise credentials_exception
         
     return user
+
+async def get_optional_current_user(
+    request: Request,
+    db: AsyncSession = Depends(get_db)
+):
+    token = await get_token_from_cookie_or_header(request)
+    if not token:
+        return None
+
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        username: str = payload.get("sub")
+        if username is None:
+            return None
+        
+        stmt = select(User).options(selectinload(User.security_settings)).where(User.username == username)
+        result = await db.execute(stmt)
+        user = result.scalar_one_or_none()
+        
+        if user:
+            token_version = payload.get("token_version")
+            if token_version is not None and token_version != user.token_version:
+                return None
+        return user
+    except JWTError:
+        return None
+
+async def get_current_active_user(
+    current_user: Annotated[User, Depends(get_current_user)]
+):
+    if not current_user.is_active:
+        raise HTTPException(status_code=400, detail="Inactive user")
+    return current_user
+
+from app.modules.auth.models import UserRole
+
+async def get_current_admin_user(
+    current_user: Annotated[User, Depends(get_current_user)]
+):
+    if current_user.role != UserRole.ADMIN:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, 
+            detail="The user doesn't have enough privileges"
+        )
+    return current_user

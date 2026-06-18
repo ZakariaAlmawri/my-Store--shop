@@ -1,0 +1,244 @@
+{% extends "storefront/base.html" %}
+{% block title %}لوحة التحكم — {{ request.state.store_settings.store_name or 'المتجر' }}{% endblock %}
+
+{% block styles %}
+<style>
+    .sf-dash {
+        padding: 2rem 0;
+    }
+
+    .sf-welcome {
+        background: linear-gradient(135deg, #4f46e5, #3b2d82);
+        color: #fff;
+        border-radius: var(--sf-radius);
+        padding: 2rem 2.5rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .sf-welcome h2 {
+        font-weight: 800;
+        margin-bottom: .25rem;
+        font-size: 1.5rem;
+    }
+
+    .sf-welcome p {
+        opacity: .85;
+        margin: 0;
+        font-size: .95rem;
+    }
+
+    .sf-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .sf-kpi {
+        background: var(--sf-card-bg);
+        border: 1px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+        padding: 1.25rem;
+        text-align: center;
+        transition: var(--sf-transition);
+    }
+
+    .sf-kpi:hover {
+        box-shadow: var(--sf-shadow-md);
+        transform: translateY(-2px);
+    }
+
+    .sf-kpi .kpi-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        margin-bottom: .6rem;
+    }
+
+    .sf-kpi .kpi-value {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--sf-text);
+    }
+
+    .sf-kpi .kpi-label {
+        font-size: .82rem;
+        color: var(--sf-text-muted);
+        font-weight: 500;
+    }
+
+    .sf-quick-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: .75rem;
+        margin-bottom: 2rem;
+    }
+
+    .sf-quick-action {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        padding: .9rem 1.1rem;
+        background: var(--sf-card-bg);
+        border: 1px solid var(--sf-border);
+        border-radius: var(--sf-radius-sm);
+        text-decoration: none;
+        color: var(--sf-text);
+        transition: var(--sf-transition);
+        font-weight: 600;
+        font-size: .9rem;
+    }
+
+    .sf-quick-action:hover {
+        border-color: var(--sf-primary);
+        background: var(--sf-primary-light);
+        color: var(--sf-primary);
+    }
+
+    .sf-quick-action i {
+        font-size: 1.1rem;
+        color: var(--sf-primary);
+    }
+
+    .sf-recent-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .sf-recent-title h3 {
+        font-weight: 800;
+        font-size: 1.15rem;
+        margin: 0;
+    }
+
+    .sf-order-card {
+        background: var(--sf-card-bg);
+        border: 1px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+        padding: 1rem 1.25rem;
+        margin-bottom: .75rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        transition: var(--sf-transition);
+    }
+
+    .sf-order-card:hover {
+        border-color: var(--sf-primary);
+        box-shadow: var(--sf-shadow);
+    }
+
+    .sf-empty-recent {
+        text-align: center;
+        padding: 3rem 1rem;
+        background: var(--sf-card-bg);
+        border: 1px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+    }
+
+    .sf-empty-recent i {
+        font-size: 2.5rem;
+        color: var(--sf-text-muted);
+        margin-bottom: .75rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container sf-dash">
+    <!-- Welcome -->
+    <div class="sf-welcome sf-animate-in">
+        <div>
+            <h2>مرحباً، {{ customer.name.split()[0] }}! 👋</h2>
+            <p>نتمنى لك تجربة تسوق رائعة</p>
+        </div>
+        <a href="/shop" class="sf-btn-primary" style="background:#fff;color:var(--sf-primary);">
+            <i class="fas fa-shopping-bag"></i> تسوق الآن
+        </a>
+    </div>
+
+    <!-- KPIs -->
+    <div class="sf-kpi-grid">
+        <div class="sf-kpi">
+            <div class="kpi-icon" style="background:var(--sf-primary-light);color:var(--sf-primary);"><i
+                    class="fas fa-box"></i></div>
+            <div class="kpi-value">{{ total_orders }}</div>
+            <div class="kpi-label">إجمالي الطلبات</div>
+        </div>
+        <div class="sf-kpi">
+            <div class="kpi-icon" style="background:#FEF9C3;color:#a16207;"><i class="fas fa-clock"></i></div>
+            <div class="kpi-value">{{ pending_orders }}</div>
+            <div class="kpi-label">طلبات قيد المعالجة</div>
+        </div>
+        <div class="sf-kpi">
+            <div class="kpi-icon" style="background:#DCFCE7;color:#15803d;"><i class="fas fa-check-circle"></i></div>
+            <div class="kpi-value">{{ completed_orders }}</div>
+            <div class="kpi-label">طلبات مكتملة</div>
+        </div>
+        <div class="sf-kpi">
+            <div class="kpi-icon" style="background:#FEE2E2;color:#dc2626;"><i class="fas fa-heart"></i></div>
+            <div class="kpi-value">{{ wishlist_count }}</div>
+            <div class="kpi-label">المفضلة</div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="sf-quick-actions">
+        <a href="/account/orders" class="sf-quick-action"><i class="fas fa-box"></i>طلباتي</a>
+        <a href="/account/wishlist" class="sf-quick-action"><i class="fas fa-heart"></i>المفضلة</a>
+        <a href="/account/addresses" class="sf-quick-action"><i class="fas fa-map-marker-alt"></i>العناوين</a>
+        <a href="/account/profile" class="sf-quick-action"><i class="fas fa-user-cog"></i>حسابي</a>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="sf-recent-title">
+        <h3><i class="fas fa-clock me-2" style="color:var(--sf-primary);"></i>آخر الطلبات</h3>
+        {% if recent_orders %}<a href="/account/orders" class="sf-btn-outline"
+            style="font-size:.82rem;padding:.35rem .75rem;">عرض الكل</a>{% endif %}
+    </div>
+
+    {% if recent_orders %}
+    {% for order in recent_orders %}
+    <a href="/account/orders/{{ order.id }}" class="sf-order-card" style="text-decoration:none;color:inherit;">
+        <div style="display:flex;align-items:center;gap:1rem;">
+            <div style="font-weight:800;color:var(--sf-primary);font-size:1rem;">#{{ order.id }}</div>
+            <div>
+                <div style="font-size:.85rem;color:var(--sf-text-muted);">{{ order.created_at.strftime('%Y-%m-%d') if
+                    order.created_at else '' }}</div>
+                <div style="font-size:.82rem;color:var(--sf-text-muted);">{{ order.items|length }} منتج</div>
+            </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:1rem;">
+            {% set st = order.status.value if order.status else 'new' %}
+            <span
+                class="sf-badge {% if st == 'completed' %}sf-badge-success{% elif st == 'cancelled' %}sf-badge-danger{% elif st in ['shipping'] %}sf-badge-info{% else %}sf-badge-warning{% endif %}">
+                {% if st == 'new' %}جديد{% elif st == 'processing' %}قيد المعالجة{% elif st == 'shipping' %}جارٍ الشحن{%
+                elif st == 'completed' %}مكتمل{% elif st == 'cancelled' %}ملغي{% else %}{{ st }}{% endif %}
+            </span>
+            <span style="font-weight:800;">{{ "%.2f"|format(order.total_amount) }} ر.س</span>
+        </div>
+    </a>
+    {% endfor %}
+    {% else %}
+    <div class="sf-empty-recent">
+        <i class="fas fa-box-open" style="display:block;"></i>
+        <h5 style="margin-bottom:.5rem;">لا توجد طلبات بعد</h5>
+        <p style="color:var(--sf-text-muted);margin-bottom:1rem;">ابدأ التسوق واستمتع بتجربة فريدة</p>
+        <a href="/shop" class="sf-btn-primary"><i class="fas fa-shopping-bag"></i> تسوق الآن</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

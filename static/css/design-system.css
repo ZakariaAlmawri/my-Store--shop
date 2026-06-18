@@ -1,0 +1,937 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DESIGN SYSTEM — Premium Admin Dashboard
+   Enterprise Store Platform v2.0
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─── 1. DESIGN TOKENS ───────────────────────────────────────────────────── */
+:root {
+    /* ── Primary Palette (Deep Slate → Emerald Accent) ── */
+    --ds-primary-50: #f0fdf4;
+    --ds-primary-100: #dcfce7;
+    --ds-primary-200: #bbf7d0;
+    --ds-primary-300: #86efac;
+    --ds-primary-400: #4ade80;
+    --ds-primary-500: #22c55e;
+    --ds-primary-600: #16a34a;
+    --ds-primary-700: #15803d;
+
+    /* ── Accent Palette (Indigo / Violet) ── */
+    --ds-accent-50: #eef2ff;
+    --ds-accent-100: #e0e7ff;
+    --ds-accent-200: #c7d2fe;
+    --ds-accent-300: #a5b4fc;
+    --ds-accent-400: #818cf8;
+    --ds-accent-500: #6366f1;
+    --ds-accent-600: #4f46e5;
+    --ds-accent-700: #4338ca;
+
+    /* ── Neutral Palette ── */
+    --ds-slate-50: #f8fafc;
+    --ds-slate-100: #f1f5f9;
+    --ds-slate-200: #e2e8f0;
+    --ds-slate-300: #cbd5e1;
+    --ds-slate-400: #94a3b8;
+    --ds-slate-500: #64748b;
+    --ds-slate-600: #475569;
+    --ds-slate-700: #334155;
+    --ds-slate-800: #1e293b;
+    --ds-slate-900: #0f172a;
+    --ds-slate-950: #020617;
+
+    /* ── Semantic Colors ── */
+    --ds-success: #10b981;
+    --ds-success-bg: #ecfdf5;
+    --ds-warning: #f59e0b;
+    --ds-warning-bg: #fffbeb;
+    --ds-danger: #ef4444;
+    --ds-danger-bg: #fef2f2;
+    --ds-info: #3b82f6;
+    --ds-info-bg: #eff6ff;
+
+    /* ── Premium Gradients ── */
+    --ds-gradient-primary: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    --ds-gradient-accent: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    --ds-gradient-sidebar: linear-gradient(175deg, #0f172a 0%, #1a1f3a 40%, #0f172a 100%);
+    --ds-gradient-header: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    --ds-gradient-card: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+    --ds-gradient-warm: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+    --ds-gradient-cool: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+    --ds-gradient-surface: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(248, 250, 252, 1) 100%);
+
+    /* ── Typography ── */
+    --ds-font-ar: 'Tajawal', sans-serif;
+    --ds-font-en: 'Inter', sans-serif;
+    --ds-font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+    --ds-text-xs: 0.75rem;
+    /* 12px */
+    --ds-text-sm: 0.875rem;
+    /* 14px */
+    --ds-text-base: 1rem;
+    /* 16px */
+    --ds-text-lg: 1.125rem;
+    /* 18px */
+    --ds-text-xl: 1.25rem;
+    /* 20px */
+    --ds-text-2xl: 1.5rem;
+    /* 24px */
+    --ds-text-3xl: 1.875rem;
+    /* 30px */
+    --ds-text-4xl: 2.25rem;
+    /* 36px */
+    --ds-leading-tight: 1.25;
+    --ds-leading-normal: 1.5;
+    --ds-leading-relaxed: 1.75;
+
+    /* ── Spacing Scale ── */
+    --ds-space-1: 0.25rem;
+    /* 4px */
+    --ds-space-2: 0.5rem;
+    /* 8px */
+    --ds-space-3: 0.75rem;
+    /* 12px */
+    --ds-space-4: 1rem;
+    /* 16px */
+    --ds-space-5: 1.25rem;
+    /* 20px */
+    --ds-space-6: 1.5rem;
+    /* 24px */
+    --ds-space-8: 2rem;
+    /* 32px */
+    --ds-space-10: 2.5rem;
+    /* 40px */
+    --ds-space-12: 3rem;
+    /* 48px */
+
+    /* ── Border Radius ── */
+    --ds-radius-sm: 6px;
+    --ds-radius-md: 10px;
+    --ds-radius-lg: 14px;
+    --ds-radius-xl: 20px;
+    --ds-radius-2xl: 24px;
+    --ds-radius-full: 9999px;
+
+    /* ── Shadows (Layered for depth) ── */
+    --ds-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --ds-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+    --ds-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    --ds-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+    --ds-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    --ds-shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+    --ds-shadow-glow: 0 0 20px rgba(16, 185, 129, 0.15);
+    --ds-shadow-accent-glow: 0 0 20px rgba(99, 102, 241, 0.15);
+    --ds-shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.04);
+
+    /* ── Transitions ── */
+    --ds-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ds-ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ds-ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    --ds-duration-fast: 150ms;
+    --ds-duration-normal: 250ms;
+    --ds-duration-slow: 400ms;
+
+    /* ── Z-Index Scale ── */
+    --ds-z-dropdown: 100;
+    --ds-z-sticky: 200;
+    --ds-z-overlay: 300;
+    --ds-z-modal: 400;
+    --ds-z-toast: 500;
+}
+
+
+/* ─── 2. GLOBAL ENHANCEMENTS ─────────────────────────────────────────────── */
+
+/* Smoother font rendering */
+body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* Selection color */
+::selection {
+    background: var(--ds-primary-200);
+    color: var(--ds-slate-900);
+}
+
+/* Smooth scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--ds-slate-300);
+    border-radius: var(--ds-radius-full);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--ds-slate-400);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+
+
+/* ─── 3. SIDEBAR OVERHAUL ────────────────────────────────────────────────── */
+
+.sidebar {
+    background: var(--ds-gradient-sidebar) !important;
+    box-shadow: -4px 0 30px rgba(0, 0, 0, 0.2);
+}
+
+/* Sidebar brand area glow strip */
+.sidebar-header {
+    background: rgba(255, 255, 255, 0.03) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    position: relative;
+}
+
+.sidebar-header::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.4), transparent);
+}
+
+/* Active menu item with gradient accent */
+.sidebar-nav .nav-item .nav-link.active {
+    background: var(--ds-gradient-primary) !important;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    position: relative;
+    border-right-color: transparent !important;
+}
+
+/* Active parent accent — keep border visible */
+.sidebar-nav .nav-item.active-parent>.nav-link {
+    border-right-color: var(--ds-success) !important;
+}
+
+/* Hover micro-animation on sidebar links */
+.sidebar-nav .nav-item .nav-link {
+    transition: all var(--ds-duration-normal) var(--ds-ease-out) !important;
+    position: relative;
+}
+
+.sidebar-nav .nav-item .nav-link:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+    transform: translateX(-3px);
+}
+
+.sidebar-nav .nav-item .nav-link.active:hover {
+    transform: none;
+}
+
+/* Submenu link hover micro-animation */
+.sidebar-nav .nav-item .submenu li a {
+    transition: all var(--ds-duration-normal) var(--ds-ease-out);
+    position: relative;
+}
+
+.sidebar-nav .nav-item .submenu li a:hover {
+    padding-right: 18px;
+}
+
+.sidebar-nav .nav-item .submenu li a::before {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%) scaleY(0);
+    width: 3px;
+    height: 60%;
+    background: var(--ds-success);
+    border-radius: var(--ds-radius-full);
+    transition: transform var(--ds-duration-normal) var(--ds-ease-spring);
+}
+
+.sidebar-nav .nav-item .submenu li a:hover::before,
+.sidebar-nav .nav-item .submenu li a.active::before {
+    transform: translateY(-50%) scaleY(1);
+}
+
+/* Sidebar scrollbar — design system override */
+.sidebar-nav-scroll::-webkit-scrollbar-thumb {
+    background-color: rgba(16, 185, 129, 0.25);
+}
+
+.sidebar-nav-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(16, 185, 129, 0.45);
+}
+
+/* Sidebar footer glassmorphism */
+.sidebar-footer {
+    background: rgba(255, 255, 255, 0.03) !important;
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+
+/* ─── 4. TOP HEADER UPGRADE ──────────────────────────────────────────────── */
+
+.top-header {
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    border-bottom: 1px solid rgba(226, 232, 240, 0.6) !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+
+/* Search bar glassmorphism */
+.top-header .search-bar,
+.top-header .header-right .search-bar {
+    background: rgba(241, 245, 249, 0.8) !important;
+    border: 1px solid rgba(203, 213, 225, 0.5);
+    transition: all var(--ds-duration-normal) var(--ds-ease-out);
+}
+
+.top-header .search-bar:focus-within,
+.top-header .header-right .search-bar:focus-within {
+    background: #fff !important;
+    border-color: var(--ds-primary-400);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.08);
+}
+
+/* Header icon buttons with hover animation */
+.top-header .icon-btn,
+.top-header .header-left .icon-btn {
+    transition: all var(--ds-duration-normal) var(--ds-ease-out);
+    border-radius: var(--ds-radius-md);
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.top-header .icon-btn:hover,
+.top-header .header-left .icon-btn:hover {
+    background: var(--ds-slate-100);
+    color: var(--ds-primary-600) !important;
+    transform: scale(1.05);
+}
+
+/* User avatar ring animation */
+.top-header .user-profile img,
+.top-header .header-left .user-profile img {
+    transition: all var(--ds-duration-normal) var(--ds-ease-out);
+    border: 2px solid var(--ds-slate-200) !important;
+}
+
+.top-header .user-profile img:hover,
+.top-header .header-left .user-profile img:hover {
+    border-color: var(--ds-primary-400) !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    transform: scale(1.08);
+}
+
+
+/* ─── 5. CARD SYSTEM ─────────────────────────────────────────────────────── */
+
+/* Premium cards with hover lift */
+.card,
+.table-card,
+.form-card {
+    border: 1px solid rgba(226, 232, 240, 0.7) !important;
+    border-radius: var(--ds-radius-lg) !important;
+    box-shadow: var(--ds-shadow-sm) !important;
+    transition: all var(--ds-duration-slow) var(--ds-ease-out);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Card hover lift effect — only on dashboard stat cards and standalone cards */
+.stats-grid .card:hover,
+.gateway-card:hover {
+    box-shadow: var(--ds-shadow-lg) !important;
+    transform: translateY(-4px);
+    border-color: rgba(16, 185, 129, 0.2) !important;
+}
+
+/* Glassmorphism card variant */
+.card-glass {
+    background: rgba(255, 255, 255, 0.7) !important;
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.4) !important;
+}
+
+/* Card with gradient top border accent */
+.card-accent {
+    border-top: 3px solid transparent !important;
+    border-image: var(--ds-gradient-primary) 1;
+}
+
+/* Card shimmer on hover */
+.card-shimmer {
+    position: relative;
+    overflow: hidden;
+}
+
+.card-shimmer::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.4) 50%, transparent 70%);
+    transition: left 0.6s var(--ds-ease-out);
+}
+
+.card-shimmer:hover::after {
+    left: 100%;
+}
+
+
+/* ─── 6. STAT CARDS ──────────────────────────────────────────────────────── */
+
+/* Stat icon wrappers with gradient backgrounds */
+.stats-grid .card .icon-wrapper {
+    border-radius: var(--ds-radius-lg) !important;
+    position: relative;
+    transition: transform var(--ds-duration-normal) var(--ds-ease-spring);
+}
+
+.stats-grid .card:hover .icon-wrapper {
+    transform: scale(1.1) rotate(-5deg);
+}
+
+.stats-grid .card .icon-wrapper.purple {
+    background: linear-gradient(135deg, #f3e8ff, #e9d5ff) !important;
+}
+
+.stats-grid .card .icon-wrapper.blue {
+    background: linear-gradient(135deg, #e0f2fe, #bae6fd) !important;
+}
+
+.stats-grid .card .icon-wrapper.orange {
+    background: linear-gradient(135deg, #ffedd5, #fed7aa) !important;
+}
+
+.stats-grid .card .icon-wrapper.green {
+    background: linear-gradient(135deg, #dcfce7, #bbf7d0) !important;
+}
+
+/* Stat number counter animation feel */
+.stats-grid .card .stat-info h3 {
+    font-weight: 800 !important;
+    background: linear-gradient(135deg, var(--ds-slate-800), var(--ds-slate-600));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+
+/* ─── 7. BUTTON SYSTEM ───────────────────────────────────────────────────── */
+
+/* Primary action buttons with gradient + micro-animation */
+.action-btn,
+.btn-primary,
+.content-header .btn-primary {
+    background: var(--ds-gradient-primary) !important;
+    border: none !important;
+    border-radius: var(--ds-radius-md) !important;
+    font-weight: 600;
+    transition: all var(--ds-duration-normal) var(--ds-ease-out) !important;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25) !important;
+}
+
+.action-btn:hover,
+.btn-primary:hover,
+.content-header .btn-primary:hover {
+    filter: brightness(1.05) !important;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35) !important;
+    transform: translateY(-1px);
+}
+
+.action-btn:active,
+.btn-primary:active {
+    transform: translateY(0) scale(0.98);
+}
+
+/* Button ripple effect */
+.action-btn::after,
+.btn-primary::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.4s, height 0.4s, opacity 0.4s;
+    opacity: 0;
+}
+
+.action-btn:active::after,
+.btn-primary:active::after {
+    width: 200px;
+    height: 200px;
+    opacity: 0;
+}
+
+/* Secondary button upgrade */
+.action-btn.secondary,
+.btn-outline-secondary {
+    background: #fff !important;
+    border: 1px solid var(--ds-slate-200) !important;
+    color: var(--ds-slate-700) !important;
+    box-shadow: var(--ds-shadow-xs) !important;
+    transition: all var(--ds-duration-normal) var(--ds-ease-out) !important;
+}
+
+.action-btn.secondary:hover,
+.btn-outline-secondary:hover {
+    background: var(--ds-slate-50) !important;
+    border-color: var(--ds-slate-300) !important;
+    transform: translateY(-1px);
+    box-shadow: var(--ds-shadow-sm) !important;
+}
+
+/* Danger button with glow */
+.action-btn.danger,
+.btn-danger {
+    background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.25) !important;
+}
+
+.action-btn.danger:hover,
+.btn-danger:hover {
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35) !important;
+    transform: translateY(-1px);
+}
+
+
+/* ─── 8. FORM CONTROLS ───────────────────────────────────────────────────── */
+
+.input-style,
+.form-control,
+.form-select {
+    border: 1.5px solid var(--ds-slate-200) !important;
+    border-radius: var(--ds-radius-md) !important;
+    transition: all var(--ds-duration-normal) var(--ds-ease-out) !important;
+    font-size: var(--ds-text-sm) !important;
+    padding: 10px 14px !important;
+}
+
+.input-style:hover,
+.form-control:hover,
+.form-select:hover {
+    border-color: var(--ds-slate-300) !important;
+}
+
+.input-style:focus,
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--ds-primary-500) !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1) !important;
+    outline: none !important;
+}
+
+/* Form labels */
+.form-group label,
+.form-label {
+    font-weight: 600;
+    color: var(--ds-slate-700);
+    font-size: var(--ds-text-sm);
+    margin-bottom: 6px;
+    letter-spacing: 0.01em;
+}
+
+/* Toggle / Switch upgrade (iOS Style) */
+.form-check-input.ios-switch,
+.form-switch .form-check-input {
+    width: 3em !important;
+    height: 1.5em !important;
+    background-color: var(--ds-slate-200);
+    border: none;
+    border-radius: 2em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    position: relative;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.form-check-input.ios-switch::after,
+.form-switch .form-check-input::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: calc(1.5em - 4px);
+    height: calc(1.5em - 4px);
+    background-color: white;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease;
+}
+
+.form-check-input.ios-switch:checked,
+.form-switch .form-check-input:checked {
+    background-color: var(--ds-success) !important;
+}
+
+.form-check-input.ios-switch:checked::after,
+.form-switch .form-check-input:checked::after {
+    transform: translateX(1.5em);
+}
+
+.form-check-input:focus {
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
+}
+
+
+/* ─── 9. TABLE UPGRADE ───────────────────────────────────────────────────── */
+
+.table-card th,
+.table thead th {
+    background: var(--ds-slate-50) !important;
+    color: var(--ds-slate-500) !important;
+    font-weight: 600;
+    font-size: var(--ds-text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 14px 16px !important;
+    border-bottom: 2px solid var(--ds-slate-200) !important;
+    white-space: nowrap;
+}
+
+.table-card td,
+.table tbody td {
+    padding: 14px 16px !important;
+    vertical-align: middle;
+    transition: background var(--ds-duration-fast);
+}
+
+.table-card tr:hover td,
+.table tbody tr:hover td {
+    background: rgba(16, 185, 129, 0.02);
+}
+
+/* Zebra stripe subtle */
+.table-card tr:nth-child(even) td,
+.table-striped tbody tr:nth-child(even) td {
+    background: rgba(248, 250, 252, 0.5);
+}
+
+
+/* ─── 10. STATUS BADGES ──────────────────────────────────────────────────── */
+
+.status-badge {
+    font-weight: 600 !important;
+    font-size: var(--ds-text-xs) !important;
+    padding: 5px 12px !important;
+    border-radius: var(--ds-radius-full) !important;
+    letter-spacing: 0.02em;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all var(--ds-duration-fast);
+}
+
+.badge {
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+
+/* ─── 11. MODAL UPGRADE ──────────────────────────────────────────────────── */
+
+.modal-content {
+    border: none !important;
+    border-radius: var(--ds-radius-xl) !important;
+    box-shadow: var(--ds-shadow-2xl) !important;
+    overflow: hidden;
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--ds-slate-100) !important;
+    padding: var(--ds-space-5) var(--ds-space-6) !important;
+}
+
+.modal-footer {
+    border-top: 1px solid var(--ds-slate-100) !important;
+    padding: var(--ds-space-4) var(--ds-space-6) !important;
+}
+
+.modal-backdrop.show {
+    backdrop-filter: blur(4px);
+}
+
+/* Modal entrance animation */
+.modal.fade .modal-dialog {
+    transform: translateY(20px) scale(0.97);
+    transition: transform var(--ds-duration-slow) var(--ds-ease-spring),
+        opacity var(--ds-duration-normal);
+}
+
+.modal.show .modal-dialog {
+    transform: translateY(0) scale(1);
+}
+
+
+/* ─── 12. MICRO-ANIMATIONS ───────────────────────────────────────────────── */
+
+/* Fade-in up for page content */
+@keyframes ds-fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Pulse glow for notifications */
+@keyframes ds-pulseGlow {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+    }
+
+    50% {
+        box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+    }
+}
+
+/* Shimmer loading */
+@keyframes ds-shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+/* Scale bounce */
+@keyframes ds-scaleBounce {
+    0% {
+        transform: scale(0.95);
+    }
+
+    50% {
+        transform: scale(1.02);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Spin */
+@keyframes ds-spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Slide in from right (RTL) */
+@keyframes ds-slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(24px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Apply fade-in to main content area */
+.main-content {
+    animation: ds-fadeInUp 0.5s var(--ds-ease-out) both;
+}
+
+/* Stagger children animation */
+.main-content>.row>[class*="col"],
+.main-content>.stats-grid>.card {
+    animation: ds-fadeInUp 0.5s var(--ds-ease-out) both;
+}
+
+.main-content>.row>[class*="col"]:nth-child(1),
+.main-content>.stats-grid>.card:nth-child(1) {
+    animation-delay: 0.05s;
+}
+
+.main-content>.row>[class*="col"]:nth-child(2),
+.main-content>.stats-grid>.card:nth-child(2) {
+    animation-delay: 0.10s;
+}
+
+.main-content>.row>[class*="col"]:nth-child(3),
+.main-content>.stats-grid>.card:nth-child(3) {
+    animation-delay: 0.15s;
+}
+
+.main-content>.row>[class*="col"]:nth-child(4),
+.main-content>.stats-grid>.card:nth-child(4) {
+    animation-delay: 0.20s;
+}
+
+
+/* ─── 13. UTILITY CLASSES ────────────────────────────────────────────────── */
+
+/* Gradient text */
+.text-gradient-primary {
+    background: var(--ds-gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.text-gradient-accent {
+    background: var(--ds-gradient-accent);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Glow effects */
+.glow-success {
+    box-shadow: var(--ds-shadow-glow);
+}
+
+.glow-accent {
+    box-shadow: var(--ds-shadow-accent-glow);
+}
+
+/* Skeleton loading placeholder */
+.skeleton {
+    background: linear-gradient(90deg, var(--ds-slate-100) 25%, var(--ds-slate-200) 50%, var(--ds-slate-100) 75%);
+    background-size: 200% 100%;
+    animation: ds-shimmer 1.5s infinite;
+    border-radius: var(--ds-radius-md);
+}
+
+/* Spinner */
+.ds-spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--ds-slate-200);
+    border-top-color: var(--ds-success);
+    border-radius: 50%;
+    animation: ds-spin 0.6s linear infinite;
+    display: inline-block;
+}
+
+/* Divider with fade */
+.ds-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--ds-slate-200), transparent);
+    border: none;
+    margin: var(--ds-space-6) 0;
+}
+
+/* Glass surface utility */
+.ds-glass {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+/* Hover scale */
+.ds-hover-scale {
+    transition: transform var(--ds-duration-normal) var(--ds-ease-out);
+}
+
+.ds-hover-scale:hover {
+    transform: scale(1.03);
+}
+
+/* Hover lift */
+.ds-hover-lift {
+    transition: all var(--ds-duration-normal) var(--ds-ease-out);
+}
+
+.ds-hover-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--ds-shadow-lg);
+}
+
+/* Truncate text */
+.ds-truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Dot indicator (online/offline) */
+.ds-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.ds-dot-success {
+    background: var(--ds-success);
+}
+
+.ds-dot-danger {
+    background: var(--ds-danger);
+}
+
+.ds-dot-warning {
+    background: var(--ds-warning);
+}
+
+.ds-dot-pulse {
+    animation: ds-pulseGlow 2s infinite;
+}
+
+
+/* ─── 14. RESPONSIVE POLISH ──────────────────────────────────────────────── */
+
+@media (max-width: 992px) {
+
+    /* Disable content animations on mobile for perf */
+    .main-content,
+    .main-content>.row>[class*="col"],
+    .main-content>.stats-grid>.card {
+        animation: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+
+/* ─── 15. COMING SOON PAGE STYLING ───────────────────────────────────────── */
+
+.coming-soon-icon {
+    animation: ds-scaleBounce 0.8s var(--ds-ease-spring) both;
+}

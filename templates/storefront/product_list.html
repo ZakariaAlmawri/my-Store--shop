@@ -1,0 +1,489 @@
+{% extends "storefront/base.html" %}
+
+{% block title %}{% if current_category %}{{ current_category.name }}{% else %}المنتجات{% endif %} — {{
+request.state.store_settings.store_name or 'المتجر' }}{% endblock %}
+
+{% block styles %}
+<style>
+    .sf-shop-layout {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        gap: 2rem;
+        padding: 2rem 0;
+    }
+
+    /* Sidebar */
+    .sf-sidebar {
+        background: var(--sf-card-bg);
+        border: 1.5px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+        padding: 1.5rem;
+        position: sticky;
+        top: 80px;
+        height: fit-content;
+    }
+
+    .sf-sidebar h6 {
+        font-weight: 700;
+        margin-bottom: .75rem;
+        font-size: .95rem;
+    }
+
+    .sf-sidebar-section {
+        margin-bottom: 1.5rem;
+    }
+
+    .sf-cat-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .sf-cat-list li a {
+        display: block;
+        padding: .4rem .6rem;
+        border-radius: 8px;
+        text-decoration: none;
+        color: var(--sf-text-muted);
+        font-size: .9rem;
+        transition: var(--sf-transition);
+    }
+
+    .sf-cat-list li a:hover,
+    .sf-cat-list li a.active {
+        background: var(--sf-primary-light);
+        color: var(--sf-primary);
+        font-weight: 600;
+    }
+
+    .sf-filter-input {
+        width: 100%;
+        padding: .45rem .75rem;
+        border: 1.5px solid var(--sf-border);
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: .9rem;
+        outline: none;
+        transition: var(--sf-transition);
+    }
+
+    .sf-filter-input:focus {
+        border-color: var(--sf-primary);
+    }
+
+    .sf-filter-row {
+        display: flex;
+        gap: .5rem;
+        align-items: center;
+    }
+
+    /* Top bar */
+    .sf-shop-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: .75rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .sf-shop-topbar .sf-results-count {
+        color: var(--sf-text-muted);
+        font-size: .9rem;
+    }
+
+    .sf-sort-select {
+        padding: .4rem .75rem;
+        border: 1.5px solid var(--sf-border);
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: .9rem;
+        background: var(--sf-card-bg);
+        cursor: pointer;
+    }
+
+    /* Products Grid */
+    .sf-products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .sf-product-card {
+        background: var(--sf-card-bg);
+        border: 1px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+        overflow: hidden;
+        transition: var(--sf-transition);
+        text-decoration: none;
+        color: var(--sf-text);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+    }
+
+    .sf-wishlist-btn {
+        position: absolute;
+        top: .6rem;
+        left: .6rem;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, .9);
+        backdrop-filter: blur(4px);
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: #cbd5e1;
+        font-size: .9rem;
+        transition: var(--sf-transition);
+        z-index: 5;
+    }
+
+    .sf-wishlist-btn:hover,
+    .sf-wishlist-btn.wishlisted {
+        color: var(--sf-danger);
+    }
+
+    .sf-product-card:hover {
+        border-color: var(--sf-primary);
+        box-shadow: var(--sf-shadow-lg);
+        transform: translateY(-3px);
+        color: var(--sf-text);
+    }
+
+    .sf-product-img-wrap {
+        position: relative;
+    }
+
+    .sf-product-img {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        background: #f1f5f9;
+    }
+
+    .sf-sale-tag {
+        position: absolute;
+        top: .75rem;
+        right: .75rem;
+        background: #ef4444;
+        color: #fff;
+        font-size: .7rem;
+        font-weight: 700;
+        padding: .2rem .5rem;
+        border-radius: 6px;
+    }
+
+    .sf-oos-tag {
+        position: absolute;
+        top: .75rem;
+        left: .75rem;
+        background: rgba(0, 0, 0, .7);
+        color: #fff;
+        font-size: .7rem;
+        font-weight: 600;
+        padding: .2rem .5rem;
+        border-radius: 6px;
+    }
+
+    .sf-product-body {
+        padding: 1rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: .35rem;
+    }
+
+    .sf-product-name {
+        font-weight: 700;
+        font-size: .95rem;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .sf-product-price {
+        font-weight: 800;
+        font-size: 1.05rem;
+        color: var(--sf-primary);
+    }
+
+    .sf-product-old-price {
+        text-decoration: line-through;
+        color: var(--sf-text-muted);
+        font-size: .8rem;
+    }
+
+    .sf-product-add {
+        margin-top: auto;
+        padding-top: .5rem;
+    }
+
+    .sf-product-add button {
+        width: 100%;
+        padding: .5rem;
+        border: 1.5px solid var(--sf-primary);
+        background: transparent;
+        color: var(--sf-primary);
+        border-radius: 8px;
+        font-family: inherit;
+        font-weight: 600;
+        font-size: .85rem;
+        cursor: pointer;
+        transition: var(--sf-transition);
+    }
+
+    .sf-product-add button:hover {
+        background: var(--sf-primary);
+        color: #fff;
+    }
+
+    /* Pagination */
+    .sf-pagination {
+        display: flex;
+        justify-content: center;
+        gap: .35rem;
+        margin-top: 2rem;
+    }
+
+    .sf-page-btn {
+        padding: .4rem .8rem;
+        border: 1.5px solid var(--sf-border);
+        border-radius: 8px;
+        text-decoration: none;
+        color: var(--sf-text-muted);
+        font-size: .9rem;
+        font-weight: 600;
+        transition: var(--sf-transition);
+        background: var(--sf-card-bg);
+    }
+
+    .sf-page-btn:hover,
+    .sf-page-btn.active {
+        border-color: var(--sf-primary);
+        color: var(--sf-primary);
+        background: var(--sf-primary-light);
+    }
+
+    /* Empty */
+    .sf-empty {
+        text-align: center;
+        padding: 4rem 1rem;
+        color: var(--sf-text-muted);
+    }
+
+    .sf-empty i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .sf-shop-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .sf-sidebar {
+            position: static;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" style="padding-top:1.5rem;">
+        <ol class="breadcrumb" style="font-size:.85rem; margin-bottom:0;">
+            <li class="breadcrumb-item"><a href="/" style="color:var(--sf-primary);text-decoration:none;">الرئيسية</a>
+            </li>
+            {% if current_category %}
+            <li class="breadcrumb-item"><a href="/shop"
+                    style="color:var(--sf-primary);text-decoration:none;">المنتجات</a></li>
+            <li class="breadcrumb-item active">{{ current_category.name }}</li>
+            {% else %}
+            <li class="breadcrumb-item active">المنتجات</li>
+            {% endif %}
+        </ol>
+    </nav>
+
+    <div class="sf-shop-layout">
+        <!-- Sidebar -->
+        <aside class="sf-sidebar">
+            <form method="get" action="{{ '/category/' + current_category.slug if current_category else '/shop' }}">
+                <div class="sf-sidebar-section">
+                    <h6><i class="fas fa-th-list me-1"></i> الأقسام</h6>
+                    <ul class="sf-cat-list">
+                        <li><a href="/shop" class="{% if not current_category %}active{% endif %}">جميع المنتجات</a>
+                        </li>
+                        {% for cat in categories %}
+                        <li><a href="/category/{{ cat.slug }}"
+                                class="{% if current_category and current_category.id == cat.id %}active{% endif %}">{{
+                                cat.name }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="sf-sidebar-section">
+                    <h6><i class="fas fa-filter me-1"></i> السعر</h6>
+                    <div class="sf-filter-row">
+                        <input type="number" name="price_min" class="sf-filter-input" placeholder="من"
+                            value="{{ price_min or '' }}" step="1" min="0">
+                        <span>—</span>
+                        <input type="number" name="price_max" class="sf-filter-input" placeholder="إلى"
+                            value="{{ price_max or '' }}" step="1" min="0">
+                    </div>
+                </div>
+
+                <div class="sf-sidebar-section">
+                    <label style="display:flex;align-items:center;gap:.5rem;font-size:.9rem;cursor:pointer;">
+                        <input type="checkbox" name="in_stock" value="true" {% if in_stock %}checked{% endif %}>
+                        متوفر فقط
+                    </label>
+                </div>
+
+                {% if search_query %}
+                <input type="hidden" name="q" value="{{ search_query }}">
+                {% endif %}
+                <input type="hidden" name="sort" value="{{ sort }}">
+
+                <button type="submit" class="sf-btn-primary"
+                    style="width:100%;justify-content:center;font-size:.9rem;padding:.5rem;">
+                    <i class="fas fa-search"></i> تصفية
+                </button>
+            </form>
+        </aside>
+
+        <!-- Main Content -->
+        <div>
+            <div class="sf-shop-topbar">
+                <div>
+                    <h1 class="sf-section-title" style="font-size:1.3rem; margin:0;">
+                        {% if current_category %}{{ current_category.name }}{% elif search_query %}نتائج: "{{
+                        search_query }}"{% else %}جميع المنتجات{% endif %}
+                    </h1>
+                    <span class="sf-results-count">{{ total_products }} منتج</span>
+                </div>
+                <select class="sf-sort-select" onchange="applySortFilter(this.value)">
+                    <option value="newest" {% if sort=='newest' %}selected{% endif %}>الأحدث</option>
+                    <option value="price_asc" {% if sort=='price_asc' %}selected{% endif %}>السعر: الأقل أولاً</option>
+                    <option value="price_desc" {% if sort=='price_desc' %}selected{% endif %}>السعر: الأعلى أولاً
+                    </option>
+                </select>
+            </div>
+
+            {% if products %}
+            <div class="sf-products-grid">
+                {% for product in products %}
+                <div class="sf-product-card">
+                    <button class="sf-wishlist-btn"
+                        onclick="event.preventDefault();toggleWishlist('{{ product.id }}', this)" title="المفضلة"><i
+                            class="far fa-heart"></i></button>
+                    <a href="/product/{{ product.slug }}" style="text-decoration:none;color:inherit;">
+                        <div class="sf-product-img-wrap">
+                            {% if product.images %}
+                            <img src="{{ product.images[0].image_url }}" alt="{{ product.name }}"
+                                class="sf-product-img">
+                            {% else %}
+                            <div class="sf-product-img d-flex align-items-center justify-content-center">
+                                <i class="fas fa-image fa-3x text-muted"></i>
+                            </div>
+                            {% endif %}
+
+                            {% if product.variants %}
+                            {% set v = product.variants[0] %}
+                            {% if v.compare_at_price and v.compare_at_price > v.price %}
+                            <span class="sf-sale-tag">خصم</span>
+                            {% endif %}
+                            {% if v.quantity <= 0 %} <span class="sf-oos-tag">نفدت الكمية</span>
+                                {% endif %}
+                                {% endif %}
+                        </div>
+                        <div class="sf-product-body">
+                            <div class="sf-product-name">{{ product.name }}</div>
+                            {% if product.variants %}
+                            {% set v = product.variants[0] %}
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="sf-product-price">{{ v.price | convert_price }}</span>
+                                {% if v.compare_at_price and v.compare_at_price > v.price %}
+                                <span class="sf-product-old-price">{{ v.compare_at_price | convert_price }}</span>
+                                {% endif %}
+                                {% set ss = request.state.store_settings %}
+                                {% if ss and ss.display_prices_with_vat is defined %}
+                                {% if ss.display_prices_with_vat %}
+                                <span style="font-size:.65rem;color:#15803d;">(شامل الضريبة)</span>
+                                {% else %}
+                                <span style="font-size:.65rem;color:#d97706;">(غير شامل الضريبة)</span>
+                                {% endif %}
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </a>
+                    {% if product.variants and product.variants[0].quantity > 0 %}
+                    <div class="sf-product-add" style="padding:0 1rem 1rem;">
+                        <button onclick="event.preventDefault(); addToCart('{{ product.variants[0].id }}')">
+                            <i class="fas fa-cart-plus me-1"></i> أضف للسلة
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if total_pages > 1 %}
+            <div class="sf-pagination">
+                {% if page > 1 %}
+                <a href="?page={{ page - 1 }}&sort={{ sort }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_category %}&category={{ current_category.slug }}{% endif %}"
+                    class="sf-page-btn">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {% endif %}
+
+                {% for p in range(1, total_pages + 1) %}
+                {% if p <= 3 or p> total_pages - 3 or (p >= page - 1 and p <= page + 1) %} <a
+                        href="?page={{ p }}&sort={{ sort }}{% if search_query %}&q={{ search_query }}{% endif %}"
+                        class="sf-page-btn {% if p == page %}active{% endif %}">{{ p }}</a>
+                        {% elif p == 4 or p == total_pages - 3 %}
+                        <span class="sf-page-btn" style="border:none;">…</span>
+                        {% endif %}
+                        {% endfor %}
+
+                        {% if page < total_pages %} <a
+                            href="?page={{ page + 1 }}&sort={{ sort }}{% if search_query %}&q={{ search_query }}{% endif %}"
+                            class="sf-page-btn">
+                            <i class="fas fa-chevron-left"></i>
+                            </a>
+                            {% endif %}
+            </div>
+            {% endif %}
+
+            {% else %}
+            <div class="sf-empty">
+                <i class="fas fa-box-open"></i>
+                <h5>لا توجد منتجات</h5>
+                <p>{% if search_query %}لم نجد نتائج لـ "{{ search_query }}"{% else %}لا توجد منتجات في هذا القسم
+                    حالياً{% endif %}</p>
+                <a href="/shop" class="sf-btn-primary" style="margin-top:.5rem;">تصفح جميع المنتجات</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function applySortFilter(sort) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('sort', sort);
+        url.searchParams.set('page', '1');
+        window.location.href = url.toString();
+    }
+</script>
+{% endblock %}

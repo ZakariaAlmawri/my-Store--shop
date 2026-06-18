@@ -114,6 +114,23 @@ let selectedCategoriesForInput = []; // Validated selection for current conditio
 let selectedProductsForInput = [];   // Validated selection for current condition being added
 
 async function initConstraintForm() {
+    // Dynamically load shipping companies from API
+    try {
+        const res = await fetch('/api/shipping-companies?status=active&per_page=100');
+        const data = await res.json();
+        const companiesList = data.companies || [];
+        const sel = document.getElementById('shippingCompanies');
+        sel.innerHTML = '';
+        companiesList.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c.id;
+            opt.textContent = c.name;
+            sel.appendChild(opt);
+        });
+    } catch (e) {
+        console.error('Error loading companies for constraints:', e);
+    }
+
     const idInput = document.getElementById('constraintId');
     if (idInput) {
         isEditMode = true;

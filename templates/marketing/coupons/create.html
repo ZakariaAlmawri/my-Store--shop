@@ -1,0 +1,546 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* Custom Styles for Coupon Page */
+    .coupon-card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+        border: 1px solid #f0f0f0;
+        margin-bottom: 24px;
+        transition: all 0.3s ease;
+    }
+
+    .coupon-card:hover {
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    .coupon-card-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid #f8f9fa;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .coupon-card-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .coupon-card-body {
+        padding: 24px;
+    }
+
+    /* Custom Radio Cards */
+    .custom-radio-card {
+        position: relative;
+        cursor: pointer;
+    }
+
+    .custom-radio-card input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+    }
+
+    .radio-card-inner {
+        padding: 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 100%;
+    }
+
+    .custom-radio-card input[type="radio"]:checked+.radio-card-inner {
+        border-color: #6610f2;
+        /* Primary Purple */
+        background-color: #f3f0ff;
+        color: #6610f2;
+    }
+
+    .radio-icon {
+        font-size: 1.25rem;
+        color: #a0aec0;
+    }
+
+    .custom-radio-card input[type="radio"]:checked+.radio-card-inner .radio-icon {
+        color: #6610f2;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #4a5568;
+        font-size: 0.95rem;
+        margin-bottom: 8px;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 8px;
+        border-color: #e2e8f0;
+        padding: 10px 14px;
+        font-size: 0.95rem;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #6610f2;
+        box-shadow: 0 0 0 3px rgba(102, 16, 242, 0.1);
+    }
+
+    .input-group .btn {
+        border-radius: 0 8px 8px 0 !important;
+        border-color: #e2e8f0;
+    }
+
+    [dir="rtl"] .input-group .btn {
+        border-radius: 8px 0 0 8px !important;
+    }
+
+    /* Sections */
+    .section-icon {
+        width: 32px;
+        height: 32px;
+        background: #f3f0ff;
+        color: #6610f2;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+    }
+
+    /* Selected Items Tags */
+    .selected-tag {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        color: #495057;
+        font-size: 0.9rem;
+        padding: 6px 12px;
+        border-radius: 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+    }
+
+    .selected-tag:hover {
+        background: #e9ecef;
+    }
+
+    .page-header h2 {
+        font-weight: 800;
+        color: #1a202c;
+        letter-spacing: -0.5px;
+    }
+
+    /* Responsive Grid for Radio Cards */
+    .radio-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+    }
+
+    .btn-primary {
+        background-color: #6610f2;
+        border-color: #6610f2;
+        padding: 10px 24px;
+        font-weight: 600;
+        border-radius: 8px;
+    }
+
+    .btn-primary:hover {
+        background-color: #520dc2;
+        border-color: #520dc2;
+    }
+
+    .action-bar {
+        background: #fff;
+        padding: 15px 40px;
+        position: sticky;
+        bottom: 0;
+        border-top: 1px solid #e2e8f0;
+        z-index: 100;
+        margin: 0 -15px -24px -15px;
+        /* Negative margin to stretch full width in container */
+        box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.03);
+    }
+</style>
+
+<div class="container-xl py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-5 page-header">
+        <div class="d-flex align-items-center gap-3">
+            <a href="/marketing/coupons" class="btn btn-light rounded-circle shadow-sm"
+                style="width: 40px; height: 40px; display:flex; align-items:center; justify-content:center;">
+                <i class="fa-solid fa-arrow-right text-muted"></i>
+            </a>
+            <div>
+                <h2 class="h3 mb-1">{% if campaign %}تعديل القسيمة{% else %}إنشاء قسيمة جديدة{% endif %}</h2>
+                <p class="text-muted m-0 small">قم بإدارة الخصومات لمتجرك، اختر بين أكواد الخصم التلقائية أو اليدوية.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <form id="couponForm" class="pb-5">
+        <div class="row">
+            <!-- Right Column: Main Info -->
+            <div class="col-lg-8">
+
+                <!-- Card 1: Coupon Type & Code -->
+                <div class="coupon-card">
+                    <div class="coupon-card-header">
+                        <div class="coupon-card-title">
+                            <div class="section-icon"><i class="fa-solid fa-ticket"></i></div>
+                            تفاصيل القسيمة
+                        </div>
+                    </div>
+                    <div class="coupon-card-body">
+                        <!-- Coupon Type -->
+                        <div class="mb-4">
+                            <label class="form-label d-block mb-3">نوع الكوبون</label>
+                            <div class="radio-grid">
+                                <label class="custom-radio-card">
+                                    <input type="radio" name="coupon_type" value="single" checked
+                                        onchange="toggleCodeType()">
+                                    <div class="radio-card-inner">
+                                        <i class="fa-solid fa-tag radio-icon"></i>
+                                        <span class="fw-bold">كود خصم موحد</span>
+                                    </div>
+                                </label>
+                                <label class="custom-radio-card">
+                                    <input type="radio" name="coupon_type" value="multiple" onchange="toggleCodeType()">
+                                    <div class="radio-card-inner">
+                                        <i class="fa-solid fa-tags radio-icon"></i>
+                                        <span class="fw-bold">أكواد خصم متعددة</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="row g-4">
+                            <div class="col-md-12">
+                                <label class="form-label">الاسم <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="description"
+                                    placeholder="مثال: خصم الجمعة البيضاء 2024" required>
+                                <div class="form-text text-muted">اسم توضيحي للكوبون يظهر في لوحة التحكم.</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">الكود <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" name="code"
+                                        style="text-transform: uppercase; font-weight:bold; letter-spacing:1px;"
+                                        placeholder="CODE2024" required>
+                                    <button class="btn btn-light border bg-white text-primary" type="button"
+                                        onclick="generateCode()">
+                                        <i class="fa-solid fa-wand-magic-sparkles me-1"></i> توليد
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">طريقة التطبيق</label>
+                                <select class="form-select" name="application_method">
+                                    <option value="manual">يدوي (إدخال العميل للكود)</option>
+                                    <option value="automatic">تلقائي (عند استيفاء الشروط)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Discount Logic -->
+                <div class="coupon-card">
+                    <div class="coupon-card-header">
+                        <div class="coupon-card-title">
+                            <div class="section-icon"><i class="fa-solid fa-percent"></i></div>
+                            قيمة وآلية الخصم
+                        </div>
+                    </div>
+                    <div class="coupon-card-body">
+                        <div class="mb-4">
+                            <label class="form-label d-block mb-3">نوع الخصم</label>
+                            <div class="radio-grid">
+                                <label class="custom-radio-card">
+                                    <input type="radio" name="discount_type" value="percentage" id="radioPerc" checked
+                                        onchange="toggleDiscountFields()">
+                                    <div class="radio-card-inner">
+                                        <i class="fa-solid fa-percent radio-icon"></i>
+                                        <span class="fw-bold">نسبة مئوية</span>
+                                    </div>
+                                </label>
+                                <label class="custom-radio-card">
+                                    <input type="radio" name="discount_type" value="fixed_amount" id="radioFixed"
+                                        onchange="toggleDiscountFields()">
+                                    <div class="radio-card-inner">
+                                        <i class="fa-solid fa-money-bill-wave radio-icon"></i>
+                                        <span class="fw-bold">مبلغ ثابت</span>
+                                    </div>
+                                </label>
+                                <label class="custom-radio-card">
+                                    <input type="radio" name="discount_type" value="free_shipping" id="radioShip"
+                                        onchange="toggleDiscountFields()">
+                                    <div class="radio-card-inner">
+                                        <i class="fa-solid fa-truck-fast radio-icon"></i>
+                                        <span class="fw-bold">شحن مجاني</span>
+                                    </div>
+                                </label>
+                            </div>
+                            <!-- Hidden Select for JS Compability (or update JS to read Radios) -->
+                            <!-- We will update JS to read this hidden input which mirrors radios, OR update JS. 
+                                 Let's keep the ID 'discountType' on the input for compatibility if possible, 
+                                 but radios share a name. We'll update JS to read querySelector('input[name=discount_type]:checked').
+                                 To avoid breaking existing JS immediately without JS update, let's update JS too. 
+                                 Actually I will update the JS file later, or assume I can rewrite parts of it.
+                                 Let's add a hidden input that updates on change for backward compat if I don't touch JS much. -->
+                            <input type="hidden" id="discountType" value="percentage">
+                        </div>
+
+                        <div class="row g-4 align-items-end" id="valueFieldsRow">
+                            <div class="col-md-6" id="valueField">
+                                <label class="form-label">القيمة</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" name="value" step="0.01"
+                                        placeholder="0.00">
+                                    <span class="input-group-text bg-white text-muted" id="valueAddon">%</span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6" id="maxDiscountField">
+                                <label class="form-label">الحد الأقصى للخصم (اختياري)</label>
+                                <input type="number" class="form-control" name="max_discount_value"
+                                    placeholder="لا يوجد حد">
+                            </div>
+                        </div>
+
+                        <div class="mt-3 form-check form-switch" id="freeShippingCheckWrapper">
+                            <input class="form-check-input" type="checkbox" name="free_shipping" id="freeShippingCheck">
+                            <label class="form-check-label" for="freeShippingCheck">تضمين شحن مجاني مع الخصم</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Scope -->
+                <div class="coupon-card">
+                    <div class="coupon-card-header">
+                        <div class="coupon-card-title">
+                            <div class="section-icon"><i class="fa-solid fa-layer-group"></i></div>
+                            المنتجات المشمولة
+                        </div>
+                    </div>
+                    <div class="coupon-card-body">
+                        <div class="mb-4">
+                            <label class="form-label d-block mb-3">يطبق هذا الكوبون على:</label>
+                            <div class="d-flex flex-column gap-3">
+                                <label class="custom-radio-card" style="width: 100%;">
+                                    <input type="radio" name="applicable_to" value="all" checked
+                                        onchange="toggleScopeFields()">
+                                    <div class="radio-card-inner border-0 bg-light p-3">
+                                        <i class="fa-solid fa-store radio-icon text-dark"></i>
+                                        <span class="fw-bold text-dark">جميع المنتجات</span>
+                                    </div>
+                                </label>
+                                <label class="custom-radio-card" style="width: 100%;">
+                                    <input type="radio" name="applicable_to" value="specific_categories"
+                                        onchange="toggleScopeFields()">
+                                    <div class="radio-card-inner border-0 bg-light p-3">
+                                        <i class="fa-solid fa-folder radio-icon text-dark"></i>
+                                        <span class="fw-bold text-dark">تصنيفات محددة</span>
+                                    </div>
+                                </label>
+                                <label class="custom-radio-card" style="width: 100%;">
+                                    <input type="radio" name="applicable_to" value="specific_products"
+                                        onchange="toggleScopeFields()">
+                                    <div class="radio-card-inner border-0 bg-light p-3">
+                                        <i class="fa-solid fa-shirt radio-icon text-dark"></i>
+                                        <span class="fw-bold text-dark">منتجات محددة</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Scope Selection Area -->
+                        <div id="scopeSelectionArea" style="display:none;" class="mt-4 p-4 bg-light rounded-3 border">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="m-0 fw-bold" id="selectionTitle">العناصر المختارة</h6>
+                                <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3"
+                                    onclick="openSelectionModal()">
+                                    <i class="fa-solid fa-plus me-1"></i> إضافة
+                                </button>
+                            </div>
+                            <div id="selectedItemsContainer" class="d-flex flex-wrap gap-2">
+                                <!-- Tags JS populated -->
+                            </div>
+                            <!-- Hidden Inputs -->
+                            <input type="hidden" name="category_ids" id="categoryIdsInput">
+                            <input type="hidden" name="product_ids" id="productIdsInput">
+                        </div>
+
+                        <div class="mt-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="exclude_discounted_products"
+                                    id="excludeSale">
+                                <label class="form-check-label" for="excludeSale">استثناء المنتجات التي عليها عرض
+                                    بالفعل</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Left Column: Settings & Validity -->
+            <div class="col-lg-4">
+
+                <!-- Validity Card -->
+                <div class="coupon-card">
+                    <div class="coupon-card-header">
+                        <div class="coupon-card-title">
+                            <div class="section-icon"><i class="fa-solid fa-calendar-days"></i></div>
+                            مدة الصلاحية
+                        </div>
+                    </div>
+                    <div class="coupon-card-body">
+                        <div class="mb-3">
+                            <label class="form-label">تاريخ البداية</label>
+                            <input type="date" class="form-control" name="valid_from_date" required>
+                            <input type="time" class="form-control mt-2" name="valid_from_time">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">تاريخ النهاية (اختياري)</label>
+                            <input type="date" class="form-control" name="valid_until_date">
+                            <input type="time" class="form-control mt-2" name="valid_until_time">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Usage Limits -->
+                <div class="coupon-card">
+                    <div class="coupon-card-header">
+                        <div class="coupon-card-title">
+                            <div class="section-icon"><i class="fa-solid fa-stopwatch"></i></div>
+                            قيود الاستخدام
+                        </div>
+                    </div>
+                    <div class="coupon-card-body">
+                        <div class="mb-3">
+                            <label class="form-label">الحد الأدنى للطلب</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" name="min_spend" value="0">
+                                <span class="input-group-text bg-white text-muted">ر.س</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">عدد مرات الاستخدام الكلي</label>
+                            <input type="number" class="form-control" name="usage_limit" placeholder="لا نهائي">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">عدد مرات الاستخدام للعميل</label>
+                            <input type="number" class="form-control" name="usage_limit_per_user" value="1">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Channels -->
+                <div class="coupon-card">
+                    <div class="coupon-card-header">
+                        <div class="coupon-card-title">
+                            <div class="section-icon"><i class="fa-solid fa-share-nodes"></i></div>
+                            قنوات البيع
+                        </div>
+                    </div>
+                    <div class="coupon-card-body">
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" name="channel_web" checked>
+                            <label class="form-check-label">المتجر الإلكتروني</label>
+                        </div>
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" name="channel_app" checked>
+                            <label class="form-check-label">تطبيق الجوال</label>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="channel_pos">
+                            <label class="form-check-label">نظام الكاشير (POS)</label>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Sticky Action Bar -->
+        <div class="action-bar d-flex justify-content-end gap-3 rounded-pill mx-auto mt-4" style="max-width: 90%;">
+            <button type="button" class="btn btn-outline-secondary px-5" onclick="history.back()">إلغاء</button>
+            <button type="submit" class="btn btn-primary px-5 shadow-sm">حفظ الكوبون</button>
+        </div>
+    </form>
+</div>
+
+<!-- Selection Modal (Preserved) -->
+<div class="modal fade" id="selectionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">اختيار العناصر</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="input-group mb-3 shadow-sm rounded-3 overflow-hidden">
+                    <span class="input-group-text bg-white border-0 ps-3"><i
+                            class="fa-solid fa-search text-muted"></i></span>
+                    <input type="text" class="form-control border-0 py-2" id="searchItemsInput"
+                        placeholder="ابحث باسم المنتج أو التصنيف...">
+                    <button class="btn btn-primary px-4" onclick="searchItems()">بحث</button>
+                </div>
+                <div id="itemsList" class="list-group list-group-flush border rounded-3"
+                    style="max-height: 400px; overflow-y: auto;">
+                    <!-- Items populated by JS -->
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">إغلاق</button>
+                <button type="button" class="btn btn-primary px-4" onclick="confirmSelection()">تأكيد الاختيار</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const EDIT_COUPON_ID = "{% if campaign %}{{ campaign.id }}{% endif %}";
+
+    // Helper to sync Radios with current JS logic (or update JS)
+    // Quick inline fix to update the hidden input needed by existing toggleDiscountFields function
+    function updateHiddenDiscountType() {
+        // This function will be called by radios
+        const val = document.querySelector('input[name="discount_type"]:checked').value;
+        document.getElementById('discountType').value = val;
+
+        // Also toggle addon symbol
+        const addon = document.getElementById('valueAddon');
+        if (val === 'percentage') addon.textContent = '%';
+        else addon.textContent = 'ر.س';
+    }
+
+    // Attach listener to radios
+    document.addEventListener('DOMContentLoaded', () => {
+        const radios = document.querySelectorAll('input[name="discount_type"]');
+        radios.forEach(r => r.addEventListener('change', updateHiddenDiscountType));
+    });
+</script>
+
+<script src="/static/js/marketing/coupons.js"></script>
+{% endblock %}

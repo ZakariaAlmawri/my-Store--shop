@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - المتجر الإلكتروني{% endblock %}
+
+{% block styles %}
+<style>
+    .store-placeholder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 60vh;
+        text-align: center;
+        padding: 2rem;
+    }
+
+    .store-placeholder .placeholder-icon {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+        animation: pulse-glow 2.5s ease-in-out infinite;
+    }
+
+    .store-placeholder .placeholder-icon i {
+        font-size: 3rem;
+        color: #fff;
+    }
+
+    .store-placeholder h2 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 0.75rem;
+    }
+
+    .store-placeholder p {
+        font-size: 1.1rem;
+        color: #718096;
+        max-width: 450px;
+    }
+
+    .store-placeholder .badge-wip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1.25rem;
+        border-radius: 50px;
+        background: rgba(102, 126, 234, 0.1);
+        color: #667eea;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-top: 1.5rem;
+    }
+
+    @keyframes pulse-glow {
+
+        0%,
+        100% {
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+        }
+
+        50% {
+            box-shadow: 0 10px 60px rgba(102, 126, 234, 0.5);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="store-placeholder">
+    <div class="placeholder-icon">
+        <i class="fa-solid fa-tools"></i>
+    </div>
+    <h2>{{ page_title }}</h2>
+    <p>جاري العمل على صفحة {{ page_title }}. ستكون متوفرة قريباً!</p>
+    <div class="badge-wip">
+        <i class="fa-solid fa-code"></i>
+        قيد التطوير
+    </div>
+</div>
+{% endblock %}

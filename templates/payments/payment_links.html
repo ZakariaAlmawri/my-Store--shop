@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}روابط الدفع - لوحة التحكم{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a href="/services/payments"
+                        class="text-decoration-none text-muted">المدفوعات</a></li>
+                <li class="breadcrumb-item active" aria-current="page">روابط الدفع</li>
+            </ol>
+        </nav>
+        <h2 class="h4 fw-bold mb-0">روابط الدفع</h2>
+        <p class="text-muted small">روابط الدفع في متجرك</p>
+    </div>
+    <div>
+        <button class="btn btn-primary rounded-pill px-4" data-bs-toggle="modal"
+            data-bs-target="#createPaymentLinkModal">
+            <i class="fa-solid fa-plus me-2"></i>إنشاء طلب
+        </button>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body text-center p-5">
+        <h4 class="fw-bold mb-2">اجعل الدفع أسهل لعملائك</h4>
+        <p class="text-muted mb-4">اجعل عملائك يتخذون قرارات الشراء في ثوانٍ، باستخدام روابط الدفع.</p>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light text-muted small">
+                    <tr>
+                        <th class="py-3 px-4">رقم الرابط</th>
+                        <th class="py-3">رقم الطلب</th>
+                        <th class="py-3">العميل</th>
+                        <th class="py-3">السعر</th>
+                        <th class="py-3">حالة الرابط</th>
+                        <th class="py-3">حالة الدفع</th>
+                        <th class="py-3">تاريخ الإنشاء</th>
+                        <th class="py-3 px-4">تاريخ الإنتهاء</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for link in payment_links %}
+                    <tr>
+                        <td class="px-4">
+                            <span class="fw-bold text-primary">{{ link.link_number }}</span>
+                        </td>
+                        <td>
+                            {% if link.order_id %}
+                            <a href="/orders/{{ link.order_id }}" class="text-decoration-none">#{{ link.order_id }}</a>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="fw-bold">{{ link.customer_name or 'بدون اسم' }}</div>
+                            <div class="small text-muted" dir="ltr">{{ link.customer_mobile or '-' }}</div>
+                        </td>
+                        <td>
+                            <span class="fw-bold">{{ link.amount }}</span> <span class="text-muted small">{{
+                                link.currency }}</span>
+                        </td>
+                        <td>
+                            {% if link.link_status == 'active' %}
+                            <span class="badge bg-success bg-opacity-10 text-success px-2 py-1">نشط</span>
+                            {% elif link.link_status == 'expired' %}
+                            <span class="badge bg-danger bg-opacity-10 text-danger px-2 py-1">منتهي</span>
+                            {% else %}
+                            <span class="badge bg-secondary bg-opacity-10 text-secondary px-2 py-1">{{ link.link_status
+                                }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if link.payment_status == 'paid' %}
+                            <span class="badge bg-success bg-opacity-10 text-success px-2 py-1">مدفوع</span>
+                            {% elif link.payment_status == 'pending' %}
+                            <span class="badge bg-warning bg-opacity-10 text-warning px-2 py-1">معلق</span>
+                            {% else %}
+                            <span class="badge bg-secondary bg-opacity-10 text-secondary px-2 py-1">{{
+                                link.payment_status }}</span>
+                            {% endif %}
+                        </td>
+                        <td><span class="text-muted small">{{ link.created_at.strftime('%Y-%m-%d %H:%M') if
+                                link.created_at else '-' }}</span></td>
+                        <td class="px-4"><span class="text-muted small">{{ link.expires_at.strftime('%Y-%m-%d %H:%M') if
+                                link.expires_at else '-' }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5">
+                            <i class="fa-solid fa-link fa-3x text-muted mb-3 opacity-25"></i>
+                            <p class="text-muted mb-0">لا توجد روابط دفع حالياً</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Create Payment Link Modal -->
+<div class="modal fade" id="createPaymentLinkModal" tabindex="-1" aria-hidden="true" style="z-index: 10600;">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header pb-0 border-0">
+                <h5 class="modal-title fw-bold">إنشاء رابط دفع جديد</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form action="/services/payments/payment-links" method="POST" id="createPaymentLinkForm">
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">رقم الطلب (اختياري)</label>
+                        <input type="number" class="form-control" name="order_id" placeholder="مثال: 1042">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">اسم العميل</label>
+                        <input type="text" class="form-control" name="customer_name" required>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small">رقم الجوال</label>
+                            <input type="text" class="form-control" name="customer_mobile" dir="ltr">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small">البريد الإلكتروني</label>
+                            <input type="email" class="form-control" name="customer_email">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">المبلغ (ر.س)</label>
+                        <input type="number" step="0.01" class="form-control" name="amount" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label text-muted small">تاريخ الإنتهاء (اختياري)</label>
+                        <input type="datetime-local" class="form-control" name="expires_at">
+                    </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-light rounded-pill px-4"
+                            data-bs-dismiss="modal">إلغاء</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4">إنشاء وحفظ</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}طرق الدفع - لوحة التحكم{% endblock %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col">
+        <h2 class="h3 fw-bold mb-1 text-dark">طرق الدفع</h2>
+        <p class="text-muted mb-0">فعّل واستقبل مدفوعاتك بكل سهولة وأمان.</p>
+    </div>
+    <div class="col-auto">
+        <a href="/services/payments/settings" class="btn btn-outline-dark rounded-pill px-4 shadow-sm">
+            <i class="fa-solid fa-gear me-2"></i>إدارة المدفوعات
+        </a>
+    </div>
+</div>
+
+<!-- Cards Section -->
+<div class="card border-0 shadow-sm mb-5 overflow-hidden" style="border-radius: 1rem;">
+    <div class="card-header bg-white border-bottom p-4">
+        <h5 class="fw-bold mb-0 text-primary"><i class="fa-regular fa-credit-card me-2"></i>البطاقات والمدفوعات
+            الإلكترونية</h5>
+    </div>
+    <div class="card-body p-4 bg-light">
+        <div class="row g-4">
+            {% for gateway in gateways %}
+            <div class="col-xl-4 col-md-6">
+                <div class="card h-100 border-0 shadow-sm gateway-card position-relative overflow-hidden"
+                    style="border-radius: 1rem; transition: transform 0.2s;">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-4">
+                            <div class="bg-white rounded-4 p-2 shadow-sm d-flex align-items-center justify-content-center"
+                                style="width: 64px; height: 64px;">
+                                <img src="{{ gateway.icon_url }}" alt="{{ gateway.name }}" class="img-fluid"
+                                    style="max-height: 40px;">
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input fs-3 cursor-pointer toggle-gateway-btn" type="checkbox"
+                                    role="switch" id="toggle-{{ gateway.id }}" {% if gateway.is_active %}checked{% endif
+                                    %} data-gateway-id="{{ gateway.id }}">
+                            </div>
+                        </div>
+
+                        <h5 class="fw-bold mb-1">{{ gateway.display_name_ar or gateway.name }}</h5>
+                        <div class="mb-4">
+                            {% if gateway.is_active %}
+                            <span
+                                class="badge bg-success-subtle text-success rounded-pill px-2 pb-1 border border-success-subtle">
+                                <i class="fa-solid fa-circle-check me-1 small"></i>مفعّل
+                            </span>
+                            {% else %}
+                            <span
+                                class="badge bg-secondary-subtle text-secondary rounded-pill px-2 pb-1 border border-secondary-subtle">
+                                <i class="fa-solid fa-circle-xmark me-1 small"></i>معطّل
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-grid">
+                            <a href="/services/payments/{{ gateway.id }}"
+                                class="btn btn-light rounded-pill fw-bold text-muted border hv-primary">
+                                إعدادات الربط <i class="fa-solid fa-chevron-left ms-1 small"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+
+
+<style>
+    .gateway-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .hv-primary:hover {
+        background-color: var(--bs-primary) !important;
+        color: white !important;
+        border-color: var(--bs-primary) !important;
+    }
+</style>
+
+<script src="/static/js/admin/payments_list.js"></script>
+{% endblock %}

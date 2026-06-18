@@ -1,0 +1,1882 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<title>وثيقة تصميم قاعدة البيانات</title>
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Tajawal',sans-serif;background:#f8f9fa;color:#1a1a2e;line-height:1.8;direction:rtl}
+@media print{body{background:#fff} .no-print{display:none!important} .page-break{page-break-before:always}}
+.cover{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);color:#fff;text-align:center;page-break-after:always}
+.cover h1{font-size:2.8rem;font-weight:800;margin-bottom:1rem;text-shadow:0 4px 20px rgba(0,0,0,.3)}
+.cover h2{font-size:1.4rem;font-weight:300;opacity:.85;margin-bottom:2rem}
+.cover .meta{font-size:1rem;opacity:.7;line-height:2}
+.container{max-width:1100px;margin:0 auto;padding:2rem}
+.section{background:#fff;border-radius:16px;padding:2rem;margin:2rem 0;box-shadow:0 4px 24px rgba(0,0,0,.06);page-break-inside:avoid}
+.section h2{font-size:1.6rem;color:#302b63;border-bottom:3px solid #6c63ff;padding-bottom:.5rem;margin-bottom:1.5rem}
+.section h3{font-size:1.2rem;color:#24243e;margin:1.5rem 0 .8rem;padding-right:.5rem;border-right:4px solid #6c63ff}
+table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.85rem}
+th{background:#302b63;color:#fff;padding:10px 12px;text-align:right;font-weight:500}
+td{padding:8px 12px;border-bottom:1px solid #e9ecef}
+tr:nth-child(even){background:#f8f9fa}
+tr:hover{background:#e8e6ff}
+.pk{color:#e74c3c;font-weight:700}
+.fk{color:#2980b9;font-weight:500}
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:.75rem;font-weight:500}
+.badge-pk{background:#fde8e8;color:#c0392b}
+.badge-fk{background:#d6eaf8;color:#2471a3}
+.badge-idx{background:#d5f5e3;color:#1e8449}
+.overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
+.stat-card{background:linear-gradient(135deg,#6c63ff,#302b63);color:#fff;padding:1.5rem;border-radius:12px;text-align:center}
+.stat-card .num{font-size:2.2rem;font-weight:800}
+.stat-card .label{font-size:.9rem;opacity:.85}
+.rel-card{background:#f8f9fa;border-radius:8px;padding:1rem;margin:.5rem 0;border-right:4px solid #6c63ff}
+.br-card{background:#fff8f0;border-radius:8px;padding:1rem;margin:.5rem 0;border-right:4px solid #e67e22}
+.br-id{font-weight:700;color:#e67e22;margin-left:.5rem}
+pre{background:#1a1a2e;color:#a8e6cf;padding:1.5rem;border-radius:8px;overflow-x:auto;font-size:.8rem;line-height:1.6;direction:ltr;text-align:left}
+.toc{columns:2;column-gap:2rem}
+.toc a{text-decoration:none;color:#302b63;display:block;padding:4px 0}
+.toc a:hover{color:#6c63ff}
+
+</style></head><body>
+<div class="cover"><div>
+<div style="font-size:4rem;margin-bottom:1rem">🗄️</div>
+<h1>وثيقة تصميم قاعدة البيانات</h1>
+<h2>منصة التجارة الإلكترونية</h2>
+<div class="meta">الإصدار: 1.0<br>التاريخ: 2026-03-05<br>الحالة: إنتاج</div>
+</div></div>
+<div class="container">
+<div class="section"><h2>📊 القسم 1: نظرة عامة على المشروع</h2>
+<table><tr><th>البند</th><th>التفاصيل</th></tr>
+<tr><td>اسم المشروع</td><td>منصة التجارة الإلكترونية</td></tr>
+<tr><td>وصف المشروع</td><td>متجر إلكتروني متكامل يدعم إدارة المنتجات والطلبات والعملاء والشحن والدفع</td></tr>
+<tr><td>إطار التطوير</td><td>FastAPI + SQLAlchemy (Async)</td></tr>
+<tr><td>نظام إدارة قواعد البيانات</td><td>SQLite (تطوير) / PostgreSQL (إنتاج)</td></tr>
+<tr><td>لغة البرمجة</td><td>Python 3.13</td></tr>
+<tr><td>إجمالي عدد الجداول</td><td><strong>100</strong></td></tr>
+<tr><td>إجمالي عدد المفاتيح الأجنبية</td><td><strong>77</strong></td></tr>
+</table>
+<div class="overview-grid">
+<div class="stat-card"><div class="num">100</div><div class="label">جدول</div></div>
+<div class="stat-card"><div class="num">77</div><div class="label">علاقة (مفتاح أجنبي)</div></div>
+<div class="stat-card"><div class="num">12</div><div class="label">وحدة (Module)</div></div>
+</div></div>
+<div class="section page-break"><h2>📋 القسم 2: الكيانات والخصائص</h2>
+<h3>🔹 إعدادات السلات المتروكة (abandoned_cart_configs)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>store_id</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>is_enabled</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>first_reminder_hours</strong></td><td>INTEGER</td><td>❌</td><td>2</td><td></td></tr>
+<tr><td><strong>second_reminder_hours</strong></td><td>INTEGER</td><td>❌</td><td>24</td><td></td></tr>
+<tr><td><strong>third_reminder_hours</strong></td><td>INTEGER</td><td>❌</td><td>72</td><td></td></tr>
+<tr><td><strong>discount_code_id</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>template_id_1</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td><span class="badge badge-fk">FK → notification_templates.id</span></td></tr>
+<tr><td><strong>template_id_2</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td><span class="badge badge-fk">FK → notification_templates.id</span></td></tr>
+<tr><td><strong>template_id_3</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td><span class="badge badge-fk">FK → notification_templates.id</span></td></tr>
+<tr><td><strong>target_registered_only</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 السلات المتروكة (abandoned_carts)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>customer_id</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td><span class="badge badge-fk">FK → customers.id</span></td></tr>
+<tr><td><strong>customer_group_id</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td><span class="badge badge-fk">FK → customer_groups.id</span></td></tr>
+<tr><td><strong>items</strong></td><td>JSON</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>recovery_status</strong></td><td>VARCHAR(50)</td><td>❌</td><td>pending</td><td></td></tr>
+<tr><td><strong>last_activity_at</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>reminder_1_sent_at</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>reminder_2_sent_at</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>reminder_3_sent_at</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 المسوقون بالعمولة (affiliates)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>unique_code</strong></td><td>VARCHAR</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>commission_rate</strong></td><td>FLOAT</td><td>❌</td><td>0.1</td><td></td></tr>
+<tr><td><strong>total_earnings</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>user_id</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td><span class="badge badge-fk">FK → users.id</span></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 التحليلات (analytics)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>date</strong></td><td>DATETIME</td><td>❌</td><td>-</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>visits</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 رموز API (api_tokens)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>store_id</strong></td><td>INTEGER</td><td>❌</td><td>1</td><td></td></tr>
+<tr><td><strong>user_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → users.id</span></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>token_hash</strong></td><td>VARCHAR(64)</td><td>❌</td><td>-</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>scopes</strong></td><td>JSON</td><td>❌</td><td>[]</td><td></td></tr>
+<tr><td><strong>last_used_at</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>expires_at</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 قيم السمات (attribute_values)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>VARCHAR(36)</td><td>❌</td><td><function AttributeValue.<lamb...</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>attribute_id</strong></td><td>VARCHAR(36)</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → attributes.id</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>value</strong></td><td>VARCHAR(255)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>meta</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>sort_order</strong></td><td>INTEGER</td><td>✅</td><td>0</td><td></td></tr>
+</table>
+<h3>🔹 السمات (attributes)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>VARCHAR(36)</td><td>❌</td><td><function Attribute.<lambda> a...</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR(255)</td><td>❌</td><td>-</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>type</strong></td><td>VARCHAR(50)</td><td>❌</td><td>text</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td><function datetime.utcnow at 0...</td><td></td></tr>
+</table>
+<h3>🔹 سجلات التدقيق (audit_logs)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>action</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>entity</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>user_id</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>details</strong></td><td>JSON</td><td>❌</td><td>{}</td><td></td></tr>
+<tr><td><strong>ip_address</strong></td><td>VARCHAR(45)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 الخصومات التلقائية (automatic_discounts)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>discount_type</strong></td><td>VARCHAR(12)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>configuration</strong></td><td>JSON</td><td>❌</td><td>{}</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 عروض الباقات (bundle_offers)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>name_ar</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>name_en</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>description_ar</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>description_en</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>offer_type</strong></td><td>VARCHAR(12)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>discount_value</strong></td><td>FLOAT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>valid_from</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>valid_until</strong></td><td>DATETIME</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>trigger_type</strong></td><td>VARCHAR(30)</td><td>❌</td><td>specific_products</td><td></td></tr>
+<tr><td><strong>trigger_quantity</strong></td><td>INTEGER</td><td>❌</td><td>1</td><td></td></tr>
+<tr><td><strong>reward_quantity</strong></td><td>INTEGER</td><td>✅</td><td>1</td><td></td></tr>
+<tr><td><strong>exclude_discounted</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>usage_limit</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>usage_limit_per_user</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>used_count</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>sales_channels</strong></td><td>JSON</td><td>❌</td><td>{}</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 منتجات مكافآت الباقات (bundle_reward_products)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>bundle_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span> <span class="badge badge-fk">FK → bundle_offers.id</span></td></tr>
+<tr><td><strong>product_id</strong></td><td>VARCHAR(36)</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+</table>
+<h3>🔹 فئات تفعيل الباقات (bundle_trigger_categories)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>bundle_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span> <span class="badge badge-fk">FK → bundle_offers.id</span></td></tr>
+<tr><td><strong>category_id</strong></td><td>VARCHAR(36)</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+</table>
+<h3>🔹 منتجات تفعيل الباقات (bundle_trigger_products)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>bundle_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span> <span class="badge badge-fk">FK → bundle_offers.id</span></td></tr>
+<tr><td><strong>product_id</strong></td><td>VARCHAR(36)</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+</table>
+<h3>🔹 ساعات العمل (business_hours)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>store_id</strong></td><td>INTEGER</td><td>❌</td><td>1</td><td></td></tr>
+<tr><td><strong>day_of_week</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>open_time</strong></td><td>VARCHAR(10)</td><td>✅</td><td>09:00</td><td></td></tr>
+<tr><td><strong>close_time</strong></td><td>VARCHAR(10)</td><td>✅</td><td>21:00</td><td></td></tr>
+<tr><td><strong>is_closed</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 الحملات (campaigns)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR(255)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>channel</strong></td><td>VARCHAR(8)</td><td>❌</td><td>CampaignChannel.SMS</td><td></td></tr>
+<tr><td><strong>subject</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>message</strong></td><td>TEXT</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>scheduled_at</strong></td><td>DATETIME</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>status</strong></td><td>VARCHAR(9)</td><td>❌</td><td>CampaignStatus.DRAFT</td><td></td></tr>
+<tr><td><strong>sent_count</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>cost</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>group_id</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td><span class="badge badge-fk">FK → customer_groups.id</span></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 الفئات (categories)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>VARCHAR(36)</td><td>❌</td><td><function Category.<lambda> at...</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>parent_id</strong></td><td>VARCHAR(36)</td><td>✅</td><td>-</td><td><span class="badge badge-fk">FK → categories.id</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR(255)</td><td>❌</td><td>-</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>slug</strong></td><td>VARCHAR(255)</td><td>❌</td><td>-</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>description</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>image_url</strong></td><td>VARCHAR(1024)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>sort_order</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>seo_title</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>seo_description</strong></td><td>VARCHAR(512)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td><function datetime.utcnow at 0...</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td><function datetime.utcnow at 0...</td><td></td></tr>
+</table>
+<h3>🔹 إعدادات الدفع (checkout_configs)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>address_collection_method</strong></td><td>VARCHAR(19)</td><td>❌</td><td>AddressCollectionMethod.MAP</td><td></td></tr>
+<tr><td><strong>enable_apple_pay_quick</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>enable_sms_login</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>enable_email_login</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>is_email_mandatory</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>enable_whatsapp_login</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>show_apple_pay_on_other_browsers</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>enable_stacked_discounts</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>allow_guest_checkout</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>enabled_payment_methods</strong></td><td>JSON</td><td>❌</td><td>['online', 'cod', 'bank_transf...</td><td></td></tr>
+<tr><td><strong>enable_customer_notes</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>enable_one_step_checkout</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>show_pickup_items</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>allow_b2b_checkout</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 ضرائب الدول (country_taxes)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>country_code</strong></td><td>VARCHAR(10)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>country_name</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>tax_number</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>tax_rate</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>vat_certificate_url</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>display_tax_number_in_footer</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>display_vat_certificate_in_footer</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 فئات القسائم (coupon_categories)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>coupon_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span> <span class="badge badge-fk">FK → coupons.id</span></td></tr>
+<tr><td><strong>category_id</strong></td><td>VARCHAR(36)</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+</table>
+<h3>🔹 منتجات القسائم (coupon_products)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>coupon_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span> <span class="badge badge-fk">FK → coupons.id</span></td></tr>
+<tr><td><strong>product_id</strong></td><td>VARCHAR(36)</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+</table>
+<h3>🔹 القسائم (coupons)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>code</strong></td><td>VARCHAR</td><td>❌</td><td>-</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>description</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>discount_type</strong></td><td>VARCHAR(12)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>value</strong></td><td>FLOAT</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>max_discount_value</strong></td><td>FLOAT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>free_shipping</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>min_spend</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>usage_limit</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>usage_limit_per_user</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>used_count</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>applicable_to</strong></td><td>VARCHAR(20)</td><td>❌</td><td>all</td><td></td></tr>
+<tr><td><strong>exclude_discounted_products</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>valid_from</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>valid_until</strong></td><td>DATETIME</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>sales_channels</strong></td><td>JSON</td><td>❌</td><td>{}</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 تعريفات الحقول المخصصة (custom_field_definitions)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>VARCHAR(36)</td><td>❌</td><td><function CustomFieldDefinitio...</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR(255)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>key</strong></td><td>VARCHAR(255)</td><td>❌</td><td>-</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>type</strong></td><td>VARCHAR(50)</td><td>❌</td><td>text</td><td></td></tr>
+<tr><td><strong>options</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>is_required</strong></td><td>BOOLEAN</td><td>✅</td><td>False</td><td></td></tr>
+<tr><td><strong>sort_order</strong></td><td>INTEGER</td><td>✅</td><td>0</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td><function datetime.utcnow at 0...</td><td></td></tr>
+</table>
+<h3>🔹 قيم الحقول المخصصة (custom_field_values)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>field_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → custom_fields.id</span></td></tr>
+<tr><td><strong>entity_id</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>entity_type</strong></td><td>VARCHAR(8)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>value</strong></td><td>JSON</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 الحقول المخصصة (custom_fields)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>entity_type</strong></td><td>VARCHAR(8)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>key</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>label_ar</strong></td><td>VARCHAR(200)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>label_en</strong></td><td>VARCHAR(200)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>field_type</strong></td><td>VARCHAR(8)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>options</strong></td><td>JSON</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>sort_order</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>is_required</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 عناوين العملاء (customer_addresses)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>customer_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → customers.id</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>label</strong></td><td>VARCHAR(50)</td><td>❌</td><td>المنزل</td><td></td></tr>
+<tr><td><strong>full_name</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>phone</strong></td><td>VARCHAR(20)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>address_line1</strong></td><td>VARCHAR(255)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>address_line2</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>city</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>region</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>postal_code</strong></td><td>VARCHAR(20)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>is_default</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 مجموعات العملاء (customer_groups)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>criteria</strong></td><td>JSON</td><td>❌</td><td>{}</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 قائمة الأمنيات (customer_wishlist)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>customer_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → customers.id</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>product_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → products.id</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 العملاء (customers)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>email</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>mobile</strong></td><td>VARCHAR(20)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>password_hash</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>country</strong></td><td>VARCHAR(100)</td><td>❌</td><td>Saudi Arabia</td><td></td></tr>
+<tr><td><strong>city</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>customer_type</strong></td><td>VARCHAR(10)</td><td>❌</td><td>CustomerType.INDIVIDUAL</td><td></td></tr>
+<tr><td><strong>gender</strong></td><td>VARCHAR(6)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>dob</strong></td><td>DATETIME</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>channel</strong></td><td>VARCHAR(50)</td><td>❌</td><td>Store</td><td></td></tr>
+<tr><td><strong>points</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>total_orders</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>group_id</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td><span class="badge badge-fk">FK → customer_groups.id</span></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>deleted_at</strong></td><td>DATETIME</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 السائقون (drivers)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>phone</strong></td><td>VARCHAR(20)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>vehicle_details</strong></td><td>VARCHAR(200)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 مهام التصدير (export_jobs)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>store_id</strong></td><td>INTEGER</td><td>❌</td><td>1</td><td></td></tr>
+<tr><td><strong>user_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → users.id</span></td></tr>
+<tr><td><strong>entity_type</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>filters_applied</strong></td><td>JSON</td><td>❌</td><td>{}</td><td></td></tr>
+<tr><td><strong>status</strong></td><td>VARCHAR(20)</td><td>❌</td><td>pending</td><td></td></tr>
+<tr><td><strong>file_url</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>row_count</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>error_message</strong></td><td>VARCHAR(1000)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>requested_at</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>completed_at</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 الأسئلة الشائعة (faqs)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>question_ar</strong></td><td>VARCHAR(500)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>question_en</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>answer_ar</strong></td><td>TEXT</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>answer_en</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>sort_order</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>meta_description</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>views_count</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 قواعد الشحن المجاني (free_shipping_rules)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>condition_type</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>condition_value</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>applicable_zones</strong></td><td>JSON</td><td>✅</td><td><function list at 0x000002A9D9...</td><td></td></tr>
+<tr><td><strong>applicable_methods</strong></td><td>JSON</td><td>✅</td><td><function list at 0x000002A9D9...</td><td></td></tr>
+<tr><td><strong>priority</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 إعدادات الإهداء (gifting_configs)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>is_enabled</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>enable_custom_message</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>price_visible</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>service_fee</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 عناصر المخزون (inventory_items)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>variant_id</strong></td><td>VARCHAR(36)</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → product_variants.id</span></td></tr>
+<tr><td><strong>warehouse_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → warehouses.id</span></td></tr>
+<tr><td><strong>quantity</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 إعدادات الفواتير (invoice_configs)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>create_invoice_automatically</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>email_invoice_to_admin</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>email_invoice_to_customer</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>show_qr_code</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>show_barcode</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>show_order_status</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>show_expected_delivery</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>show_sku</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>show_product_image</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>show_weight</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>show_discount_code</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>show_tax_number</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>show_product_description</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 صفحات الهبوط (landing_pages)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>title</strong></td><td>VARCHAR(255)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>slug</strong></td><td>VARCHAR(255)</td><td>❌</td><td>-</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>seo_title_ar</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>seo_title_en</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>seo_desc_ar</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>seo_desc_en</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>product_id</strong></td><td>VARCHAR(36)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>product_name</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>template_id</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>template_name</strong></td><td>VARCHAR(150)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>content</strong></td><td>JSON</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>status</strong></td><td>VARCHAR(9)</td><td>❌</td><td>LandingPageStatus.DRAFT</td><td></td></tr>
+<tr><td><strong>published_at</strong></td><td>DATETIME</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>views_count</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 قوالب الصفحات (landing_templates)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>name_ar</strong></td><td>VARCHAR(150)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>name_en</strong></td><td>VARCHAR(150)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>description</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>pricing</strong></td><td>VARCHAR(4)</td><td>❌</td><td>TemplatePricing.FREE</td><td></td></tr>
+<tr><td><strong>price</strong></td><td>FLOAT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>category</strong></td><td>VARCHAR(50)</td><td>❌</td><td>general</td><td></td></tr>
+<tr><td><strong>thumbnail_gradient</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>html_skeleton</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>default_content</strong></td><td>JSON</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>is_custom</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>installs</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>rating</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 الصفحات القانونية (legal_pages)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>slug</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>title_ar</strong></td><td>VARCHAR(255)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>title_en</strong></td><td>VARCHAR(255)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>content_ar</strong></td><td>VARCHAR</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>content_en</strong></td><td>VARCHAR</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>is_visible</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>is_customer_visible</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>show_in_checkout</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>locations</strong></td><td>JSON</td><td>❌</td><td>['footer']</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 سجلات إشعارات اللوجستيات (logistics_notification_logs)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>shipment_id</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td><span class="badge badge-fk">FK → shipments.id</span></td></tr>
+<tr><td><strong>template_id</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td><span class="badge badge-fk">FK → notification_templates.id</span></td></tr>
+<tr><td><strong>event</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>channel</strong></td><td>VARCHAR(20)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>recipient</strong></td><td>VARCHAR(200)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>status</strong></td><td>VARCHAR(20)</td><td>❌</td><td>sent</td><td></td></tr>
+<tr><td><strong>message_content</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>error_message</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 قوالب إشعارات اللوجستيات (logistics_notification_templates)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>trigger_event</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>event_label</strong></td><td>VARCHAR(100)</td><td>❌</td><td></td><td></td></tr>
+<tr><td><strong>sms_enabled</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>sms_template</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>email_enabled</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>email_subject</strong></td><td>VARCHAR(200)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>email_body</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>whatsapp_enabled</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>whatsapp_template</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>push_enabled</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>send_delay_minutes</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 عناصر القائمة (menu_items)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>parent_id</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td><span class="badge badge-fk">FK → menu_items.id</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>label_ar</strong></td><td>VARCHAR(255)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>label_en</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>link_type</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>link_value</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>link_label</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>sort_order</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 سجلات الرسائل (message_logs)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>campaign_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → campaigns.id</span></td></tr>
+<tr><td><strong>recipient_phone</strong></td><td>VARCHAR(20)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>channel</strong></td><td>VARCHAR(8)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>status</strong></td><td>VARCHAR(9)</td><td>❌</td><td>MessageStatus.PENDING</td><td></td></tr>
+<tr><td><strong>provider_message_id</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>error_message</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>sent_at</strong></td><td>DATETIME</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 محافظ الرسائل (messaging_wallets)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>sms_balance</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>whatsapp_balance</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>sms_provider</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>sms_provider_config</strong></td><td>JSON</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>whatsapp_provider</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>whatsapp_provider_config</strong></td><td>JSON</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 قوالب الإشعارات (notification_templates)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>store_id</strong></td><td>INTEGER</td><td>❌</td><td>1</td><td></td></tr>
+<tr><td><strong>event_type</strong></td><td>VARCHAR(16)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>channel</strong></td><td>VARCHAR(8)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>is_enabled</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>message_template_ar</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>message_template_en</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 تعيينات الطلبات (order_assignments)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>order_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → orders.id</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>driver_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → drivers.id</span></td></tr>
+<tr><td><strong>status</strong></td><td>VARCHAR(50)</td><td>❌</td><td>assigned</td><td></td></tr>
+<tr><td><strong>notes</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 عناصر الطلبات (order_items)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>order_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → orders.id</span></td></tr>
+<tr><td><strong>variant_id</strong></td><td>VARCHAR(36)</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → product_variants.id</span></td></tr>
+<tr><td><strong>quantity</strong></td><td>INTEGER</td><td>❌</td><td>1</td><td></td></tr>
+<tr><td><strong>unit_price</strong></td><td>FLOAT</td><td>❌</td><td>-</td><td></td></tr>
+</table>
+<h3>🔹 إعدادات إشعارات الطلبات (order_notification_settings)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>status_key</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>channel</strong></td><td>VARCHAR(20)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>is_enabled</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>message_text</strong></td><td>VARCHAR(1000)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>recipient_role_ids</strong></td><td>JSON</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 إعدادات الطلبات (order_settings)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>is_guest_checkout_enabled</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>auto_complete_paid_orders</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>auto_ready_paid_orders</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>enable_reorder</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>min_order_limit_enabled</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>min_order_limit</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>max_order_limit_enabled</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>max_order_limit</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 سجل حالات الطلب (order_status_history)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>order_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → orders.id</span></td></tr>
+<tr><td><strong>old_status</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>new_status</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>changed_by</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td></td></tr>
+</table>
+<h3>🔹 الطلبات (orders)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>customer_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → customers.id</span></td></tr>
+<tr><td><strong>status</strong></td><td>VARCHAR(15)</td><td>❌</td><td>OrderStatus.NEW</td><td></td></tr>
+<tr><td><strong>payment_status</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>payment_method</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>shipping_company</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>shipping_cost</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>tax_amount</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>total_amount</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>tracking_number</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>tracking_url</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>is_draft</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>affiliate_id</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td><span class="badge badge-fk">FK → affiliates.id</span></td></tr>
+<tr><td><strong>discount_detail</strong></td><td>JSON</td><td>❌</td><td>{}</td><td></td></tr>
+<tr><td><strong>payment_details</strong></td><td>JSON</td><td>❌</td><td>{}</td><td></td></tr>
+<tr><td><strong>meta_data</strong></td><td>JSON</td><td>❌</td><td>{}</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 رموز إعادة التعيين (password_reset_tokens)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>customer_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → customers.id</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>token</strong></td><td>VARCHAR(255)</td><td>❌</td><td>-</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>used</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>expires_at</strong></td><td>DATETIME</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 حسابات بنكية (payment_bank_accounts)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>bank_name</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>account_name</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>account_number</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>iban</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>swift_code</strong></td><td>VARCHAR(20)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>show_at_checkout</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 إعدادات بوابات الدفع (payment_configs)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>provider_name</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>display_name</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>config</strong></td><td>JSON</td><td>❌</td><td>{}</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 شروط قيود الدفع (payment_constraint_conditions)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>constraint_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → payment_constraints.id</span></td></tr>
+<tr><td><strong>type</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>operator</strong></td><td>VARCHAR(20)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>value</strong></td><td>JSON</td><td>❌</td><td>{}</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 قيود الدفع (payment_constraints)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR(255)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>payment_method_ids</strong></td><td>JSON</td><td>❌</td><td>[]</td><td></td></tr>
+<tr><td><strong>custom_error_message</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>is_custom_error_enabled</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 بوابات الدفع (payment_gateways)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>slug</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>type</strong></td><td>VARCHAR(7)</td><td>❌</td><td>GatewayType.SANDBOX</td><td></td></tr>
+<tr><td><strong>config</strong></td><td>JSON</td><td>❌</td><td><function dict at 0x000002A9D9...</td><td></td></tr>
+<tr><td><strong>display_name_ar</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>display_name_en</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>icon_url</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 روابط الدفع (payment_links)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>link_number</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>order_id</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td><span class="badge badge-fk">FK → orders.id</span></td></tr>
+<tr><td><strong>customer_name</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>customer_mobile</strong></td><td>VARCHAR(20)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>customer_email</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>amount</strong></td><td>FLOAT</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>currency</strong></td><td>VARCHAR(10)</td><td>❌</td><td>SAR</td><td></td></tr>
+<tr><td><strong>link_status</strong></td><td>VARCHAR(9)</td><td>❌</td><td>PaymentLinkStatus.ACTIVE</td><td></td></tr>
+<tr><td><strong>payment_status</strong></td><td>VARCHAR(8)</td><td>❌</td><td>TransactionStatus.PENDING</td><td></td></tr>
+<tr><td><strong>expires_at</strong></td><td>DATETIME</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 إعدادات الدفع (payment_settings)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>sms_enabled</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>payment_reminder_enabled</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>reminder_duration_hours</strong></td><td>INTEGER</td><td>❌</td><td>24</td><td></td></tr>
+<tr><td><strong>reminder_channel</strong></td><td>VARCHAR(20)</td><td>❌</td><td>email</td><td></td></tr>
+<tr><td><strong>sms_sender_name</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>owner_name</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>owner_id_number</strong></td><td>VARCHAR(20)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>owner_phone</strong></td><td>VARCHAR(20)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>owner_email</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>business_name</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>commercial_name</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>business_type</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>business_category</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>cr_number</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>tax_number</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>city</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>expected_volume</strong></td><td>FLOAT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>expected_count</strong></td><td>INTEGER</td><td>✅</td><td>0</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 معاملات الدفع (payment_transactions)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>order_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → orders.id</span></td></tr>
+<tr><td><strong>customer_id</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td><span class="badge badge-fk">FK → customers.id</span></td></tr>
+<tr><td><strong>amount</strong></td><td>FLOAT</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>currency</strong></td><td>VARCHAR(10)</td><td>❌</td><td>SAR</td><td></td></tr>
+<tr><td><strong>status</strong></td><td>VARCHAR(8)</td><td>❌</td><td>TransactionStatus.PENDING</td><td></td></tr>
+<tr><td><strong>payment_method</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>transaction_ref</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>gateway_response</strong></td><td>JSON</td><td>❌</td><td>{}</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 قيم الحقول المخصصة (product_custom_field_values)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>VARCHAR(36)</td><td>❌</td><td><function ProductCustomFieldVa...</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>product_id</strong></td><td>VARCHAR(36)</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → products.id</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>field_id</strong></td><td>VARCHAR(36)</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → custom_field_definitions.id</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>value</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+</table>
+<h3>🔹 صور المنتجات (product_images)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>VARCHAR(36)</td><td>❌</td><td><function ProductImage.<lambda...</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>product_id</strong></td><td>VARCHAR(36)</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → products.id</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>image_url</strong></td><td>VARCHAR(1024)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>alt_text</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>is_main</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>display_order</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td><function datetime.utcnow at 0...</td><td></td></tr>
+</table>
+<h3>🔹 خيارات المنتجات (product_options)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>VARCHAR(36)</td><td>❌</td><td><function ProductOption.<lambd...</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>product_id</strong></td><td>VARCHAR(36)</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → products.id</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR(64)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>values</strong></td><td>TEXT</td><td>❌</td><td>[]</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td><function datetime.utcnow at 0...</td><td></td></tr>
+</table>
+<h3>🔹 أسئلة المنتجات (product_questions)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>VARCHAR(36)</td><td>❌</td><td><function ProductQuestion.<lam...</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>product_id</strong></td><td>VARCHAR(36)</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → products.id</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>user_id</strong></td><td>VARCHAR(36)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>customer_name</strong></td><td>VARCHAR(255)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>question_text</strong></td><td>TEXT</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>answer_text</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>status</strong></td><td>VARCHAR(20)</td><td>✅</td><td>Pending</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td><function datetime.utcnow at 0...</td><td></td></tr>
+<tr><td><strong>answered_at</strong></td><td>DATETIME</td><td>✅</td><td>-</td><td></td></tr>
+</table>
+<h3>🔹 تقييمات المنتجات (product_reviews)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>VARCHAR(36)</td><td>❌</td><td><function ProductReview.<lambd...</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>product_id</strong></td><td>VARCHAR(36)</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → products.id</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>user_id</strong></td><td>VARCHAR(36)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>customer_name</strong></td><td>VARCHAR(255)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>rating</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>comment</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>status</strong></td><td>VARCHAR(20)</td><td>✅</td><td>Pending</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td><function datetime.utcnow at 0...</td><td></td></tr>
+</table>
+<h3>🔹 إعدادات المنتجات (product_settings)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>show_similar_products</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>return_cancelled_quantity</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>show_similar_on_product_page</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>similar_products_limit</strong></td><td>INTEGER</td><td>❌</td><td>4</td><td></td></tr>
+<tr><td><strong>show_low_stock_warning</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>low_stock_threshold</strong></td><td>INTEGER</td><td>❌</td><td>10</td><td></td></tr>
+<tr><td><strong>set_max_quantity_per_cart</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>max_quantity_per_cart</strong></td><td>INTEGER</td><td>❌</td><td>10</td><td></td></tr>
+<tr><td><strong>show_purchase_count</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>min_purchase_count_to_show</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>show_out_of_stock_at_end</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 متغيرات المنتجات (product_variants)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>VARCHAR(36)</td><td>❌</td><td><function ProductVariant.<lamb...</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>product_id</strong></td><td>VARCHAR(36)</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → products.id</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>sku</strong></td><td>VARCHAR(64)</td><td>❌</td><td>-</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>barcode</strong></td><td>VARCHAR(64)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>price</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>cost_price</strong></td><td>FLOAT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>compare_at_price</strong></td><td>FLOAT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>quantity</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>weight</strong></td><td>FLOAT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>options</strong></td><td>TEXT</td><td>❌</td><td>{}</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td><function datetime.utcnow at 0...</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td><function datetime.utcnow at 0...</td><td></td></tr>
+</table>
+<h3>🔹 المنتجات (products)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>VARCHAR(36)</td><td>❌</td><td><function Product.<lambda> at ...</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR(255)</td><td>❌</td><td>-</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>description</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>product_type</strong></td><td>VARCHAR(20)</td><td>❌</td><td>Physical</td><td></td></tr>
+<tr><td><strong>status</strong></td><td>VARCHAR(20)</td><td>❌</td><td>Draft</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>category_id</strong></td><td>VARCHAR(36)</td><td>✅</td><td>-</td><td><span class="badge badge-fk">FK → categories.id</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>brand_id</strong></td><td>VARCHAR(36)</td><td>✅</td><td>-</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>taxable</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>weight</strong></td><td>FLOAT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>page_title</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>meta_description</strong></td><td>VARCHAR(512)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>slug</strong></td><td>VARCHAR(255)</td><td>❌</td><td>-</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td><function datetime.utcnow at 0...</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td><function datetime.utcnow at 0...</td><td></td></tr>
+</table>
+<h3>🔹 إعدادات طلب التقييم (review_request_configs)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>store_id</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>is_enabled</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>send_after_delivery_days</strong></td><td>INTEGER</td><td>❌</td><td>7</td><td></td></tr>
+<tr><td><strong>template_id</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td><span class="badge badge-fk">FK → notification_templates.id</span></td></tr>
+<tr><td><strong>include_product_specific_links</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 إعدادات الأمان (security_settings)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>user_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → users.id</span></td></tr>
+<tr><td><strong>two_factor_enabled</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>export_password_protection</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>otp_method</strong></td><td>VARCHAR(5)</td><td>❌</td><td>OTPMethod.SMS</td><td></td></tr>
+<tr><td><strong>session_policy</strong></td><td>VARCHAR(6)</td><td>❌</td><td>SessionPolicy.NORMAL</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 سجل حالات الشحن (shipment_status_history)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>shipment_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → shipments.id</span></td></tr>
+<tr><td><strong>status</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>note</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>location</strong></td><td>VARCHAR(200)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>updated_by</strong></td><td>VARCHAR(50)</td><td>❌</td><td>system</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 الشحنات (shipments)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>order_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → orders.id</span></td></tr>
+<tr><td><strong>tracking_number</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>external_tracking_number</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>company_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → shipping_companies.id</span></td></tr>
+<tr><td><strong>method_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → shipping_methods.id</span></td></tr>
+<tr><td><strong>zone_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → shipping_zones.id</span></td></tr>
+<tr><td><strong>driver_id</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td><span class="badge badge-fk">FK → drivers.id</span></td></tr>
+<tr><td><strong>status</strong></td><td>VARCHAR(50)</td><td>❌</td><td>pending</td><td></td></tr>
+<tr><td><strong>recipient_name</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>recipient_phone</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>recipient_address</strong></td><td>JSON</td><td>❌</td><td><function dict at 0x000002A9D9...</td><td></td></tr>
+<tr><td><strong>weight</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>dimensions</strong></td><td>JSON</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>declared_value</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>is_cod</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>cod_amount</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>estimated_delivery_date</strong></td><td>DATE</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>actual_delivery_date</strong></td><td>DATE</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>delivery_attempts</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>shipping_cost</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>special_instructions</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>deleted_at</strong></td><td>DATETIME</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 عناوين الشحن (shipping_addresses)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>order_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → orders.id</span></td></tr>
+<tr><td><strong>address_lines</strong></td><td>TEXT</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>latitude</strong></td><td>FLOAT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>longitude</strong></td><td>FLOAT</td><td>✅</td><td>-</td><td></td></tr>
+</table>
+<h3>🔹 شركات الشحن (shipping_companies)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>slug</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>logo_url</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>tracking_url_template</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>country_coverage</strong></td><td>JSON</td><td>✅</td><td><function list at 0x000002A9D9...</td><td></td></tr>
+<tr><td><strong>integration_type</strong></td><td>VARCHAR(10)</td><td>❌</td><td>manual</td><td></td></tr>
+<tr><td><strong>contract_number</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>contract_start_date</strong></td><td>DATE</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>contract_end_date</strong></td><td>DATE</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>api_base_url</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>api_key_enc</strong></td><td>VARCHAR(1000)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>api_secret_enc</strong></td><td>VARCHAR(1000)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>account_number</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>webhook_url</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>webhook_secret_enc</strong></td><td>VARCHAR(1000)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>notes</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>deleted_at</strong></td><td>DATETIME</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>integration_config</strong></td><td>JSON</td><td>❌</td><td><function dict at 0x000002A9D9...</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 شروط قيود الشحن (shipping_constraint_conditions)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>constraint_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → shipping_constraints.id</span></td></tr>
+<tr><td><strong>type</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>operator</strong></td><td>VARCHAR(20)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>value</strong></td><td>JSON</td><td>❌</td><td>{}</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 قيود الشحن (shipping_constraints)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR(255)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>shipping_company_ids</strong></td><td>JSON</td><td>❌</td><td>[]</td><td></td></tr>
+<tr><td><strong>custom_error_message</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>is_custom_error_enabled</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 شركات طرق الشحن (shipping_method_companies)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>method_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → shipping_methods.id</span></td></tr>
+<tr><td><strong>company_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → shipping_companies.id</span></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 مناطق طرق الشحن (shipping_method_zones)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>method_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → shipping_methods.id</span></td></tr>
+<tr><td><strong>zone_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → shipping_zones.id</span></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 طرق الشحن (shipping_methods)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>name_ar</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>name_en</strong></td><td>VARCHAR(100)</td><td>❌</td><td></td><td></td></tr>
+<tr><td><strong>icon</strong></td><td>VARCHAR(10)</td><td>✅</td><td>📦</td><td></td></tr>
+<tr><td><strong>description_ar</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>description_en</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>shipping_type</strong></td><td>VARCHAR(20)</td><td>❌</td><td>standard</td><td></td></tr>
+<tr><td><strong>days_min</strong></td><td>INTEGER</td><td>❌</td><td>1</td><td></td></tr>
+<tr><td><strong>days_max</strong></td><td>INTEGER</td><td>❌</td><td>5</td><td></td></tr>
+<tr><td><strong>allow_time_slot</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>requires_signature</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>is_free</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>min_order_amount</strong></td><td>FLOAT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>max_weight</strong></td><td>FLOAT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>base_price</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>price_per_kg</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>display_order</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>status</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>deleted_at</strong></td><td>DATETIME</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 أسعار الشحن (shipping_rates)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>company_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → shipping_companies.id</span></td></tr>
+<tr><td><strong>zone_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → shipping_zones.id</span></td></tr>
+<tr><td><strong>method_id</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td><span class="badge badge-fk">FK → shipping_methods.id</span></td></tr>
+<tr><td><strong>base_cost</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>per_kg_cost</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>free_shipping_threshold</strong></td><td>FLOAT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>estimated_delivery_days</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 قواعد الشحن (shipping_rules)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>zone</strong></td><td>VARCHAR(100)</td><td>❌</td><td>All</td><td></td></tr>
+<tr><td><strong>condition_type</strong></td><td>VARCHAR(12)</td><td>❌</td><td>ShippingConditionType.FIXED</td><td></td></tr>
+<tr><td><strong>condition_value</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>cost</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 إعدادات الشحن (shipping_settings)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>key</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>value</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>group</strong></td><td>VARCHAR(50)</td><td>❌</td><td>general</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 شركات مناطق الشحن (shipping_zone_companies)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>zone_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → shipping_zones.id</span></td></tr>
+<tr><td><strong>company_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → shipping_companies.id</span></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 مناطق الشحن (shipping_zones)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR(100)</td><td>❌</td><td></td><td></td></tr>
+<tr><td><strong>name_ar</strong></td><td>VARCHAR(100)</td><td>❌</td><td></td><td></td></tr>
+<tr><td><strong>name_en</strong></td><td>VARCHAR(100)</td><td>❌</td><td></td><td></td></tr>
+<tr><td><strong>zone_type</strong></td><td>VARCHAR(20)</td><td>❌</td><td>region</td><td></td></tr>
+<tr><td><strong>country_code</strong></td><td>VARCHAR(5)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>cities</strong></td><td>JSON</td><td>✅</td><td><function list at 0x000002A9D9...</td><td></td></tr>
+<tr><td><strong>sort_order</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>status</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>is_default</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>delivery_days_min</strong></td><td>INTEGER</td><td>❌</td><td>1</td><td></td></tr>
+<tr><td><strong>delivery_days_max</strong></td><td>INTEGER</td><td>❌</td><td>5</td><td></td></tr>
+<tr><td><strong>notes</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>deleted_at</strong></td><td>DATETIME</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 الصفحات الثابتة (static_pages)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>title_ar</strong></td><td>VARCHAR(200)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>title_en</strong></td><td>VARCHAR(200)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>slug</strong></td><td>VARCHAR(200)</td><td>❌</td><td>-</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>content_ar</strong></td><td>TEXT</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>content_en</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>meta_title</strong></td><td>VARCHAR(200)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>views_count</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 حركات المخزون (stock_movements)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>variant_id</strong></td><td>VARCHAR(36)</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → product_variants.id</span></td></tr>
+<tr><td><strong>warehouse_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → warehouses.id</span></td></tr>
+<tr><td><strong>qty_change</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>reason</strong></td><td>VARCHAR(15)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>related_id</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 إعدادات إشعارات المخزون (stock_notification_settings)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>VARCHAR(36)</td><td>❌</td><td><function StockNotificationSet...</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>delay_duration</strong></td><td>INTEGER</td><td>✅</td><td>0</td><td></td></tr>
+<tr><td><strong>email_enabled</strong></td><td>BOOLEAN</td><td>✅</td><td>True</td><td></td></tr>
+<tr><td><strong>sms_enabled</strong></td><td>BOOLEAN</td><td>✅</td><td>False</td><td></td></tr>
+<tr><td><strong>email_subject_ar</strong></td><td>VARCHAR(255)</td><td>✅</td><td>المنتج توفر من جديد</td><td></td></tr>
+<tr><td><strong>email_subject_en</strong></td><td>VARCHAR(255)</td><td>✅</td><td>Product is back in stock</td><td></td></tr>
+<tr><td><strong>email_body_ar</strong></td><td>TEXT</td><td>✅</td><td>عزيزنا العميل، المنتج الذي كنت...</td><td></td></tr>
+<tr><td><strong>email_body_en</strong></td><td>TEXT</td><td>✅</td><td>Dear customer, the product you...</td><td></td></tr>
+<tr><td><strong>sms_body_ar</strong></td><td>TEXT</td><td>✅</td><td>المنتج توفر الآن. اطلبه قبل نف...</td><td></td></tr>
+<tr><td><strong>sms_body_en</strong></td><td>TEXT</td><td>✅</td><td>Product is back in stock. Orde...</td><td></td></tr>
+<tr><td><strong>show_discount_code</strong></td><td>BOOLEAN</td><td>✅</td><td>False</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>✅</td><td><function datetime.utcnow at 0...</td><td></td></tr>
+</table>
+<h3>🔹 إشعارات المخزون (stock_notifications)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>VARCHAR(36)</td><td>❌</td><td><function StockNotification.<l...</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>product_id</strong></td><td>VARCHAR(36)</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → products.id</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>customer_id</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td><span class="badge badge-fk">FK → customers.id</span></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>email</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>phone</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>status</strong></td><td>VARCHAR(20)</td><td>✅</td><td>Pending</td><td><span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td><function datetime.utcnow at 0...</td><td></td></tr>
+<tr><td><strong>sent_at</strong></td><td>DATETIME</td><td>✅</td><td>-</td><td></td></tr>
+</table>
+<h3>🔹 عناصر الجرد (stock_taking_items)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>stock_taking_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → stock_takings.id</span></td></tr>
+<tr><td><strong>variant_id</strong></td><td>VARCHAR(36)</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → product_variants.id</span></td></tr>
+<tr><td><strong>expected_qty</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>counted_qty</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 الجرد (stock_takings)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>warehouse_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → warehouses.id</span></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>type</strong></td><td>VARCHAR(50)</td><td>❌</td><td>partial</td><td></td></tr>
+<tr><td><strong>status</strong></td><td>VARCHAR(9)</td><td>❌</td><td>StockTakingStatus.DRAFT</td><td></td></tr>
+<tr><td><strong>notes</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>completed_at</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 عملات المتجر (store_currencies)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>code</strong></td><td>VARCHAR(10)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>symbol</strong></td><td>VARCHAR(10)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>exchange_rate</strong></td><td>FLOAT</td><td>❌</td><td>1.0</td><td></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>is_default</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 نطاقات المتجر (store_domains)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>store_id</strong></td><td>INTEGER</td><td>❌</td><td>1</td><td></td></tr>
+<tr><td><strong>domain</strong></td><td>VARCHAR(255)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>is_primary</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>is_verified</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>verification_token</strong></td><td>VARCHAR(64)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>ssl_status</strong></td><td>VARCHAR(20)</td><td>❌</td><td>pending</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 عطلات المتجر (store_holidays)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>store_id</strong></td><td>INTEGER</td><td>❌</td><td>1</td><td></td></tr>
+<tr><td><strong>date</strong></td><td>VARCHAR(10)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>description_ar</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>description_en</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>is_recurring</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 لغات المتجر (store_languages)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>code</strong></td><td>VARCHAR(10)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>is_default</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>flag_code</strong></td><td>VARCHAR(10)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 إعدادات المتجر (store_settings)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>store_name</strong></td><td>VARCHAR(255)</td><td>❌</td><td>My Store</td><td></td></tr>
+<tr><td><strong>logo_url</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>support_email</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>support_phone</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>iban</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>vat_id</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>tax_inclusive</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>tax_rate</strong></td><td>FLOAT</td><td>❌</td><td>0.15</td><td></td></tr>
+<tr><td><strong>is_vat_enabled</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>prices_include_vat</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>apply_vat_to_shipping</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>display_prices_with_vat</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>default_tax_rate</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>staff_notifications</strong></td><td>JSON</td><td>❌</td><td>{'new': False, 'processing': F...</td><td></td></tr>
+<tr><td><strong>staff_emails</strong></td><td>JSON</td><td>❌</td><td>[]</td><td></td></tr>
+<tr><td><strong>is_question_customer_notification_enabled</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>is_question_merchant_notification_enabled</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>question_notification_email</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>store_desc</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>commercial_activity_type</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>commercial_name</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>commercial_registration_number</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>commercial_registration_name</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>is_manager_owner</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>owner_name</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>owner_phone</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>seo_title_ar</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>seo_title_en</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>seo_desc_ar</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>seo_desc_en</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>show_address_in_storefront</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>use_google_maps_location</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>timezone</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>address_street</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>address_city</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>address_country</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>address_lat</strong></td><td>FLOAT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>address_lng</strong></td><td>FLOAT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>national_id</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>branches_count</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>employees_count</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>electronic_activity</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>electronic_activity_type</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>national_id_image</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>tax_certificate_image</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>freelance_certificate_image</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>ecommerce_auth_certificate_image</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>bank_certificate_image</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>activity_license_image</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>commercial_registration_image_url</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>primary_color</strong></td><td>VARCHAR(7)</td><td>✅</td><td>#4f46e5</td><td></td></tr>
+<tr><td><strong>secondary_color</strong></td><td>VARCHAR(7)</td><td>✅</td><td>#f8fafc</td><td></td></tr>
+<tr><td><strong>logo_ar_url</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>logo_en_url</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>favicon_url</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>cover_image_url</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>copyright_text_ar</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>copyright_text_en</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>browser_title</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>social_instagram</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>social_facebook</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>social_twitter</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>social_tiktok</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>social_snapchat</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>social_maroof</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>social_website</strong></td><td>VARCHAR(500)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>menu_show_home</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>menu_show_all_products</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>menu_show_all_categories</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>maintenance_mode_enabled</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>maintenance_type</strong></td><td>VARCHAR(50)</td><td>❌</td><td>fully_closed</td><td></td></tr>
+<tr><td><strong>maintenance_period_type</strong></td><td>VARCHAR(50)</td><td>❌</td><td>unlimited</td><td></td></tr>
+<tr><td><strong>maintenance_minutes</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>maintenance_hours</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>maintenance_start_at</strong></td><td>DATETIME</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>maintenance_end_at</strong></td><td>DATETIME</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>maintenance_show_countdown</strong></td><td>BOOLEAN</td><td>❌</td><td>False</td><td></td></tr>
+<tr><td><strong>maintenance_title_ar</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>maintenance_title_en</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>maintenance_message_ar</strong></td><td>VARCHAR(1000)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>maintenance_message_en</strong></td><td>VARCHAR(1000)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>maintenance_daily_schedule</strong></td><td>JSON</td><td>❌</td><td>{}</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 طلبات النقل (transfer_requests)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>source_wh_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → warehouses.id</span></td></tr>
+<tr><td><strong>destination_wh_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → warehouses.id</span></td></tr>
+<tr><td><strong>status</strong></td><td>VARCHAR(8)</td><td>❌</td><td>TransferStatus.DRAFT</td><td></td></tr>
+<tr><td><strong>items</strong></td><td>JSON</td><td>❌</td><td><function list at 0x000002A9D9...</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 المستخدمون (users)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>username</strong></td><td>VARCHAR(50)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>email</strong></td><td>VARCHAR(255)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>password_hash</strong></td><td>VARCHAR(255)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>role</strong></td><td>VARCHAR(8)</td><td>❌</td><td>UserRole.STAFF</td><td></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>group_id</strong></td><td>INTEGER</td><td>✅</td><td>-</td><td><span class="badge badge-fk">FK → work_groups.id</span></td></tr>
+<tr><td><strong>full_name</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>phone_number</strong></td><td>VARCHAR(20)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>date_of_birth</strong></td><td>DATE</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>gender</strong></td><td>VARCHAR(6)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>token_version</strong></td><td>INTEGER</td><td>❌</td><td>1</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 معاملات المحفظة (wallet_transactions)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>wallet_id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-fk">FK → messaging_wallets.id</span></td></tr>
+<tr><td><strong>transaction_type</strong></td><td>VARCHAR(9)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>channel</strong></td><td>VARCHAR(8)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>amount</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>cost_sar</strong></td><td>FLOAT</td><td>❌</td><td>0.0</td><td></td></tr>
+<tr><td><strong>description</strong></td><td>VARCHAR(500)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>reference_id</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>balance_after</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 المستودعات (warehouses)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>name_en</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>country</strong></td><td>VARCHAR(50)</td><td>✅</td><td>السعودية</td><td></td></tr>
+<tr><td><strong>city</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>district</strong></td><td>VARCHAR(50)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>street</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>latitude</strong></td><td>FLOAT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>longitude</strong></td><td>FLOAT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>location</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>branch_type</strong></td><td>VARCHAR(9)</td><td>❌</td><td>BranchType.WAREHOUSE</td><td></td></tr>
+<tr><td><strong>priority_index</strong></td><td>INTEGER</td><td>❌</td><td>0</td><td></td></tr>
+<tr><td><strong>is_active</strong></td><td>BOOLEAN</td><td>❌</td><td>True</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 مجموعات العمل (work_groups)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span></td></tr>
+<tr><td><strong>name</strong></td><td>VARCHAR(100)</td><td>❌</td><td>-</td><td></td></tr>
+<tr><td><strong>permissions</strong></td><td>JSON</td><td>❌</td><td>{}</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>❌</td><td>now()</td><td></td></tr>
+</table>
+<h3>🔹 إعدادات زاتكا (zatca_configs)</h3>
+<table><tr><th>العمود</th><th>النوع</th><th>NULL</th><th>الافتراضي</th><th>ملاحظات</th></tr>
+<tr><td><strong>id</strong></td><td>INTEGER</td><td>❌</td><td>-</td><td><span class="badge badge-pk">PK 🔑</span> <span class="badge badge-idx">IDX</span></td></tr>
+<tr><td><strong>store_id</strong></td><td>INTEGER</td><td>✅</td><td>1</td><td></td></tr>
+<tr><td><strong>vat_registration_number</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>cr_number</strong></td><td>VARCHAR(100)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>zatca_env</strong></td><td>VARCHAR(20)</td><td>✅</td><td>sandbox</td><td></td></tr>
+<tr><td><strong>api_cert</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>api_private_key</strong></td><td>TEXT</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>compliance_invoice_id</strong></td><td>VARCHAR(255)</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>is_onboarded</strong></td><td>BOOLEAN</td><td>✅</td><td>False</td><td></td></tr>
+<tr><td><strong>last_sync_at</strong></td><td>DATETIME</td><td>✅</td><td>-</td><td></td></tr>
+<tr><td><strong>created_at</strong></td><td>DATETIME</td><td>✅</td><td><function datetime.utcnow at 0...</td><td></td></tr>
+<tr><td><strong>updated_at</strong></td><td>DATETIME</td><td>✅</td><td><function datetime.utcnow at 0...</td><td></td></tr>
+</table>
+</div>
+<div class="section page-break"><h2>⚖️ القسم 3: قواعد العمل</h2>
+<div class="br-card"><span class="br-id">BR-001</span> يجب أن ينتمي المنتج إلى فئة واحدة على الأقل<br><small style="color:#888">المرجع: products.category_id → categories</small></div>
+<div class="br-card"><span class="br-id">BR-002</span> يجب أن يحتوي الطلب على عنصر واحد على الأقل<br><small style="color:#888">المرجع: orders → order_items (cascade)</small></div>
+<div class="br-card"><span class="br-id">BR-003</span> يمكن للعميل امتلاك عناوين متعددة، لكن عنوان افتراضي واحد فقط<br><small style="color:#888">المرجع: customer_addresses.is_default</small></div>
+<div class="br-card"><span class="br-id">BR-004</span> لا يمكن استخدام القسيمة بعد تاريخ انتهاء صلاحيتها<br><small style="color:#888">المرجع: coupons.valid_until</small></div>
+<div class="br-card"><span class="br-id">BR-005</span> لا يمكن أن تقل كمية المخزون عن الصفر<br><small style="color:#888">المرجع: product_variants.quantity >= 0</small></div>
+<div class="br-card"><span class="br-id">BR-006</span> حالة الطلب: جديد ← قيد المعالجة ← جاهز ← شحن ← مكتمل<br><small style="color:#888">المرجع: OrderStatus Enum</small></div>
+<div class="br-card"><span class="br-id">BR-007</span> لا يمكن إلا للمستخدمين الموثقين تقديم الطلبات<br><small style="color:#888">المرجع: orders.customer_id (FK)</small></div>
+<div class="br-card"><span class="br-id">BR-008</span> يجب أن يكون سعر المنتج أكبر من الصفر<br><small style="color:#888">المرجع: product_variants.price > 0</small></div>
+<div class="br-card"><span class="br-id">BR-009</span> رمز SKU للمتغير يجب أن يكون فريداً<br><small style="color:#888">المرجع: product_variants.sku (UNIQUE)</small></div>
+<div class="br-card"><span class="br-id">BR-010</span> البريد الإلكتروني واسم المستخدم فريدان لكل مستخدم<br><small style="color:#888">المرجع: users.email, users.username (UNIQUE)</small></div>
+<div class="br-card"><span class="br-id">BR-011</span> كل طلب يرتبط بعنوان شحن واحد فقط<br><small style="color:#888">المرجع: shipping_addresses.order_id (UNIQUE)</small></div>
+<div class="br-card"><span class="br-id">BR-012</span> القسيمة لها حد أقصى للاستخدام الكلي ولكل مستخدم<br><small style="color:#888">المرجع: coupons.usage_limit, usage_limit_per_user</small></div>
+<div class="br-card"><span class="br-id">BR-013</span> الشحنة تتبع مسار حالات محدد<br><small style="color:#888">المرجع: Shipment status flow</small></div>
+<div class="br-card"><span class="br-id">BR-014</span> المخزون يُتتبع لكل متغير في كل مستودع<br><small style="color:#888">المرجع: inventory_items (variant_id + warehouse_id UNIQUE)</small></div>
+<div class="br-card"><span class="br-id">BR-015</span> نقاط الولاء تنتهي بعد فترة محددة<br><small style="color:#888">المرجع: loyalty_config.points_expiry_days</small></div>
+<div class="br-card"><span class="br-id">BR-016</span> لا يمكن حذف فئة تحتوي على منتجات فعلية<br><small style="color:#888">المرجع: categories → products (FK)</small></div>
+<div class="br-card"><span class="br-id">BR-017</span> الدفعة المالية مرتبطة بطلب وعميل<br><small style="color:#888">المرجع: payment_transactions (order_id + customer_id)</small></div>
+<div class="br-card"><span class="br-id">BR-018</span> صورة رئيسية واحدة فقط لكل منتج<br><small style="color:#888">المرجع: product_images.is_main</small></div>
+<div class="br-card"><span class="br-id">BR-019</span> المتجر يدعم عملات ولغات متعددة مع واحدة افتراضية<br><small style="color:#888">المرجع: is_default constraint</small></div>
+<div class="br-card"><span class="br-id">BR-020</span> البيانات الحساسة (مفاتيح API) مشفرة في قاعدة البيانات<br><small style="color:#888">المرجع: encryption at rest</small></div>
+</div>
+<div class="section page-break"><h2>🔗 القسم 4: العلاقات</h2>
+<table><tr><th>الكيان أ</th><th>العلاقة</th><th>الكيان ب</th><th>العددية</th><th>سلوك الحذف</th></tr>
+<tr><td>المستخدمون<br><small>(users)</small></td><td>ينتمي إلى</td><td>مجموعات العمل<br><small>(work_groups)</small></td><td><strong>N:1</strong></td><td>SET NULL</td></tr>
+<tr><td>المستخدمون<br><small>(users)</small></td><td>يملك</td><td>إعدادات الأمان<br><small>(security_settings)</small></td><td><strong>1:1</strong></td><td>CASCADE</td></tr>
+<tr><td>الفئات<br><small>(categories)</small></td><td>أب لـ</td><td>الفئات<br><small>(categories)</small></td><td><strong>1:N</strong></td><td>CASCADE</td></tr>
+<tr><td>الفئات<br><small>(categories)</small></td><td>تحتوي على</td><td>المنتجات<br><small>(products)</small></td><td><strong>1:N</strong></td><td>SET NULL</td></tr>
+<tr><td>المنتجات<br><small>(products)</small></td><td>يملك</td><td>متغيرات المنتجات<br><small>(product_variants)</small></td><td><strong>1:N</strong></td><td>CASCADE</td></tr>
+<tr><td>المنتجات<br><small>(products)</small></td><td>يملك</td><td>صور المنتجات<br><small>(product_images)</small></td><td><strong>1:N</strong></td><td>CASCADE</td></tr>
+<tr><td>المنتجات<br><small>(products)</small></td><td>يملك</td><td>خيارات المنتجات<br><small>(product_options)</small></td><td><strong>1:N</strong></td><td>CASCADE</td></tr>
+<tr><td>المنتجات<br><small>(products)</small></td><td>يملك</td><td>تقييمات المنتجات<br><small>(product_reviews)</small></td><td><strong>1:N</strong></td><td>CASCADE</td></tr>
+<tr><td>المنتجات<br><small>(products)</small></td><td>يملك</td><td>أسئلة المنتجات<br><small>(product_questions)</small></td><td><strong>1:N</strong></td><td>CASCADE</td></tr>
+<tr><td>العملاء<br><small>(customers)</small></td><td>يقدم</td><td>الطلبات<br><small>(orders)</small></td><td><strong>1:N</strong></td><td>RESTRICT</td></tr>
+<tr><td>العملاء<br><small>(customers)</small></td><td>يملك</td><td>عناوين العملاء<br><small>(customer_addresses)</small></td><td><strong>1:N</strong></td><td>CASCADE</td></tr>
+<tr><td>العملاء<br><small>(customers)</small></td><td>يملك</td><td>السلات المتروكة<br><small>(abandoned_carts)</small></td><td><strong>1:N</strong></td><td>CASCADE</td></tr>
+<tr><td>الطلبات<br><small>(orders)</small></td><td>يحتوي على</td><td>عناصر الطلبات<br><small>(order_items)</small></td><td><strong>1:N</strong></td><td>CASCADE</td></tr>
+<tr><td>الطلبات<br><small>(orders)</small></td><td>يملك</td><td>عناوين الشحن<br><small>(shipping_addresses)</small></td><td><strong>1:1</strong></td><td>CASCADE</td></tr>
+<tr><td>الطلبات<br><small>(orders)</small></td><td>يملك</td><td>سجل حالات الطلب<br><small>(order_status_history)</small></td><td><strong>1:N</strong></td><td>CASCADE</td></tr>
+<tr><td>الطلبات<br><small>(orders)</small></td><td>يملك</td><td>الشحنات<br><small>(shipments)</small></td><td><strong>1:N</strong></td><td>RESTRICT</td></tr>
+<tr><td>الطلبات<br><small>(orders)</small></td><td>يملك</td><td>معاملات الدفع<br><small>(payment_transactions)</small></td><td><strong>1:N</strong></td><td>RESTRICT</td></tr>
+<tr><td>عناصر الطلبات<br><small>(order_items)</small></td><td>يشير إلى</td><td>متغيرات المنتجات<br><small>(product_variants)</small></td><td><strong>N:1</strong></td><td>RESTRICT</td></tr>
+<tr><td>المستودعات<br><small>(warehouses)</small></td><td>يحتوي على</td><td>عناصر المخزون<br><small>(inventory_items)</small></td><td><strong>1:N</strong></td><td>CASCADE</td></tr>
+<tr><td>متغيرات المنتجات<br><small>(product_variants)</small></td><td>يوجد في</td><td>عناصر المخزون<br><small>(inventory_items)</small></td><td><strong>1:N</strong></td><td>CASCADE</td></tr>
+<tr><td>شركات الشحن<br><small>(shipping_companies)</small></td><td>تملك</td><td>أسعار الشحن<br><small>(shipping_rates)</small></td><td><strong>1:N</strong></td><td>CASCADE</td></tr>
+<tr><td>مناطق الشحن<br><small>(shipping_zones)</small></td><td>تملك</td><td>أسعار الشحن<br><small>(shipping_rates)</small></td><td><strong>1:N</strong></td><td>CASCADE</td></tr>
+<tr><td>شركات الشحن<br><small>(shipping_companies)</small></td><td>ترتبط بـ</td><td>مناطق الشحن<br><small>(shipping_zones)</small></td><td><strong>M:N</strong></td><td>CASCADE</td></tr>
+<tr><td>طرق الشحن<br><small>(shipping_methods)</small></td><td>ترتبط بـ</td><td>شركات الشحن<br><small>(shipping_companies)</small></td><td><strong>M:N</strong></td><td>CASCADE</td></tr>
+<tr><td>طرق الشحن<br><small>(shipping_methods)</small></td><td>ترتبط بـ</td><td>مناطق الشحن<br><small>(shipping_zones)</small></td><td><strong>M:N</strong></td><td>CASCADE</td></tr>
+<tr><td>السائقون<br><small>(drivers)</small></td><td>يُعين لـ</td><td>تعيينات الطلبات<br><small>(order_assignments)</small></td><td><strong>1:N</strong></td><td>CASCADE</td></tr>
+<tr><td>القسائم<br><small>(coupons)</small></td><td>ترتبط بـ</td><td>الفئات<br><small>(categories)</small></td><td><strong>M:N</strong></td><td>CASCADE</td></tr>
+<tr><td>القسائم<br><small>(coupons)</small></td><td>ترتبط بـ</td><td>المنتجات<br><small>(products)</small></td><td><strong>M:N</strong></td><td>CASCADE</td></tr>
+<tr><td>العملاء<br><small>(customers)</small></td><td>يملك</td><td>معاملات النقاط<br><small>(loyalty_point_transactions)</small></td><td><strong>1:N</strong></td><td>RESTRICT</td></tr>
+<tr><td>الحملات<br><small>(campaigns)</small></td><td>تستهدف</td><td>مجموعات العملاء<br><small>(customer_groups)</small></td><td><strong>N:1</strong></td><td>SET NULL</td></tr>
+<tr><td>محافظ الرسائل<br><small>(messaging_wallets)</small></td><td>تملك</td><td>معاملات المحفظة<br><small>(wallet_transactions)</small></td><td><strong>1:N</strong></td><td>CASCADE</td></tr>
+<tr><td>المسوقون بالعمولة<br><small>(affiliates)</small></td><td>يرتبط بـ</td><td>المستخدمون<br><small>(users)</small></td><td><strong>N:1</strong></td><td>SET NULL</td></tr>
+</table></div>
+<div class="section page-break"><h2>🏗️ القسم 5: مراحل تصميم قاعدة البيانات</h2>
+<h3>5.1 التصميم المفاهيمي (Conceptual Design)</h3>
+<p>المخطط المفاهيمي يوضح الكيانات الرئيسية وعلاقاتها على مستوى عالٍ:</p>
+<pre>
+
+    ┌──────────┐     1:N     ┌──────────┐     1:N     ┌───────────────┐
+    │ الفئات   │◄───────────│ المنتجات │────────────►│ متغيرات       │
+    │Categories│             │ Products │             │ ProductVariants│
+    └──────────┘             └────┬─────┘             └───────┬───────┘
+                                  │ 1:N                       │ N:1
+                             ┌────▼─────┐             ┌───────▼───────┐
+                             │  الصور   │             │ عناصر المخزون │
+                             │  Images  │             │ InventoryItems│
+                             └──────────┘             └───────┬───────┘
+                                                              │ N:1
+    ┌──────────┐     1:N     ┌──────────┐             ┌───────▼───────┐
+    │ العملاء  │────────────►│ الطلبات  │             │  المستودعات   │
+    │Customers │             │  Orders  │             │  Warehouses   │
+    └──────────┘             └────┬─────┘             └───────────────┘
+                                  │ 1:N
+                             ┌────▼─────┐     N:1     ┌───────────────┐
+                             │  عناصر   │────────────►│  متغيرات      │
+                             │OrderItems│             │  المنتجات     │
+                             └──────────┘             └───────────────┘
+
+    ┌──────────┐   M:N   ┌───────────┐   M:N   ┌─────────────┐
+    │ شركات   │◄───────►│  مناطق   │◄───────►│ طرق الشحن  │
+    │ الشحن   │         │  الشحن   │         │  Methods    │
+    └──────────┘         └───────────┘         └─────────────┘
+
+</pre>
+<h3>5.2 التصميم المنطقي (Logical Design)</h3>
+<p><strong>مستوى التطبيع:</strong> 3NF (الشكل العادي الثالث) - جميع الجداول محققة للشروط التالية:</p>
+<ul><li><strong>1NF:</strong> كل عمود يحتوي على قيمة ذرية واحدة (ما عدا أعمدة JSON المستخدمة للمرونة)</li>
+<li><strong>2NF:</strong> كل عمود غير مفتاحي يعتمد كلياً على المفتاح الأساسي</li>
+<li><strong>3NF:</strong> لا يوجد اعتماد انتقالي بين الأعمدة غير المفتاحية</li></ul>
+<p><strong>قرارات إلغاء التطبيع:</strong></p>
+<ul><li>استخدام أعمدة JSON لتخزين الإعدادات المرنة (مثل sales_channels, permissions)</li>
+<li>تخزين اسم المنتج في صفحات الهبوط (product_name) لتجنب JOIN إضافي</li>
+<li>تخزين عدد الطلبات الكلي في جدول العملاء (total_orders) كـ denormalized counter</li></ul>
+<p><strong>النموذج العلائقي (ترميز مختصر للجداول الرئيسية):</strong></p>
+<pre>
+users (PK: id, username, email, password_hash, role, FK: group_id → work_groups)
+categories (PK: id, name, slug, FK: parent_id → categories)
+products (PK: id, name, slug, FK: category_id → categories)
+product_variants (PK: id, sku, price, quantity, FK: product_id → products)
+customers (PK: id, name, email, FK: group_id → customer_groups)
+orders (PK: id, status, total_amount, FK: customer_id → customers, FK: affiliate_id → affiliates)
+order_items (PK: id, quantity, unit_price, FK: order_id → orders, FK: variant_id → product_variants)
+inventory_items (PK: id, quantity, FK: variant_id → product_variants, FK: warehouse_id → warehouses)
+shipments (PK: id, tracking_number, FK: order_id, FK: company_id, FK: method_id, FK: zone_id)
+coupons (PK: id, code, discount_type, value, valid_from, valid_until)
+</pre>
+<h3>5.3 المخطط العلائقي (Relational Schema)</h3>
+<pre>┌──────────────────────────────────────────────────┐
+│ إعدادات السلات المتروكة (abandoned_cart_configs)│
+├──────────────────────────────────────────────────┤
+│ 🔑 id: INTEGER                                    │
+│    store_id: INTEGER                             │
+│    is_enabled: BOOLEAN                           │
+│    first_reminder_hours: INTEGER                 │
+│    second_reminder_hours: INTEGER                │
+│    third_reminder_hours: INTEGER                 │
+│    discount_code_id: INTEGER                     │
+│    template_id_1: INTEGER → notification_templates.id│
+│    template_id_2: INTEGER → notification_templates.id│
+│    template_id_3: INTEGER → notification_templates.id│
+│    target_registered_only: BOOLEAN               │
+│    created_at: DATETIME                          │
+│    updated_at: DATETIME                          │
+└──────────────────────────────────────────────────┘</pre>
+<pre>┌──────────────────────────────────────────────────┐
+│ السلات المتروكة (abandoned_carts)               │
+├──────────────────────────────────────────────────┤
+│ 🔑 id: INTEGER                                    │
+│    customer_id: INTEGER → customers.id           │
+│    customer_group_id: INTEGER → customer_groups.id│
+│    items: JSON                                   │
+│    recovery_status: VARCHAR(50)                  │
+│    last_activity_at: VARCHAR(50)                 │
+│    reminder_1_sent_at: VARCHAR(50)               │
+│    reminder_2_sent_at: VARCHAR(50)               │
+│    reminder_3_sent_at: VARCHAR(50)               │
+│    created_at: DATETIME                          │
+│    updated_at: DATETIME                          │
+└──────────────────────────────────────────────────┘</pre>
+<pre>┌──────────────────────────────────────────────────┐
+│ المسوقون بالعمولة (affiliates)                  │
+├──────────────────────────────────────────────────┤
+│ 🔑 id: INTEGER                                    │
+│    name: VARCHAR                                 │
+│    unique_code: VARCHAR                          │
+│    commission_rate: FLOAT                        │
+│    total_earnings: FLOAT                         │
+│    user_id: INTEGER → users.id                   │
+│    created_at: DATETIME                          │
+│    updated_at: DATETIME                          │
+└──────────────────────────────────────────────────┘</pre>
+<pre>┌──────────────────────────────────────────────────┐
+│ التحليلات (analytics)                           │
+├──────────────────────────────────────────────────┤
+│ 🔑 id: INTEGER                                    │
+│    date: DATETIME                                │
+│    visits: INTEGER                               │
+│    created_at: DATETIME                          │
+│    updated_at: DATETIME                          │
+└──────────────────────────────────────────────────┘</pre>
+<pre>┌──────────────────────────────────────────────────┐
+│ رموز API (api_tokens)                           │
+├──────────────────────────────────────────────────┤
+│ 🔑 id: INTEGER                                    │
+│    store_id: INTEGER                             │
+│    user_id: INTEGER → users.id                   │
+│    name: VARCHAR(100)                            │
+│    token_hash: VARCHAR(64)                       │
+│    scopes: JSON                                  │
+│    last_used_at: VARCHAR(50)                     │
+│    expires_at: VARCHAR(50)                       │
+│    is_active: BOOLEAN                            │
+│    created_at: DATETIME                          │
+│    updated_at: DATETIME                          │
+└──────────────────────────────────────────────────┘</pre>
+<pre>┌──────────────────────────────────────────────────┐
+│ قيم السمات (attribute_values)                   │
+├──────────────────────────────────────────────────┤
+│ 🔑 id: VARCHAR(36)                                │
+│    attribute_id: VARCHAR(36) → attributes.id     │
+│    value: VARCHAR(255)                           │
+│    meta: VARCHAR(255)                            │
+│    sort_order: INTEGER                           │
+└──────────────────────────────────────────────────┘</pre>
+<pre>┌──────────────────────────────────────────────────┐
+│ السمات (attributes)                             │
+├──────────────────────────────────────────────────┤
+│ 🔑 id: VARCHAR(36)                                │
+│    name: VARCHAR(255)                            │
+│    type: VARCHAR(50)                             │
+│    created_at: DATETIME                          │
+└──────────────────────────────────────────────────┘</pre>
+<pre>┌──────────────────────────────────────────────────┐
+│ سجلات التدقيق (audit_logs)                      │
+├──────────────────────────────────────────────────┤
+│ 🔑 id: INTEGER                                    │
+│    action: VARCHAR(100)                          │
+│    entity: VARCHAR(100)                          │
+│    user_id: INTEGER                              │
+│    details: JSON                                 │
+│    ip_address: VARCHAR(45)                       │
+│    created_at: DATETIME                          │
+│    updated_at: DATETIME                          │
+└──────────────────────────────────────────────────┘</pre>
+<pre>┌──────────────────────────────────────────────────┐
+│ الخصومات التلقائية (automatic_discounts)        │
+├──────────────────────────────────────────────────┤
+│ 🔑 id: INTEGER                                    │
+│    name: VARCHAR                                 │
+│    discount_type: VARCHAR(12)                    │
+│    is_active: BOOLEAN                            │
+│    configuration: JSON                           │
+│    created_at: DATETIME                          │
+│    updated_at: DATETIME                          │
+└──────────────────────────────────────────────────┘</pre>
+<pre>┌──────────────────────────────────────────────────┐
+│ عروض الباقات (bundle_offers)                    │
+├──────────────────────────────────────────────────┤
+│ 🔑 id: INTEGER                                    │
+│    name_ar: VARCHAR(100)                         │
+│    name_en: VARCHAR(100)                         │
+│    description_ar: TEXT                          │
+│    description_en: TEXT                          │
+│    offer_type: VARCHAR(12)                       │
+│    discount_value: FLOAT                         │
+│    valid_from: DATETIME                          │
+│    valid_until: DATETIME                         │
+│    is_active: BOOLEAN                            │
+│    trigger_type: VARCHAR(30)                     │
+│    trigger_quantity: INTEGER                     │
+│    reward_quantity: INTEGER                      │
+│    exclude_discounted: BOOLEAN                   │
+│    usage_limit: INTEGER                          │
+│    usage_limit_per_user: INTEGER                 │
+│    used_count: INTEGER                           │
+│    sales_channels: JSON                          │
+│    created_at: DATETIME                          │
+│    updated_at: DATETIME                          │
+└──────────────────────────────────────────────────┘</pre>
+<pre>┌──────────────────────────────────────────────────┐
+│ منتجات مكافآت الباقات (bundle_reward_products)  │
+├──────────────────────────────────────────────────┤
+│ 🔑 bundle_id: INTEGER → bundle_offers.id          │
+│ 🔑 product_id: VARCHAR(36)                        │
+└──────────────────────────────────────────────────┘</pre>
+<pre>┌──────────────────────────────────────────────────┐
+│ فئات تفعيل الباقات (bundle_trigger_categories)  │
+├──────────────────────────────────────────────────┤
+│ 🔑 bundle_id: INTEGER → bundle_offers.id          │
+│ 🔑 category_id: VARCHAR(36)                       │
+└──────────────────────────────────────────────────┘</pre>
+<pre>┌──────────────────────────────────────────────────┐
+│ منتجات تفعيل الباقات (bundle_trigger_products)  │
+├──────────────────────────────────────────────────┤
+│ 🔑 bundle_id: INTEGER → bundle_offers.id          │
+│ 🔑 product_id: VARCHAR(36)                        │
+└──────────────────────────────────────────────────┘</pre>
+<pre>┌──────────────────────────────────────────────────┐
+│ ساعات العمل (business_hours)                    │
+├──────────────────────────────────────────────────┤
+│ 🔑 id: INTEGER                                    │
+│    store_id: INTEGER                             │
+│    day_of_week: INTEGER                          │
+│    open_time: VARCHAR(10)                        │
+│    close_time: VARCHAR(10)                       │
+│    is_closed: BOOLEAN                            │
+│    created_at: DATETIME                          │
+│    updated_at: DATETIME                          │
+└──────────────────────────────────────────────────┘</pre>
+<pre>┌──────────────────────────────────────────────────┐
+│ الحملات (campaigns)                             │
+├──────────────────────────────────────────────────┤
+│ 🔑 id: INTEGER                                    │
+│    name: VARCHAR(255)                            │
+│    channel: VARCHAR(8)                           │
+│    subject: VARCHAR(255)                         │
+│    message: TEXT                                 │
+│    scheduled_at: DATETIME                        │
+│    status: VARCHAR(9)                            │
+│    sent_count: INTEGER                           │
+│    cost: FLOAT                                   │
+│    group_id: INTEGER → customer_groups.id        │
+│    created_at: DATETIME                          │
+│    updated_at: DATETIME                          │
+└──────────────────────────────────────────────────┘</pre>
+<h3>5.4 التصميم المادي (Physical Design)</h3>
+<p><strong>محرك التخزين:</strong> InnoDB (PostgreSQL للإنتاج) - يدعم المعاملات والمفاتيح الأجنبية</p>
+<p><strong>ترميز الأحرف:</strong> utf8mb4 (لدعم اللغة العربية والإيموجي)</p>
+<p><strong>استراتيجية الفهرسة:</strong></p>
+<ul><li>فهرس على كل مفتاح أجنبي (تلقائي)</li>
+<li>فهرس فريد على: users.email, users.username, products.slug, categories.slug, product_variants.sku</li>
+<li>فهرس على أعمدة البحث المتكررة: products.status, orders.status, products.name</li></ul>
+<p><strong>عبارات SQL CREATE TABLE (أمثلة رئيسية):</strong></p>
+<pre>CREATE TABLE users (
+    id INTEGER NOT NULL PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(8) NOT NULL,
+    is_active BOOLEAN NOT NULL,
+    group_id INTEGER,
+    full_name VARCHAR(100),
+    phone_number VARCHAR(20),
+    date_of_birth DATE,
+    gender VARCHAR(6),
+    token_version INTEGER NOT NULL,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    FOREIGN KEY (group_id) REFERENCES work_groups(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;</pre>
+<pre>CREATE TABLE products (
+    id VARCHAR(36) NOT NULL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    product_type VARCHAR(20) NOT NULL,
+    status VARCHAR(20) NOT NULL,
+    category_id VARCHAR(36),
+    brand_id VARCHAR(36),
+    taxable BOOLEAN NOT NULL,
+    weight FLOAT,
+    page_title VARCHAR(255),
+    meta_description VARCHAR(512),
+    slug VARCHAR(255) NOT NULL UNIQUE,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    FOREIGN KEY (category_id) REFERENCES categories(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;</pre>
+<pre>CREATE TABLE product_variants (
+    id VARCHAR(36) NOT NULL PRIMARY KEY,
+    product_id VARCHAR(36) NOT NULL,
+    sku VARCHAR(64) NOT NULL UNIQUE,
+    barcode VARCHAR(64),
+    price FLOAT NOT NULL,
+    cost_price FLOAT,
+    compare_at_price FLOAT,
+    quantity INTEGER NOT NULL,
+    weight FLOAT,
+    options TEXT NOT NULL,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    FOREIGN KEY (product_id) REFERENCES products(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;</pre>
+<pre>CREATE TABLE orders (
+    id INTEGER NOT NULL PRIMARY KEY,
+    customer_id INTEGER NOT NULL,
+    status VARCHAR(15) NOT NULL,
+    payment_status VARCHAR(50) NOT NULL,
+    payment_method VARCHAR(50) NOT NULL,
+    shipping_company VARCHAR(100),
+    shipping_cost FLOAT NOT NULL,
+    tax_amount FLOAT NOT NULL,
+    total_amount FLOAT NOT NULL,
+    tracking_number VARCHAR(100),
+    tracking_url VARCHAR(500),
+    is_draft BOOLEAN NOT NULL,
+    affiliate_id INTEGER,
+    discount_detail JSON NOT NULL,
+    payment_details JSON NOT NULL,
+    meta_data JSON NOT NULL,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    FOREIGN KEY (affiliate_id) REFERENCES affiliates(id),
+    FOREIGN KEY (customer_id) REFERENCES customers(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;</pre>
+<pre>CREATE TABLE order_items (
+    id INTEGER NOT NULL PRIMARY KEY,
+    order_id INTEGER NOT NULL,
+    variant_id VARCHAR(36) NOT NULL,
+    quantity INTEGER NOT NULL,
+    unit_price FLOAT NOT NULL,
+    FOREIGN KEY (order_id) REFERENCES orders(id),
+    FOREIGN KEY (variant_id) REFERENCES product_variants(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;</pre>
+<pre>CREATE TABLE customers (
+    id INTEGER NOT NULL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(255),
+    mobile VARCHAR(20),
+    password_hash VARCHAR(255),
+    country VARCHAR(100) NOT NULL,
+    city VARCHAR(100),
+    customer_type VARCHAR(10) NOT NULL,
+    gender VARCHAR(6),
+    dob DATETIME,
+    channel VARCHAR(50) NOT NULL,
+    points INTEGER NOT NULL,
+    total_orders INTEGER NOT NULL,
+    group_id INTEGER,
+    is_active BOOLEAN NOT NULL,
+    deleted_at DATETIME,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    FOREIGN KEY (group_id) REFERENCES customer_groups(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;</pre>
+</div>
+<div class="section page-break"><h2>🚀 دليل الترحيل (Migration Guide)</h2>
+<h3>ما هو الترحيل (Migration)؟</h3>
+<p>الترحيل هو عملية نقل <strong>هيكل</strong> قاعدة البيانات (الجداول والأعمدة والعلاقات) من بيئة إلى أخرى بشكل منظم وآمن. بدلاً من إعادة إنشاء كل شيء يدوياً، نستخدم أداة <strong>Alembic</strong> التي تتتبع التغييرات وتطبقها تلقائياً.</p>
+<h3>لماذا نحتاج الترحيل؟</h3>
+<ul>
+<li>🔄 <strong>تتبع التغييرات:</strong> كل تعديل على الهيكل يُسجل في ملف مرقم</li>
+<li>⏪ <strong>إمكانية التراجع:</strong> يمكن الرجوع لأي حالة سابقة</li>
+<li>👥 <strong>عمل الفريق:</strong> يمكن لعدة مطورين العمل دون تعارض</li>
+<li>🚀 <strong>النشر الآمن:</strong> تطبيق التحديثات على سيرفر الإنتاج بثقة</li>
+</ul>
+<h3>الخطوات التفصيلية للترحيل</h3>
+<h4>1. تثبيت Alembic</h4>
+<pre>pip install alembic</pre>
+<h4>2. تهيئة Alembic في المشروع</h4>
+<pre>cd d:\Store
+alembic init alembic</pre>
+<h4>3. تعديل ملف alembic.ini</h4>
+<pre># في ملف alembic.ini، عدّل سطر sqlalchemy.url:
+sqlalchemy.url = postgresql+asyncpg://USER:PASSWORD@HOST:5432/store_db</pre>
+<h4>4. تعديل ملف alembic/env.py</h4>
+<pre>
+# أضف في أعلى الملف:
+from app.core.database import Base
+import app.modules.auth.models
+import app.modules.catalog.models
+import app.modules.customers.models
+import app.modules.sales.models
+import app.modules.inventory.models
+import app.modules.logistics.models
+import app.modules.marketing.models
+import app.modules.payments.models
+import app.modules.settings.models
+import app.modules.store.models
+import app.modules.loyalty.models
+import app.modules.zatca.models
+
+# عدّل target_metadata:
+target_metadata = Base.metadata
+</pre>
+<h4>5. إنشاء أول ترحيل</h4>
+<pre>alembic revision --autogenerate -m "Initial schema"</pre>
+<h4>6. تطبيق الترحيل على سيرفر الإنتاج</h4>
+<pre># تعيين متغير البيئة
+set DATABASE_URL=postgresql+asyncpg://USER:PASS@server:5432/store_db
+
+# تطبيق جميع الترحيلات
+alembic upgrade head</pre>
+<h4>7. قائمة مراجعة الرفع على السيرفر</h4>
+<table>
+<tr><th>✅</th><th>المهمة</th></tr>
+<tr><td>☐</td><td>تشغيل سكريبت reset_database.py لتنظيف البيانات الاختبارية</td></tr>
+<tr><td>☐</td><td>تغيير SECRET_KEY في security.py إلى مفتاح قوي وعشوائي</td></tr>
+<tr><td>☐</td><td>تعيين DATABASE_URL لقاعدة بيانات PostgreSQL</td></tr>
+<tr><td>☐</td><td>تشغيل alembic upgrade head على سيرفر الإنتاج</td></tr>
+<tr><td>☐</td><td>تغيير كلمة مرور المدير الافتراضية (admin123)</td></tr>
+<tr><td>☐</td><td>تثبيت asyncpg بدلاً من aiosqlite</td></tr>
+<tr><td>☐</td><td>إعداد النسخ الاحتياطي التلقائي</td></tr>
+<tr><td>☐</td><td>تفعيل HTTPS/SSL</td></tr>
+</table>
+</div>
+</div></body></html>

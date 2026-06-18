@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+
+{% block title %}إعدادات السلات المتروكة{% endblock %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col">
+        <h2 class="h3 mb-0 text-gray-800">السلات المتروكة</h2>
+        <p class="text-muted mb-0">تفعيل وجدولة رسائل التذكير للسلات المتروكة تلقائياً.</p>
+    </div>
+    <div class="col-auto">
+        <button type="button" class="btn btn-primary shadow-sm" onclick="saveSettings()">
+            <i class="fas fa-save fa-sm text-white-50 me-1"></i> حفظ الإعدادات
+        </button>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Left column: Timeline/Settings -->
+    <div class="col-lg-8">
+        <div class="card shadow mb-4 border-left-primary">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">إعدادات الأتمتة</h6>
+                <div class="custom-control custom-switch">
+                    <input type="checkbox" class="custom-control-input" id="isEnabled">
+                    <label class="custom-control-label" for="isEnabled">تفعيل التذكير التلقائي</label>
+                </div>
+            </div>
+            <div class="card-body">
+                <form id="abandonedCartForm">
+                    <div class="form-group mb-4">
+                        <div class="custom-control custom-checkbox border rounded p-3 bg-light">
+                            <input type="checkbox" class="custom-control-input" id="targetRegisteredOnly" checked>
+                            <label class="custom-control-label font-weight-bold" for="targetRegisteredOnly">
+                                استهداف العملاء المسجلين فقط
+                            </label>
+                            <small class="form-text text-muted mt-2">
+                                إذا تم تفعيله، سيتم إرسال التذكيرات للعملاء المسجلين فقط. في حال تعطيله، سيتم محاولة
+                                الوصول لأي مستخدم ترك بيانات الاتصال.
+                            </small>
+                        </div>
+                    </div>
+
+                    <h5 class="mb-3">جدول التذكيرات <i class="fas fa-clock text-muted"></i></h5>
+
+                    <!-- Reminder 1 -->
+                    <div class="reminder-stage border rounded p-3 mb-3 position-relative">
+                        <div class="badge badge-primary position-absolute" style="top: -10px; right: 15px;">الرسالة
+                            الأولى</div>
+                        <div class="row align-items-center mt-2">
+                            <div class="col-md-5">
+                                <label for="firstReminderHours">الإرسال بعد (ساعات)</label>
+                                <input type="number" class="form-control" id="firstReminderHours" min="1" max="72"
+                                    value="2">
+                            </div>
+                            <div class="col-md-7">
+                                <label for="templateId1">قالب الرسالة</label>
+                                <select class="form-control" id="templateId1">
+                                    <option value="">اختر القالب...</option>
+                                    <!-- Dynamic Population via JS -->
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reminder 2 -->
+                    <div class="reminder-stage border rounded p-3 mb-3 position-relative">
+                        <div class="badge badge-info position-absolute" style="top: -10px; right: 15px;">الرسالة الثانية
+                        </div>
+                        <div class="row align-items-center mt-2">
+                            <div class="col-md-5">
+                                <label for="secondReminderHours">الإرسال بعد (ساعات من النشاط)</label>
+                                <input type="number" class="form-control" id="secondReminderHours" min="2" max="168"
+                                    value="24">
+                            </div>
+                            <div class="col-md-7">
+                                <label for="templateId2">قالب الرسالة</label>
+                                <select class="form-control" id="templateId2">
+                                    <option value="">اختر القالب...</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reminder 3 -->
+                    <div class="reminder-stage border rounded p-3 mb-3 position-relative bg-light border-warning">
+                        <div class="badge badge-warning position-absolute" style="top: -10px; right: 15px;">الرسالة
+                            الثالثة (الفرصة الأخيرة)</div>
+                        <div class="row align-items-center mt-2">
+                            <div class="col-md-5">
+                                <label for="thirdReminderHours">الإرسال بعد (ساعات من النشاط)</label>
+                                <input type="number" class="form-control" id="thirdReminderHours" min="3" max="336"
+                                    value="72">
+                            </div>
+                            <div class="col-md-7">
+                                <label for="templateId3">قالب الرسالة</label>
+                                <select class="form-control" id="templateId3">
+                                    <option value="">اختر القالب...</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row align-items-center mt-3 pt-3 border-top">
+                            <div class="col-12">
+                                <label for="discountCodeId" class="text-warning font-weight-bold">
+                                    <i class="fas fa-percent"></i> إرفاق كود خصم تحفيزي (اختياري)
+                                </label>
+                                <select class="form-control border-warning" id="discountCodeId">
+                                    <option value="">بدون كود خصم</option>
+                                    <option value="1">خصم 10% (مولد تلقائياً)</option>
+                                    <!-- In reality, fetch Active Discounts -->
+                                </select>
+                                <small class="text-muted d-block mt-1">سيتم إرفاق هذا الكود تلقائياً لرسالة الفرصة
+                                    الأخيرة.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right column: Preview & Stats -->
+    <div class="col-lg-4">
+        <!-- Preview Box -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">معاينة الرسالة</h6>
+            </div>
+            <div class="card-body">
+                <div class="px-3 py-4 bg-light rounded text-center" style="border: 1px dashed #ccc;"
+                    id="previewContainer">
+                    <div class="mb-3 text-primary"><i class="fas fa-envelope fa-3x"></i></div>
+                    <h5>مرحباً {customer_name}!</h5>
+                    <p class="text-muted">نسيت بعض المنتجات الرائعة في سلتك.</p>
+                    <button class="btn btn-primary btn-sm rounded-pill px-4">أكمل طلبك الآن</button>
+                    <p class="mt-3 text-warning font-weight-bold" id="previewDiscount" style="display:none;"> استخدم
+                        الكود: {discount_code}</p>
+                </div>
+                <small class="text-muted d-block mt-3 text-center">المعاينة تقريبية وتعتمد على محتوى القالب
+                    المختار.</small>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">إحصائيات الاسترداد (30 يوم)</h6>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <h2 class="font-weight-bold text-success mb-0" id="statRecoveredValue">0 ر.س</h2>
+                    <span class="text-muted">مبيعات مستردة</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>السلات المتروكة:</span>
+                    <strong id="statAbandonedCount">0</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>تم استردادها:</span>
+                    <strong class="text-success" id="statRecoveredCount">0</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>نسبة الاسترداد:</span>
+                    <strong class="text-primary" id="statRecoveredRatio">0%</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Load config on page init
+    document.addEventListener("DOMContentLoaded", async () => {
+        await loadTemplates();
+        await loadSettings();
+    });
+
+    async function loadTemplates() {
+        try {
+            // Fetch templates where event type matches typical values or all enabled templates
+            const response = await fetch('/api/settings/notifications/templates');
+            if (response.ok) {
+                const templates = await response.json();
+                const selects = ['templateId1', 'templateId2', 'templateId3'];
+
+                selects.forEach(selId => {
+                    const select = document.getElementById(selId);
+                    templates.forEach(t => {
+                        const option = document.createElement('option');
+                        option.value = t.id;
+                        option.textContent = `[${t.channel}] ${t.message_template_ar?.substring(0, 30)}...`;
+                        select.appendChild(option);
+                    });
+                });
+            }
+        } catch (e) {
+            console.error("Error loading templates", e);
+        }
+    }
+
+    async function loadSettings() {
+        try {
+            const response = await fetch('/api/settings/abandoned-carts');
+            if (response.ok) {
+                const config = await response.json();
+
+                document.getElementById('isEnabled').checked = config.is_enabled || false;
+                document.getElementById('targetRegisteredOnly').checked = config.target_registered_only ?? true;
+
+                if (config.first_reminder_hours) document.getElementById('firstReminderHours').value = config.first_reminder_hours;
+                if (config.second_reminder_hours) document.getElementById('secondReminderHours').value = config.second_reminder_hours;
+                if (config.third_reminder_hours) document.getElementById('thirdReminderHours').value = config.third_reminder_hours;
+
+                if (config.template_id_1) document.getElementById('templateId1').value = config.template_id_1;
+                if (config.template_id_2) document.getElementById('templateId2').value = config.template_id_2;
+                if (config.template_id_3) document.getElementById('templateId3').value = config.template_id_3;
+
+                if (config.discount_code_id) document.getElementById('discountCodeId').value = config.discount_code_id;
+
+                toggleDiscountPreview();
+            }
+        } catch (error) {
+            console.error("Error fetching config:", error);
+            showToast("حدث خطأ أثناء تحميل الإعدادات.", "error");
+        }
+    }
+
+    document.getElementById('discountCodeId').addEventListener('change', toggleDiscountPreview);
+
+    function toggleDiscountPreview() {
+        const discountVal = document.getElementById('discountCodeId').value;
+        const preview = document.getElementById('previewDiscount');
+        if (discountVal) {
+            preview.style.display = 'block';
+        } else {
+            preview.style.display = 'none';
+        }
+    }
+
+    async function saveSettings() {
+        const payload = {
+            is_enabled: document.getElementById('isEnabled').checked,
+            target_registered_only: document.getElementById('targetRegisteredOnly').checked,
+            first_reminder_hours: parseInt(document.getElementById('firstReminderHours').value),
+            second_reminder_hours: parseInt(document.getElementById('secondReminderHours').value),
+            third_reminder_hours: parseInt(document.getElementById('thirdReminderHours').value),
+            template_id_1: document.getElementById('templateId1').value ? parseInt(document.getElementById('templateId1').value) : null,
+            template_id_2: document.getElementById('templateId2').value ? parseInt(document.getElementById('templateId2').value) : null,
+            template_id_3: document.getElementById('templateId3').value ? parseInt(document.getElementById('templateId3').value) : null,
+            discount_code_id: document.getElementById('discountCodeId').value ? parseInt(document.getElementById('discountCodeId').value) : null
+        };
+
+        try {
+            const response = await fetch('/api/settings/abandoned-carts', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+                showToast("تم حفظ الإعدادات بنجاح!", "success");
+            } else {
+                throw new Error("API Error");
+            }
+        } catch (error) {
+            showToast("حدث خطأ أثناء حفظ الإعدادات.", "error");
+        }
+    }
+</script>
+{% endblock %}

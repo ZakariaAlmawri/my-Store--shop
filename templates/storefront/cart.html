@@ -1,0 +1,291 @@
+{% extends "storefront/base.html" %}
+{% block title %}سلة التسوق — {{ request.state.store_settings.store_name or 'المتجر' }}{% endblock %}
+
+{% block styles %}
+<style>
+    .sf-cart {
+        padding: 2rem 0;
+    }
+
+    .sf-cart-layout {
+        display: grid;
+        grid-template-columns: 1fr 360px;
+        gap: 2rem;
+        align-items: start;
+    }
+
+    .sf-cart-items {
+        display: flex;
+        flex-direction: column;
+        gap: .75rem;
+    }
+
+    .sf-cart-item {
+        display: flex;
+        gap: 1rem;
+        background: var(--sf-card-bg);
+        border: 1px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+        padding: 1rem;
+        align-items: center;
+        transition: var(--sf-transition);
+    }
+
+    .sf-cart-item:hover {
+        box-shadow: var(--sf-shadow);
+    }
+
+    .sf-cart-item img {
+        width: 80px;
+        height: 80px;
+        border-radius: var(--sf-radius-sm);
+        object-fit: cover;
+        background: #f1f5f9;
+        flex-shrink: 0;
+    }
+
+    .sf-cart-item-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .sf-cart-item-name {
+        font-weight: 700;
+        font-size: .95rem;
+        margin-bottom: .15rem;
+    }
+
+    .sf-cart-item-variant {
+        font-size: .8rem;
+        color: var(--sf-text-muted);
+    }
+
+    .sf-cart-item-price {
+        font-weight: 800;
+        color: var(--sf-primary);
+        font-size: 1rem;
+        white-space: nowrap;
+    }
+
+    .sf-cart-qty {
+        display: flex;
+        align-items: center;
+        border: 1.5px solid var(--sf-border);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .sf-cart-qty button {
+        width: 32px;
+        height: 32px;
+        background: var(--sf-bg);
+        border: none;
+        cursor: pointer;
+        font-weight: 700;
+        transition: var(--sf-transition);
+        font-size: .95rem;
+    }
+
+    .sf-cart-qty button:hover {
+        background: var(--sf-primary-light);
+        color: var(--sf-primary);
+    }
+
+    .sf-cart-qty span {
+        width: 36px;
+        text-align: center;
+        font-weight: 700;
+        font-size: .9rem;
+    }
+
+    .sf-cart-remove {
+        background: none;
+        border: none;
+        color: var(--sf-text-muted);
+        cursor: pointer;
+        padding: .5rem;
+        transition: var(--sf-transition);
+        font-size: .95rem;
+    }
+
+    .sf-cart-remove:hover {
+        color: var(--sf-danger);
+    }
+
+    /* Summary */
+    .sf-cart-summary {
+        background: var(--sf-card-bg);
+        border: 1px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+        padding: 1.5rem;
+        position: sticky;
+        top: 80px;
+    }
+
+    .sf-cart-summary h3 {
+        font-weight: 800;
+        font-size: 1.1rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .sf-summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: .4rem 0;
+        font-size: .92rem;
+    }
+
+    .sf-summary-row.total {
+        font-weight: 800;
+        font-size: 1.1rem;
+        border-top: 1.5px solid var(--sf-border);
+        padding-top: .75rem;
+        margin-top: .5rem;
+        color: var(--sf-primary);
+    }
+
+    .sf-coupon-form {
+        display: flex;
+        gap: .5rem;
+        margin: 1rem 0;
+    }
+
+    .sf-coupon-form input {
+        flex: 1;
+        padding: .5rem .75rem;
+        border: 1.5px solid var(--sf-border);
+        border-radius: var(--sf-radius-sm);
+        font-family: inherit;
+        font-size: .88rem;
+        outline: none;
+    }
+
+    .sf-coupon-form input:focus {
+        border-color: var(--sf-primary);
+    }
+
+    /* Empty */
+    .sf-cart-empty {
+        text-align: center;
+        padding: 4rem 1rem;
+        background: var(--sf-card-bg);
+        border: 1px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+    }
+
+    .sf-cart-empty i {
+        font-size: 3.5rem;
+        color: var(--sf-text-muted);
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    @media (max-width: 768px) {
+        .sf-cart-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .sf-cart-summary {
+            position: static;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container sf-cart">
+    <h1 class="sf-section-title"><i class="fas fa-bag-shopping me-2" style="color:var(--sf-primary);"></i>سلة التسوق
+    </h1>
+
+    {% if items %}
+    <div class="sf-cart-layout">
+        <div class="sf-cart-items">
+            {% for item in items %}
+            <div class="sf-cart-item" id="cartItem-{{ item.variant_id }}">
+                {% if item.image_url %}
+                <img src="{{ item.image_url }}" alt="{{ item.name }}">
+                {% else %}
+                <div
+                    style="width:80px;height:80px;background:#f1f5f9;border-radius:var(--sf-radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="fas fa-image" style="color:#cbd5e1;"></i>
+                </div>
+                {% endif %}
+                <div class="sf-cart-item-info">
+                    <div class="sf-cart-item-name">{{ item.name }}</div>
+                    <div class="sf-cart-item-variant">{{ item.sku or '' }}</div>
+                    <div class="sf-cart-item-price">{{ item.price | convert_price }}</div>
+                </div>
+                <div class="sf-cart-qty">
+                    <button onclick="updateQty('{{ item.variant_id }}', Number('{{ item.quantity - 1 }}'))">−</button>
+                    <span>{{ item.quantity }}</span>
+                    <button onclick="updateQty('{{ item.variant_id }}', Number('{{ item.quantity + 1 }}'))">+</button>
+                </div>
+                <div style="font-weight:800;white-space:nowrap;min-width:80px;text-align:center;">{{ (item.price *
+                    item.quantity) | convert_price }}</div>
+                <button class="sf-cart-remove" onclick="removeItem('{{ item.variant_id }}')" title="إزالة">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="sf-cart-summary">
+            <h3><i class="fas fa-receipt me-2" style="color:var(--sf-primary);"></i>ملخص الطلب</h3>
+            <div class="sf-summary-row"><span>المجموع الفرعي</span><span>{{ subtotal | convert_price }}</span></div>
+            <div class="sf-summary-row"><span>الشحن</span><span>{{ shipping | convert_price }}</span></div>
+            {% if tax > 0 %}
+            <div class="sf-summary-row"><span>الضريبة</span><span>{{ tax | convert_price }}</span></div>
+            {% endif %}
+            {% if discount > 0 %}
+            <div class="sf-summary-row" style="color:var(--sf-success);"><span>الخصم</span><span>-{{ discount |
+                    convert_price }}</span></div>
+            {% endif %}
+            <div class="sf-summary-row total"><span>الإجمالي</span><span>{{ total | convert_price }}</span></div>
+
+            <form action="/cart/apply-coupon" method="post" class="sf-coupon-form">
+                <input type="text" name="code" placeholder="كود الخصم" value="{{ discount_code or '' }}">
+                <button type="submit" class="sf-btn-outline"
+                    style="padding:.5rem .75rem;font-size:.85rem;">تطبيق</button>
+            </form>
+
+            <a href="/checkout" class="sf-btn-primary"
+                style="width:100%;padding:.75rem;font-size:1rem;margin-top:.5rem;">
+                <i class="fas fa-lock"></i> إتمام الشراء
+            </a>
+            <a href="/shop"
+                style="display:block;text-align:center;margin-top:.75rem;font-size:.85rem;color:var(--sf-text-muted);text-decoration:none;">
+                <i class="fas fa-arrow-right me-1"></i> متابعة التسوق
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <div class="sf-cart-empty">
+        <i class="fas fa-bag-shopping"></i>
+        <h4 style="margin-bottom:.5rem;">سلة التسوق فارغة</h4>
+        <p style="color:var(--sf-text-muted);margin-bottom:1.25rem;">تصفح منتجاتنا وأضف ما يعجبك للسلة</p>
+        <a href="/shop" class="sf-btn-primary"><i class="fas fa-shopping-bag"></i> تسوق الآن</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function updateQty(variantId, qty) {
+        if (qty <= 0) { removeItem(variantId); return; }
+        const res = await fetch('/cart/update', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ variant_id: variantId, quantity: qty })
+        });
+        if (res.ok) location.reload();
+    }
+
+    async function removeItem(variantId) {
+        const res = await fetch('/cart/remove', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ variant_id: variantId })
+        });
+        if (res.ok) location.reload();
+    }
+</script>
+{% endblock %}

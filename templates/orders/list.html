@@ -73,35 +73,6 @@
     }
 
     /* Modal / Wizard Override Styles */
-    .modal-overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: rgba(0, 0, 0, 0.5);
-        display: none;
-        /* Flex when open */
-        justify-content: center;
-        align-items: center;
-        z-index: 10000;
-        /* Higher than notifications (9999) */
-        backdrop-filter: blur(4px);
-    }
-
-    .wizard-modal {
-        background: white;
-        width: 900px;
-        /* Wide modal for POS-like feel */
-        max-width: 95%;
-        height: 85vh;
-        border-radius: 16px;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-    }
-
     .wizard-header {
         padding: 20px 25px;
         border-bottom: 1px solid #e2e8f0;
@@ -249,9 +220,10 @@
         <p style="color:#64748b; margin-top:5px">إدارة ومتابعة جميع طلبات المتجر من مكان واحد</p>
     </div>
     <div class="actions">
-        <a href="/api/orders/export/excel" class="action-btn secondary"><i class="fa-solid fa-file-excel"></i> تصدير
-            Excel</a>
-        <button class="action-btn" onclick="openWizard()"><i class="fa-solid fa-plus"></i> إنشاء طلب جديد</button>
+        <button onclick="exportExcel(this)" class="action-btn secondary"><i class="fa-solid fa-file-excel"></i> تصدير
+            Excel</button>
+        <a href="/orders/create" class="action-btn text-decoration-none"><i class="fa-solid fa-plus"></i> إنشاء طلب
+            جديد</a>
     </div>
 </div>
 
@@ -273,6 +245,21 @@
             <option value="completed">مكتمل</option>
             <option value="cancelled">ملغي</option>
         </select>
+    </div>
+    <div class="filter-group">
+        <label>إجراء جماعي</label>
+        <div class="d-flex gap-2">
+            <select id="bulkStatusSelect" class="input-style mb-0">
+                <option value="">تغيير حالة المحدد إلى...</option>
+                <option value="new">جديد</option>
+                <option value="processing">جاري التجهيز</option>
+                <option value="ready">جاهز</option>
+                <option value="shipping">جاري التوصيل</option>
+                <option value="completed">مكتمل</option>
+                <option value="cancelled">ملغي</option>
+            </select>
+            <button onclick="applyBulkStatusUpdate()" class="action-btn text-white py-2"><i class="fa fa-save"></i> تطبيق</button>
+        </div>
     </div>
     <div class="filter-group">
         <label>التاريخ من</label>
@@ -313,116 +300,212 @@
 </div>
 
 <!-- Create Order Wizard Modal -->
-<div class="modal-overlay" id="wizardModal">
-    <div class="wizard-modal">
-        <div class="wizard-header">
-            <h3>إنشاء طلب جديد (مسودة)</h3>
-            <div class="wizard-steps">
-                <div class="step-dot active" id="dot1"></div>
-                <div class="step-dot" id="dot2"></div>
-                <div class="step-dot" id="dot3"></div>
-            </div>
-            <button onclick="closeWizard()"
-                style="background:none;border:none;font-size:1.2rem;cursor:pointer">&times;</button>
-        </div>
-
-        <!-- Steps Container -->
-        <div class="wizard-content">
-
-            <!-- STEP 1: Products -->
-            <div class="wizard-step-panel active" id="step1">
-                <h4>1. إضافة المنتجات</h4>
-                <div class="product-search-container">
-                    <input type="text" id="productSearch" class="input-style"
-                        placeholder="ابحث عن منتج لإضافته (اسم أو SKU)...">
-                    <div class="search-results-dropdown" id="searchResults"></div>
+<div class="modal fade" id="wizardModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header wizard-header border-0 pb-3">
+                <h4 class="modal-title fw-bold">إنشاء طلب جديد (مسودة)</h4>
+                <div class="wizard-steps mx-auto">
+                    <div class="step-dot active" id="dot1"></div>
+                    <div class="step-dot" id="dot2"></div>
+                    <div class="step-dot" id="dot3"></div>
                 </div>
-
-                <div style="flex:1; overflow-y:auto; border:1px solid #e2e8f0; border-radius:8px;">
-                    <table class="cart-table">
-                        <thead style="background:#f8fafc">
-                            <tr>
-                                <th>المنتج</th>
-                                <th>السعر</th>
-                                <th style="width:100px">الكمية</th>
-                                <th>المجموع</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody id="cartItemsBody">
-                            <!-- Cart Items -->
-                        </tbody>
-                    </table>
-                    <div id="emptyCartMsg" style="text-align:center; padding:30px; color:#94a3b8">السلة فارغة</div>
-                </div>
+                <button type="button" class="btn-close m-0" onclick="closeWizard()"></button>
             </div>
 
-            <!-- STEP 2: Customer -->
-            <div class="wizard-step-panel" id="step2">
-                <h4>2. بيانات العميل</h4>
-                <div style="background:#f1f5f9; padding:20px; border-radius:8px;">
-                    <div style="margin-bottom:15px">
-                        <label>البحث عن عميل مسجل</label>
-                        <input type="text" id="customerSearch" class="input-style"
-                            placeholder="بحث بالاسم أو الجوال...">
-                    </div>
-                    <div style="text-align:center; margin:10px 0; color:#64748b">- أو -</div>
-                    <div>
-                        <label>إنشاء عميل سريع (Guest)</label>
-                        <input type="text" id="guestName" class="input-style" placeholder="الاسم الكامل"
-                            style="margin-bottom:10px">
-                        <input type="text" id="guestPhone" class="input-style" placeholder="رقم الجوال (اختياري)">
-                    </div>
-                </div>
-            </div>
+            <div class="modal-body p-0 wizard-content">
 
-            <!-- STEP 3: Review & Payment -->
-            <div class="wizard-step-panel" id="step3">
-                <h4>3. الملخص والدفع</h4>
-                <div style="display:flex; gap:20px">
-                    <div style="flex:1">
-                        <label>طريقة الشحن</label>
-                        <div style="padding:10px; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:10px">
-                            <label><input type="radio" name="shipping" value="standard" checked> شحن قياسي (يتم
-                                حسابه تلقائياً)</label>
-                        </div>
+                <!-- STEP 1: Products -->
+                <div class="wizard-step-panel active" id="step1">
+                    <h5 class="mb-3">1. تحديد المنتجات والإعدادات</h5>
 
-                        <label style="margin-top:10px; display:block">طريقة الدفع</label>
-                        <select id="paymentMethod" class="input-style">
-                            <option value="cod">الدفع عند الاستلام</option>
-                            <option value="transfer">تحويل بنكي</option>
-                            <option value="card">بطاقة ائتمان (رابط)</option>
+                    <!-- Currency Selector -->
+                    <div class="mb-3">
+                        <label class="fw-bold mb-2">العملة</label>
+                        <select id="orderCurrency" class="input-style" style="max-width:300px">
+                            <option value="">جاري تحميل العملات...</option>
                         </select>
                     </div>
-                    <div style="flex:1; background:#f8fafc; padding:20px; border-radius:8px">
-                        <div style="display:flex; justify-content:space-between; margin-bottom:10px">
-                            <span>المجموع الفرعي:</span>
-                            <span id="summSubtotal">0.00</span>
+                    <div class="d-flex gap-2 mb-3">
+                        <div class="product-search-container flex-grow-1 mb-0">
+                            <input type="text" id="productSearch" class="input-style"
+                                placeholder="ابحث عن منتج لإضافته (اسم أو SKU)...">
+                            <div class="search-results-dropdown" id="searchResults"></div>
                         </div>
-                        <div style="display:flex; justify-content:space-between; margin-bottom:10px">
-                            <span>الشحن:</span>
-                            <span id="summShipping">0.00</span>
+                        <button class="btn btn-outline-primary" style="white-space:nowrap"
+                            onclick="openProductSelector()">
+                            <i class="fa-solid fa-list-check"></i> تحديد المنتجات
+                        </button>
+                    </div>
+
+                    <div style="flex:1; overflow-y:auto; border:1px solid #e2e8f0; border-radius:8px;">
+                        <table class="cart-table">
+                            <thead style="background:#f8fafc">
+                                <tr>
+                                    <th>المنتج</th>
+                                    <th>السعر</th>
+                                    <th style="width:120px">الكمية</th>
+                                    <th>المجموع</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="cartItemsBody">
+                                <!-- Cart Items -->
+                            </tbody>
+                        </table>
+                        <div id="emptyCartMsg" style="text-align:center; padding:30px; color:#94a3b8">السلة فارغة</div>
+                    </div>
+                </div>
+
+                <!-- STEP 2: Customer -->
+                <div class="wizard-step-panel" id="step2">
+                    <h5 class="mb-3">2. بيانات العميل</h5>
+                    <div style="background:#f1f5f9; padding:20px; border-radius:8px;">
+                        <div style="margin-bottom:15px">
+                            <label class="fw-bold mb-2">البحث عن عميل مسجل</label>
+                            <input type="text" id="customerSearch" class="input-style"
+                                placeholder="بحث بالاسم، الإيميل، الجوال...">
+                            <div id="customerSearchResults" class="search-results-dropdown"
+                                style="display:none; position:relative; max-height:200px; margin-top:5px;"></div>
+                            <div id="selectedCustomerBadge"></div>
                         </div>
-                        <div style="display:flex; justify-content:space-between; margin-bottom:10px">
-                            <span>الضريبة (15%):</span>
-                            <span id="summTax">0.00</span>
+                        <div style="text-align:center; margin:15px 0; color:#64748b; font-size:14px;">- أو إدخال بيانات
+                            جديدة (عميل زائر) -</div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="mb-1 text-muted">الاسم الكامل</label>
+                                <input type="text" id="guestName" class="input-style" placeholder="مثال: أحمد محمد">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="mb-1 text-muted">رقم الجوال</label>
+                                <input type="text" id="guestPhone" class="input-style" placeholder="مثال: 0500000000">
+                            </div>
                         </div>
-                        <div style="border-top:1px solid #cbd5e1; margin:10px 0"></div>
-                        <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:1.1rem">
-                            <span>الإجمالي النهائي:</span>
-                            <span id="summTotal">0.00 SAR</span>
+                    </div>
+                </div>
+
+                <!-- STEP 3: Review & Payment -->
+                <div class="wizard-step-panel" id="step3">
+                    <h5 class="mb-3">3. الملخص والدفع</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="fw-bold mb-2">طريقة الشحن</label>
+                            <div id="shippingOptionsContainer">
+                                <div class="p-3 bg-light border rounded mb-3">
+                                    <div class="text-center text-muted py-2">
+                                        <i class="fa fa-spinner fa-spin"></i> جاري تحميل شركات الشحن...
+                                    </div>
+                                </div>
+                            </div>
+
+                            <label class="fw-bold mb-2">طريقة الدفع</label>
+                            <select id="paymentMethod" class="form-select input-style py-2">
+                                <option value="cod">الدفع عند الاستلام</option>
+                                <option value="transfer">تحويل بنكي</option>
+                                <option value="card">بطاقة ائتمان / مدى</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-4 bg-light rounded h-100 border">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted">المجموع الفرعي:</span>
+                                    <span id="summSubtotal" class="fw-medium">0.00 SAR</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted">الشحن:</span>
+                                    <span id="summShipping" class="fw-medium">0.00 SAR</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-3">
+                                    <span class="text-muted">الضريبة (15%):</span>
+                                    <span id="summTax" class="fw-medium">0.00 SAR</span>
+                                </div>
+                                <hr>
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <span class="fw-bold fs-5">الإجمالي النهائي:</span>
+                                    <span id="summTotal" class="fw-bold fs-4 text-success">0.00 SAR</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="modal-footer wizard-footer border-top pt-3">
+                <button class="action-btn secondary" id="prevBtn" onclick="Wizard.prevStep()"
+                    style="display:none">السابق</button>
+                <button class="action-btn ms-auto" id="nextBtn" onclick="Wizard.nextStep()">التالي: العميل</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Product Selection Modal -->
+<div class="modal fade" id="productSelectionModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-light border-bottom">
+                <h5 class="modal-title fw-bold">تحديد المنتجات</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="d-flex flex-column h-100">
+                    <div class="p-3 border-bottom bg-white">
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <div class="position-relative">
+                                    <i class="fa-solid fa-search position-absolute text-muted"
+                                        style="top:50%; right:15px; transform:translateY(-50%)"></i>
+                                    <input type="text" id="modalProductSearch" class="form-control py-2 pe-5"
+                                        placeholder="بحث باسم المنتج، الوصف، أو SKU...">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <select id="modalCategoryFilter" class="form-select py-2">
+                                    <option value="">كل التصنيفات</option>
+                                    <!-- Populated via JS -->
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive flex-grow-1" style="max-height: 50vh;">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light sticky-top">
+                                <tr>
+                                    <th style="width: 40px;" class="ps-3 border-0"></th>
+                                    <th class="border-0">المنتج</th>
+                                    <th class="border-0 text-center">الكمية المتوفرة</th>
+                                    <th class="border-0 text-center">السعر</th>
+                                    <th class="border-0 text-center" style="width: 150px;">كمية الإضافة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modalProductsBody">
+                                <!-- Products injected here -->
+                            </tbody>
+                        </table>
+                        <div id="modalProductsLoading" class="text-center py-5 d-none">
+                            <i class="fa-solid fa-circle-notch fa-spin fa-2x text-primary mb-2"></i>
+                            <p class="text-muted">جاري تحميل المنتجات...</p>
+                        </div>
+                        <div id="modalProductsEmpty" class="text-center py-5 d-none">
+                            <i class="fa-solid fa-box-open fa-3x text-muted mb-3"></i>
+                            <p class="text-muted fs-5">لم يتم العثور على منتجات مطابقة.</p>
                         </div>
                     </div>
                 </div>
             </div>
-
-        </div>
-
-        <div class="wizard-footer">
-            <button class="action-btn secondary" id="prevBtn" onclick="Wizard.prevStep()"
-                style="display:none">السابق</button>
-            <div style="flex:1"></div> <!-- Spacer -->
-            <button class="action-btn" id="nextBtn" onclick="Wizard.nextStep()">التالي: العميل</button>
+            <div class="modal-footer bg-light border-top justify-content-between">
+                <div>
+                    <span class="text-muted">تم تحديد <strong id="modalSelectedCount" class="text-primary">0</strong>
+                        منتجات</span>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">إغلاق</button>
+                    <button type="button" class="btn btn-primary px-4" onclick="confirmProductSelection()"><i
+                            class="fa-solid fa-plus me-1"></i> إضافة للسلة</button>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -431,6 +514,60 @@
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 <script src="{{ url_for('static', path='js/orders.js') }}"></script>
+<script>
+    async function exportExcel(btn) {
+        const origHTML = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري التصدير...';
+
+        try {
+            const res = await fetch('/api/orders/export/excel');
+            const data = await res.json();
+            if (!data.job_id) throw new Error('لم يتم إنشاء وظيفة التصدير');
+
+            // Poll for completion
+            let attempts = 0;
+            const maxAttempts = 30;
+            const poll = setInterval(async () => {
+                attempts++;
+                try {
+                    const statusRes = await fetch('/api/exports/' + data.job_id + '/status');
+                    const statusData = await statusRes.json();
+
+                    if (statusData.status === 'done' && statusData.file_url) {
+                        clearInterval(poll);
+                        btn.innerHTML = '<i class="fa-solid fa-check"></i> تم التصدير!';
+                        // Auto-download
+                        const a = document.createElement('a');
+                        a.href = statusData.file_url;
+                        a.download = '';
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        setTimeout(() => { btn.disabled = false; btn.innerHTML = origHTML; }, 3000);
+                    } else if (statusData.status === 'failed') {
+                        clearInterval(poll);
+                        btn.innerHTML = '<i class="fa-solid fa-xmark"></i> فشل التصدير';
+                        setTimeout(() => { btn.disabled = false; btn.innerHTML = origHTML; }, 3000);
+                    } else if (attempts >= maxAttempts) {
+                        clearInterval(poll);
+                        btn.innerHTML = origHTML;
+                        btn.disabled = false;
+                        alert('انتهت مهلة التصدير. حاول مرة أخرى.');
+                    }
+                } catch (e) {
+                    clearInterval(poll);
+                    btn.innerHTML = origHTML;
+                    btn.disabled = false;
+                }
+            }, 1000);
+        } catch (e) {
+            btn.innerHTML = origHTML;
+            btn.disabled = false;
+            alert('حدث خطأ أثناء بدء التصدير');
+        }
+    }
+</script>
 <script>
     // Init
     document.addEventListener('DOMContentLoaded', () => {
@@ -446,12 +583,199 @@
     });
 
     // Modal Helpers
+    let wizardModalInstance = null;
+    let productSelectModalInstance = null;
+
     function openWizard() {
-        document.getElementById('wizardModal').style.display = 'flex';
+        if (!wizardModalInstance) {
+            wizardModalInstance = new bootstrap.Modal(document.getElementById('wizardModal'), { backdrop: 'static' });
+        }
         Wizard.reset();
+        wizardModalInstance.show();
     }
+
     function closeWizard() {
-        document.getElementById('wizardModal').style.display = 'none';
+        if (wizardModalInstance) {
+            wizardModalInstance.hide();
+        }
+    }
+
+    async function applyBulkStatusUpdate() {
+        const selectedIds = OrdersManager.state.selectedIds || [];
+        if (selectedIds.length === 0) {
+            alert('يجب تحديد طلب واحد على الأقل.');
+            return;
+        }
+
+        const newStatus = document.getElementById('bulkStatusSelect').value;
+        if (!newStatus) {
+            alert('يرجى اختيار الحالة الجديدة أولاً.');
+            return;
+        }
+
+        if (!confirm(`هل أنت متأكد من تغيير حالة ${selectedIds.length} طلب إلى "${newStatus}"؟`)) {
+            return;
+        }
+
+        try {
+            const res = await axios.patch('/api/orders/bulk-update', {
+                order_ids: selectedIds,
+                status: newStatus
+            }, {
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` }
+            });
+
+            if (res.data.status === 'success') {
+                alert(`تم تحديث ${res.data.updated_count} طلب بنجاح.`);
+                document.getElementById('selectAll').checked = false;
+                OrdersManager.loadOrders();
+            }
+        } catch (error) {
+            console.error(error);
+            alert('حدث خطأ أثناء تحديث الطلبات.');
+        }
+    }
+
+    function openProductSelector() {
+        if (!productSelectModalInstance) {
+            productSelectModalInstance = new bootstrap.Modal(document.getElementById('productSelectionModal'));
+        }
+        productSelectModalInstance.show();
+        loadProductSelectionOptions();
+    }
+
+    async function loadProductSelectionOptions() {
+        // Load categories for filter if not already loaded
+        const catSelect = document.getElementById('modalCategoryFilter');
+        if (catSelect.options.length <= 1) {
+            try {
+                const res = await axios.get(`${API_BASE}/marketing/util/search-categories`);
+                res.data.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.id;
+                    opt.textContent = c.name;
+                    catSelect.appendChild(opt);
+                });
+            } catch (e) {
+                console.error("Failed to load categories", e);
+            }
+        }
+
+        searchModalProducts();
+    }
+
+    // Attach listeners for dynamic search in modal
+    document.getElementById('modalProductSearch')?.addEventListener('input', (e) => {
+        clearTimeout(window.prodSearchTimeout);
+        window.prodSearchTimeout = setTimeout(() => searchModalProducts(e.target.value), 400);
+    });
+
+    document.getElementById('modalCategoryFilter')?.addEventListener('change', () => {
+        searchModalProducts(document.getElementById('modalProductSearch').value);
+    });
+
+    let currentModalProducts = [];
+
+    async function searchModalProducts(query = '') {
+        const catId = document.getElementById('modalCategoryFilter').value;
+        const tbody = document.getElementById('modalProductsBody');
+        const loader = document.getElementById('modalProductsLoading');
+        const empty = document.getElementById('modalProductsEmpty');
+
+        tbody.innerHTML = '';
+        loader.classList.remove('d-none');
+        empty.classList.add('d-none');
+        document.getElementById('modalSelectedCount').innerText = '0';
+
+        try {
+            // Reusing existing POS API which searches products (or catalogue endpoints)
+            let url = `${API_BASE}/pos/products?search=${encodeURIComponent(query)}`;
+            if (catId) url += `&category_id=${catId}`;
+
+            const res = await axios.get(url, {
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` }
+            });
+
+            currentModalProducts = res.data;
+            loader.classList.add('d-none');
+
+            if (currentModalProducts.length === 0) {
+                empty.classList.remove('d-none');
+                return;
+            }
+
+            tbody.innerHTML = currentModalProducts.map(p => {
+                // Determine status badge based on stock
+                const stock = typeof p.stock !== 'undefined' ? p.stock : 10; // Defaulting to 10 if missing
+                const statusBadge = stock > 0 ? `<span class="badge bg-success bg-opacity-10 text-success border border-success">متوفر</span>` : `<span class="badge bg-danger bg-opacity-10 text-danger border border-danger">نفذت الكمية</span>`;
+                const isDisabled = stock <= 0 ? 'disabled' : '';
+
+                return `
+                <tr>
+                    <td class="ps-3"><input class="form-check-input product-select-cb" type="checkbox" value="${p.id}" data-price="${p.price}" data-name="${p.name.replace(/"/g, '&quot;')}" ${isDisabled} onchange="updateModalSelectedCount()"></td>
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="${p.image || '/static/placeholder.png'}" class="rounded border" style="width: 48px; height: 48px; object-fit: cover;">
+                            <div>
+                                <h6 class="mb-1 text-dark fw-bold">${p.name}</h6>
+                                <small class="text-muted d-block" dir="ltr">SKU: ${p.sku || p.id.substring(0, 8)}</small>
+                                ${statusBadge}
+                            </div>
+                        </div>
+                    </td>
+                    <td class="text-center fw-medium text-muted">${stock}</td>
+                    <td class="text-center fw-bold text-dark">${p.price.toFixed(2)} SAR</td>
+                    <td class="text-center">
+                        <div class="input-group input-group-sm mx-auto" style="width: 100px;">
+                            <input type="number" class="form-control text-center product-select-qty" id="qty_${p.id}" value="1" min="1" max="${stock > 0 ? stock : 1}" ${isDisabled}>
+                        </div>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+
+        } catch (e) {
+            console.error("Search modal products error", e);
+            loader.classList.add('d-none');
+            tbody.innerHTML = `<tr><td colspan="5" class="text-center text-danger py-4">حدث خطأ أثناء تحميل المنتجات</td></tr>`;
+        }
+    }
+
+    function updateModalSelectedCount() {
+        const count = document.querySelectorAll('.product-select-cb:checked').length;
+        document.getElementById('modalSelectedCount').innerText = count;
+    }
+
+    function confirmProductSelection() {
+        const selected = document.querySelectorAll('.product-select-cb:checked');
+        if (selected.length === 0) {
+            window.notifier.showToast('يرجى تحديد منتج واحد على الأقل', 'warning');
+            return;
+        }
+
+        let count = 0;
+        selected.forEach(cb => {
+            const id = cb.value;
+            const name = cb.getAttribute('data-name');
+            const price = parseFloat(cb.getAttribute('data-price'));
+            const qtyInput = document.getElementById(`qty_${id}`);
+            const qty = parseInt(qtyInput ? qtyInput.value : 1);
+
+            // Add to wizard cart directly using internal logic
+            const existing = Wizard.cart.find(i => i.variant_id === id);
+            if (existing) {
+                existing.quantity += qty;
+            } else {
+                Wizard.cart.push({ variant_id: id, name: name, price: price, quantity: qty });
+            }
+            count += qty;
+        });
+
+        Wizard.renderCart();
+        document.getElementById('productSearch').value = '';
+        document.getElementById('searchResults').style.display = 'none';
+        productSelectModalInstance.hide();
+        window.notifier.showToast(`تمت إضافة ${count} عناصر للسلة`, 'success');
     }
 </script>
 {% endblock %}

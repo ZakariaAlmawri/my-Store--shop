@@ -1,0 +1,709 @@
+{% extends "base.html" %}
+
+{% block title %}إنشاء طلب جديد | منصة التاجر{% endblock %}
+
+{% block styles %}
+<style>
+    .wizard-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+    }
+
+    .wizard-header {
+        padding: 30px;
+        border-bottom: 1px solid #e2e8f0;
+        background: #f8fafc;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .stepper {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+    }
+
+    .stepper::before {
+        content: '';
+        position: absolute;
+        top: 15px;
+        left: 40px;
+        right: 40px;
+        height: 2px;
+        background: #e2e8f0;
+        z-index: 1;
+    }
+
+    .step {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+    }
+
+    .step-circle {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: white;
+        border: 2px solid #cbd5e1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: #64748b;
+        transition: all 0.3s;
+    }
+
+    .step.active .step-circle {
+        border-color: var(--st-primary);
+        background: var(--st-primary);
+        color: white;
+    }
+
+    .step.completed .step-circle {
+        border-color: #10b981;
+        background: #10b981;
+        color: white;
+    }
+
+    .step-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #64748b;
+    }
+
+    .step.active .step-label {
+        color: var(--st-primary);
+    }
+
+    .step.completed .step-label {
+        color: #10b981;
+    }
+
+    .wizard-body {
+        padding: 30px;
+        min-height: 400px;
+    }
+
+    .step-content {
+        display: none;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .step-content.active {
+        display: block;
+    }
+
+    .wizard-footer {
+        padding: 20px 30px;
+        border-top: 1px solid #e2e8f0;
+        background: #f8fafc;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .table-container {
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        background: #f8fafc;
+        padding: 12px 15px;
+        text-align: right;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #64748b;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    td {
+        padding: 15px;
+        border-bottom: 1px solid #e2e8f0;
+        vertical-align: middle;
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+
+    .payment-method-card,
+    .shipping-method-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 15px;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        height: 100%;
+    }
+
+    .payment-method-card:hover,
+    .shipping-method-card:hover {
+        border-color: var(--st-primary);
+        background: #f8fafc;
+    }
+
+    .payment-method-card.active,
+    .shipping-method-card.active {
+        border-color: var(--st-primary);
+        background: var(--st-primary-soft);
+        box-shadow: 0 0 0 2px var(--st-primary-light);
+    }
+
+    .payment-method-icon,
+    .shipping-method-icon {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: white;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        font-size: 1.2rem;
+        color: #64748b;
+        text-align: center;
+        overflow: hidden;
+    }
+
+    .payment-method-icon img,
+    .shipping-method-icon img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+
+    .summary-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 20px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        font-size: 0.95rem;
+    }
+
+    .summary-row.total {
+        border-top: 1px dashed #cbd5e1;
+        padding-top: 15px;
+        margin-top: 10px;
+        font-weight: bold;
+        font-size: 1.1rem;
+        color: var(--st-primary);
+    }
+
+    .customer-result {
+        padding: 12px 15px;
+        border-bottom: 1px solid #eee;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .customer-result:hover {
+        background: #f8fafc;
+    }
+
+    .customer-result:last-child {
+        border-bottom: none;
+    }
+
+    .address-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 15px;
+        cursor: pointer;
+        transition: all 0.2s;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .address-card:hover {
+        border-color: var(--st-primary);
+    }
+
+    .address-card.active {
+        border-color: var(--st-primary);
+        background: var(--st-primary-soft);
+        box-shadow: 0 0 0 2px var(--st-primary-light);
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-header mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">إنشاء طلب جديد</h1>
+        <p class="text-muted">إضافة طلب يدوي للعملاء واختيار المنتجات والشحن</p>
+    </div>
+</div>
+
+<div class="wizard-container">
+    <div class="wizard-header">
+        <div class="stepper">
+            <div class="step active" id="stepper-1">
+                <div class="step-circle"><i class="fa-solid fa-box"></i></div>
+                <div class="step-label">المنتجات</div>
+            </div>
+            <div class="step" id="stepper-2">
+                <div class="step-circle"><i class="fa-solid fa-user"></i></div>
+                <div class="step-label">العميل</div>
+            </div>
+            <div class="step" id="stepper-3">
+                <div class="step-circle"><i class="fa-solid fa-truck"></i></div>
+                <div class="step-label">الشحن والدفع</div>
+            </div>
+            <div class="step" id="stepper-4">
+                <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+                <div class="step-label">الملخص</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="wizard-body">
+        <!-- Step 1: Products -->
+        <div class="step-content active" id="step-1">
+            <h4 class="mb-4 fw-bold">1. تحديد المنتجات والإعدادات</h4>
+
+            <div class="row mb-4 g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">المستودع <span class="text-danger">*</span></label>
+                    <select id="warehouseSelect" class="form-select" onchange="window.Wizard.loadProducts()">
+                        <option value="">جاري التحميل...</option>
+                    </select>
+                </div>
+                <!-- Optional: Currency Selector (Disabled if single currency) -->
+                <div class="col-md-6 d-none">
+                    <label class="form-label fw-bold">العملة <span class="text-danger">*</span></label>
+                    <select id="currencySelect" class="form-select">
+                        <option value="SAR">ريال سعودي</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0 fw-bold">المنتجات المحددة</h5>
+                <button type="button" class="btn btn-primary" onclick="window.Wizard.openProductModal()"
+                    id="addProductBtn" disabled>
+                    <i class="fa-solid fa-plus me-1"></i> إضافة منتج
+                </button>
+            </div>
+
+            <div class="table-container shadow-sm border-0">
+                <table id="cartTable">
+                    <thead>
+                        <tr>
+                            <th>المنتج</th>
+                            <th class="text-center">السعر</th>
+                            <th class="text-center" style="width: 130px;">الكمية</th>
+                            <th class="text-center">الإجمالي</th>
+                            <th class="text-center"><i class="fa-solid fa-cog"></i></th>
+                        </tr>
+                    </thead>
+                    <tbody id="cartBody">
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-5">
+                                <i class="fa-solid fa-basket-shopping fa-3x mb-3 opacity-50"></i>
+                                <p class="mb-0">السلة فارغة. يرجى اختيار المستودع ثم إضافة المنتجات.</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Step 2: Customer -->
+        <div class="step-content" id="step-2">
+            <h4 class="mb-4 fw-bold">2. بيانات العميل وعنوان التوصيل</h4>
+
+            <ul class="nav nav-pills mb-4" id="customerTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="existing-customer-tab" data-bs-toggle="pill"
+                        data-bs-target="#existing-customer" type="button" role="tab"
+                        onclick="window.Wizard.setCustomerMode('existing')">عميل مسجل</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="guest-customer-tab" data-bs-toggle="pill"
+                        data-bs-target="#guest-customer" type="button" role="tab"
+                        onclick="window.Wizard.setCustomerMode('guest')">عميل جديد / زائر</button>
+                </li>
+            </ul>
+
+            <div class="tab-content border p-4 rounded bg-white shadow-sm mb-4" id="customerTabsContent">
+                <div class="tab-pane fade show active" id="existing-customer" role="tabpanel">
+                    <div class="position-relative">
+                        <label class="form-label fw-bold">البحث عن عميل موجود <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i
+                                    class="fa-solid fa-search text-muted"></i></span>
+                            <input type="text" id="customerSearch" class="form-control border-start-0"
+                                placeholder="ابحث بالاسم، الجوال، الإيميل..." autocomplete="off">
+                        </div>
+                        <div id="customerSearchResults" class="dropdown-menu w-100 shadow-lg border-0"
+                            style="display:none; max-height: 250px; overflow-y: auto; z-index: 1000;"></div>
+                        <div id="selectedCustomerInfo" class="mt-3 p-3 bg-light rounded border d-none">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="fw-bold mb-1" id="scNameText">--</h6>
+                                    <small class="text-muted"><i class="fa-solid fa-phone me-1"></i><span
+                                            id="scPhoneText" dir="ltr">--</span></small>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                    onclick="window.Wizard.clearSelectedCustomer()"><i class="fa-solid fa-times"></i>
+                                    تغيير</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="guest-customer" role="tabpanel">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">الاسم <span class="text-danger">*</span></label>
+                            <input type="text" id="guestName" class="form-control" placeholder="اسم العميل الرباعي">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">رقم الجوال <span class="text-danger">*</span></label>
+                            <input type="text" id="guestPhone" class="form-control" placeholder="+966xxxxxxxxx">
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label fw-bold">البريد الإلكتروني <span
+                                    class="text-muted fw-normal">(اختياري)</span></label>
+                            <input type="email" id="guestEmail" class="form-control" placeholder="example@gmail.com">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Address Selection -->
+            <div id="addressSection" style="display: none; animation: fadeIn 0.4s ease;">
+                <div class="d-flex justify-content-between align-items-center mb-3 pt-2">
+                    <h5 class="mb-0 fw-bold">عنوان التوصيل <span class="text-danger">*</span></h5>
+                    <button type="button" class="btn btn-outline-primary btn-sm"
+                        onclick="window.Wizard.openAddressModal()" id="addAddressBtn" style="display: none;">
+                        <i class="fa-solid fa-plus me-1"></i> إضافة عنوان جديد
+                    </button>
+                </div>
+
+                <div id="addressList" class="row g-3 mb-4">
+                    <!-- Addresses injected here for existing customers -->
+                </div>
+
+                <!-- Guest Address Form -->
+                <div id="guestAddressForm" class="p-4 rounded border shadow-sm bg-white" style="display:none;">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">الدولة <span class="text-danger">*</span></label>
+                            <select id="guestCountry" class="form-select"
+                                onchange="window.Wizard.loadCities('guestCountry', 'guestCity')">
+                                <option value="">جاري التحميل...</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">المدينة <span class="text-danger">*</span></label>
+                            <select id="guestCity" class="form-select" disabled>
+                                <option value="">اختر الدولة أولاً</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">تفاصيل العنوان <span class="text-danger">*</span></label>
+                            <input type="text" id="guestAddressLine" class="form-control"
+                                placeholder="الشارع، الحي، المعلم المميز...">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Shipping & Payment -->
+        <div class="step-content" id="step-3">
+            <h4 class="mb-4 fw-bold">3. الشحن والدفع</h4>
+
+            <h5 class="fw-bold mb-3 d-flex align-items-center"><i class="fa-solid fa-truck-fast text-primary me-2"></i>
+                خيارات الشحن المتاحة <span class="text-danger ms-1">*</span></h5>
+            <div id="shippingLoading" class="text-center py-5 text-muted bg-light rounded border mb-4">
+                <i class="fa-solid fa-spinner fa-spin fa-2x mb-2 text-primary"></i>
+                <p class="mb-0">جاري البحث عن شركات الشحن المتاحة لعنوان العميل...</p>
+            </div>
+            <div id="shippingOptionsContainer" class="row g-3 mb-5">
+                <!-- Shipping options injected here -->
+            </div>
+
+            <h5 class="fw-bold mb-3 d-flex align-items-center"><i class="fa-solid fa-credit-card text-primary me-2"></i>
+                طريقة الدفع <span class="text-danger ms-1">*</span></h5>
+            <div id="paymentOptionsContainer" class="row g-3 mb-3">
+                <!-- Payment options injected here -->
+            </div>
+        </div>
+
+        <!-- Step 4: Summary -->
+        <div class="step-content" id="step-4">
+            <div class="text-center mb-4">
+                <i class="fa-solid fa-clipboard-check fa-3x text-success mb-2"></i>
+                <h4 class="fw-bold">4. مراجعة الطلب وتأكيده</h4>
+                <p class="text-muted">يرجى التأكد من كافة تفاصيل الطلب قبل اعتماده بشكل نهائي</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="card shadow-sm border-0 mb-4">
+                        <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                            <h5 class="fw-bold mb-0">منتجات الطلب</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-borderless table-sm mb-0 align-middle">
+                                    <thead class="text-muted border-bottom">
+                                        <tr>
+                                            <th>المنتج</th>
+                                            <th class="text-center">السعر</th>
+                                            <th class="text-center">الكمية</th>
+                                            <th class="text-end">الإجمالي</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="summaryCartBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body">
+                            <label class="form-label fw-bold">ملاحظات الطلب (اختياري)</label>
+                            <textarea id="orderNotes" class="form-control bg-light" rows="3"
+                                placeholder="أضف أي ملاحظات لمقره الطلب، تعليمات التوصيل..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="summary-card shadow-sm mb-4">
+                        <h6 class="fw-bold text-primary mb-3 text-uppercase"
+                            style="font-size: 0.8rem; letter-spacing: 0.5px;">بيانات العميل</h6>
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="bg-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm"
+                                style="width: 36px; height: 36px; color: var(--st-primary);"><i
+                                    class="fa-solid fa-user"></i></div>
+                            <div>
+                                <div class="fw-bold" id="summaryCustomerName">--</div>
+                                <div class="text-muted small" id="summaryCustomerPhone" dir="ltr">--</div>
+                            </div>
+                        </div>
+
+                        <hr class="my-3 opacity-10">
+
+                        <h6 class="fw-bold text-primary mb-3 text-uppercase"
+                            style="font-size: 0.8rem; letter-spacing: 0.5px;">التوصيل إلى</h6>
+                        <div class="d-flex align-items-start mb-2">
+                            <div class="bg-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm mt-1"
+                                style="width: 36px; height: 36px; color: var(--st-primary); flex-shrink: 0;"><i
+                                    class="fa-solid fa-location-dot"></i></div>
+                            <div class="text-muted small lh-lg" id="summaryCustomerAddress">--</div>
+                        </div>
+                    </div>
+
+                    <div class="summary-card shadow-sm border-primary border"
+                        style="background-color: var(--st-primary-soft);">
+                        <h6 class="fw-bold text-primary mb-3 text-uppercase"
+                            style="font-size: 0.8rem; letter-spacing: 0.5px;">ملخص الحساب</h6>
+                        <div class="summary-row">
+                            <span class="text-muted">المجموع الفرعي:</span>
+                            <span id="summarySubtotal" class="fw-medium">0.00</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="text-muted">الشحن <small id="summaryShippingName"
+                                    class="opacity-75"></small>:</span>
+                            <span id="summaryShipping" class="fw-medium">0.00</span>
+                        </div>
+                        <div class="summary-row" id="summaryTaxRow" style="display: none;">
+                            <span class="text-muted">الضريبة:</span>
+                            <span id="summaryTax" class="fw-medium">0.00</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="text-muted">طريقة الدفع:</span>
+                            <span id="summaryPaymentName" class="fw-bold text-dark">--</span>
+                        </div>
+                        <div class="summary-row total mb-0 mt-3 align-items-center">
+                            <span class="fs-5">الإجمالي النهائي:</span>
+                            <span id="summaryTotal" class="fs-3">0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="wizard-footer">
+        <button class="btn btn-outline-secondary px-4 fw-bold py-2" id="prevBtn" onclick="window.Wizard.prevStep()"
+            style="display:none;">
+            <i class="fa-solid fa-arrow-right ms-2"></i> العودة للسابق
+        </button>
+        <div></div> <!-- Spacer -->
+        <button class="btn btn-primary px-5 fw-bold py-2 shadow-sm" id="nextBtn" onclick="window.Wizard.nextStep()">
+            الخطوة التالية <i class="fa-solid fa-arrow-left me-2"></i>
+        </button>
+        <button class="btn btn-success px-5 fw-bold py-2 shadow-sm" id="submitBtn" onclick="window.Wizard.submitOrder()"
+            style="display:none;">
+            تأكيد الطلب واعتماده <i class="fa-solid fa-check ms-2"></i>
+        </button>
+    </div>
+</div>
+
+<!-- Modal: Product Selection -->
+<div class="modal fade" id="productModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-light border-bottom-0 pb-0">
+                <h5 class="modal-title fw-bold">إضافة منتجات من المستودع</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="p-3 bg-light position-sticky top-0 z-1 border-bottom shadow-sm">
+                    <div class="position-relative">
+                        <i class="fa-solid fa-search position-absolute text-muted"
+                            style="top:50%; right:15px; transform:translateY(-50%)"></i>
+                        <input type="text" id="productSearch"
+                            class="form-control form-control-lg pe-5 bg-white border-0 shadow-none"
+                            placeholder="ابحث باسم المنتج أو الرقم المرجعي (SKU)..."
+                            oninput="window.Wizard.searchProducts(this.value)">
+                    </div>
+                </div>
+                <div class="table-responsive" style="max-height: 55vh;">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-white sticky-top shadow-sm" style="top: 0; z-index: 0;">
+                            <tr>
+                                <th style="width: 50px;" class="border-0"></th>
+                                <th class="border-0">تفاصيل المنتج</th>
+                                <th class="text-center border-0">الكمية المتوفرة</th>
+                                <th class="text-center border-0">سعر الوحدة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productModalBody">
+                            <tr>
+                                <td colspan="4" class="text-center py-5 text-muted border-0"><i
+                                        class="fa-solid fa-spinner fa-spin fa-2x mb-2 text-primary"></i>
+                                    <p class="mb-0">جاري تحميل المنتجات المتاحة...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-top-0">
+                <span class="text-muted me-auto small">المنتجات المحددة: <strong id="modalSelectedCount"
+                        class="text-primary">0</strong></span>
+                <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">إغلاق</button>
+                <button type="button" class="btn btn-primary px-4 fw-bold"
+                    onclick="window.Wizard.addSelectedProducts()"><i class="fa-solid fa-plus me-1"></i> إضافة
+                    للسلة</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Add Address -->
+<div class="modal fade" id="addressModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-light border-bottom-0">
+                <h5 class="modal-title fw-bold">إضافة عنوان توصيل جديد</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 pt-2">
+                <form id="addAddressForm">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-medium small text-muted mb-1">الاسم الكامل للمستلم <span
+                                    class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="full_name" id="modalAddName" required
+                                placeholder="مثال: أحمد محمد">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-medium small text-muted mb-1">رقم الجوال لتواصل المندوب <span
+                                    class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="phone" id="modalAddPhone" required
+                                placeholder="05XXXXXXXX" dir="ltr" style="text-align: right;">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium small text-muted mb-1">الدولة <span
+                                    class="text-danger">*</span></label>
+                            <select class="form-select" name="country" id="modalCountry" required
+                                onchange="window.Wizard.loadCities('modalCountry', 'modalCity')">
+                                <option value="">اختر الدولة..</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium small text-muted mb-1">المدينة <span
+                                    class="text-danger">*</span></label>
+                            <select class="form-select" name="city" id="modalCity" required disabled>
+                                <option value="">اختر الدولة أولاً</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-medium small text-muted mb-1">تفاصيل العنوان <span
+                                    class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="address_line_1" id="modalAddLine" required
+                                placeholder="الشارع، الحي، رقم المبنى، معلم واضح...">
+                        </div>
+                        <div class="col-12 mt-3 pt-3 border-top">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="is_default" id="modalAddDefault"
+                                    checked>
+                                <label class="form-check-label fw-medium" for="modalAddDefault">
+                                    تعيين كعنوان افتراضي
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-light border-top-0">
+                <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-primary px-4 fw-bold" onclick="window.Wizard.saveNewAddress()"><i
+                        class="fa-solid fa-save me-1"></i> حفظ واستخدام</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<!-- Make sure notifier is available if not in base -->
+<script src="{{ url_for('static', path='js/notifications.js') }}"></script>
+<script src="{{ url_for('static', path='js/create-order.js') }}?v=3"></script>
+{% endblock %}

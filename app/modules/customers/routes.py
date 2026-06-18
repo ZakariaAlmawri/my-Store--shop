@@ -202,6 +202,59 @@ async def customer_edit_page(request: Request, customer_id: int, db: AsyncSessio
     return templates.TemplateResponse("customers/create.html", {"request": request, "customer": customer})
 
 # --- API Routes ---
+from app.modules.customers.models import CustomerAddress
+
+@router.get("/api/customers/{customer_id}/addresses")
+async def get_customer_addresses(customer_id: int, db: AsyncSession = Depends(get_db)):
+    from sqlalchemy import select
+    stmt = select(CustomerAddress).where(CustomerAddress.customer_id == customer_id).order_by(CustomerAddress.is_default.desc())
+    res = await db.execute(stmt)
+    addresses = res.scalars().all()
+    
+    return [
+        {
+            "id": a.id,
+            "label": a.label,
+            "full_name": a.full_name,
+            "phone": a.phone,
+            "address_line_1": a.address_line1,
+            "address_line_2": getattr(a, 'address_line2', ''),
+            "city": a.city,
+            "region": a.region,
+            "country": getattr(a, 'country', ''),
+            "postal_code": a.postal_code,
+            "is_default": a.is_default
+        } for a in addresses
+    ]
+    
+@router.post("/api/customers/{customer_id}/addresses")
+async def create_customer_address(customer_id: int, request: Request, db: AsyncSession = Depends(get_db)):
+    address_data = await request.json()
+    
+    if address_data.get("is_default"):
+        from sqlalchemy import update
+        await db.execute(
+            update(CustomerAddress)
+            .where(CustomerAddress.customer_id == customer_id)
+            .values(is_default=False)
+        )
+        
+    addr = CustomerAddress(
+        customer_id=customer_id,
+        label=address_data.get("label", "Main"),
+        full_name=address_data.get("full_name", ""),
+        phone=address_data.get("phone", ""),
+        address_line1=address_data.get("address_line_1") or address_data.get("address_line1", ""),
+        address_line2=address_data.get("address_line_2") or address_data.get("address_line2", ""),
+        city=address_data.get("city", ""),
+        region=address_data.get("region", ""),
+        postal_code=address_data.get("postal_code", ""),
+        is_default=address_data.get("is_default", False)
+    )
+    db.add(addr)
+    await db.commit()
+    await db.refresh(addr)
+    return {"id": addr.id, "success": True}
 @router.post("/api/customers", response_model=schemas.CustomerResponse)
 async def create_customer(customer: schemas.CustomerCreate, db: AsyncSession = Depends(get_db)):
     return await service.create_customer(db, customer)

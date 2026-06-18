@@ -1,0 +1,409 @@
+{% extends "storefront/base.html" %}
+
+{% block title %}تتبع الطلب #{{ order.id }} — {{ request.state.store_settings.store_name or 'المتجر' }}{% endblock %}
+
+{% block styles %}
+<style>
+    .sf-track {
+        padding: 2rem 0;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .sf-track-header {
+        background: var(--sf-card-bg);
+        border: 1.5px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+        padding: 2rem;
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .sf-track-header h1 {
+        font-size: 1.4rem;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .sf-track-status {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        padding: .5rem 1rem;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: .9rem;
+    }
+
+    /* Timeline */
+    .sf-timeline-card {
+        background: var(--sf-card-bg);
+        border: 1.5px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .sf-timeline-card h5 {
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+    }
+
+    .sf-timeline {
+        position: relative;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+    }
+
+    .sf-timeline::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        right: 15px;
+        width: 3px;
+        background: var(--sf-border);
+        border-radius: 4px;
+    }
+
+    .sf-timeline-item {
+        position: relative;
+        padding: 0 3rem .5rem 0;
+        min-height: 60px;
+    }
+
+    .sf-timeline-item:last-child {
+        padding-bottom: 0;
+    }
+
+    .sf-timeline-dot {
+        position: absolute;
+        right: 4px;
+        top: 4px;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .7rem;
+        color: #fff;
+        z-index: 1;
+    }
+
+    .sf-timeline-dot.active {
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25);
+    }
+
+    .sf-timeline-content {
+        background: var(--sf-bg);
+        border: 1px solid var(--sf-border);
+        border-radius: var(--sf-radius-sm);
+        padding: .75rem 1rem;
+        margin-bottom: .75rem;
+    }
+
+    .sf-timeline-content .label {
+        font-weight: 700;
+        font-size: .9rem;
+    }
+
+    .sf-timeline-content .time {
+        font-size: .75rem;
+        color: var(--sf-text-muted);
+    }
+
+    /* Steps visualization */
+    .sf-steps {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+        padding: 0;
+        margin: 2rem 0;
+        list-style: none;
+    }
+
+    .sf-steps::before {
+        content: '';
+        position: absolute;
+        top: 18px;
+        right: 0;
+        left: 0;
+        height: 3px;
+        background: var(--sf-border);
+    }
+
+    .sf-step {
+        text-align: center;
+        position: relative;
+        flex: 1;
+    }
+
+    .sf-step-dot {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--sf-border);
+        color: var(--sf-text-muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto .5rem;
+        font-size: .9rem;
+        position: relative;
+        z-index: 1;
+        transition: var(--sf-transition);
+    }
+
+    .sf-step.active .sf-step-dot,
+    .sf-step.completed .sf-step-dot {
+        background: var(--sf-primary);
+        color: #fff;
+    }
+
+    .sf-step.active .sf-step-dot {
+        box-shadow: 0 0 0 4px var(--sf-primary-light);
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+        0%,
+        100% {
+            box-shadow: 0 0 0 4px var(--sf-primary-light);
+        }
+
+        50% {
+            box-shadow: 0 0 0 8px rgba(79, 70, 229, 0.1);
+        }
+    }
+
+    .sf-step-label {
+        font-size: .75rem;
+        font-weight: 600;
+        color: var(--sf-text-muted);
+    }
+
+    .sf-step.active .sf-step-label,
+    .sf-step.completed .sf-step-label {
+        color: var(--sf-primary);
+    }
+
+    /* Tracking info */
+    .sf-tracking-info {
+        background: linear-gradient(135deg, var(--sf-primary-light) 0%, var(--sf-bg) 100%);
+        border: 1.5px solid #c7d2fe;
+        border-radius: var(--sf-radius);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .sf-tracking-info h6 {
+        font-weight: 700;
+        margin-bottom: .75rem;
+    }
+
+    .sf-tracking-info .track-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    /* Order items compact */
+    .sf-order-card {
+        background: var(--sf-card-bg);
+        border: 1.5px solid var(--sf-border);
+        border-radius: var(--sf-radius);
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+
+    .sf-order-card-header {
+        padding: 1rem 1.5rem;
+        background: var(--sf-bg);
+        border-bottom: 1px solid var(--sf-border);
+        font-weight: 700;
+    }
+
+    .sf-order-card-body {
+        padding: 1.25rem 1.5rem;
+    }
+
+    .sf-compact-item {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        padding: .5rem 0;
+        border-bottom: 1px solid var(--sf-border);
+    }
+
+    .sf-compact-item:last-child {
+        border-bottom: none;
+    }
+
+    .sf-compact-item img {
+        width: 44px;
+        height: 44px;
+        border-radius: 6px;
+        object-fit: cover;
+    }
+
+    .sf-compact-item .name {
+        font-weight: 600;
+        font-size: .88rem;
+    }
+
+    .sf-compact-item .qty {
+        color: var(--sf-text-muted);
+        font-size: .8rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container sf-track">
+    <!-- Header -->
+    <div class="sf-track-header">
+        <div>
+            <h1><i class="fas fa-shipping-fast me-2" style="color:var(--sf-primary)"></i>تتبع الطلب #{{ order.id }}</h1>
+        </div>
+        {% set current_status = order.status.value if order.status else 'new' %}
+        {% set info = status_labels.get(current_status, {"label": current_status, "icon": "fa-circle", "color":
+        "#64748b"}) %}
+        {% set status_style = 'style="background: ' ~ info.color ~ '15; color: ' ~ info.color ~ ';"' %}
+        <div class="sf-track-status" {{ status_style | safe }}>
+            <i class="fas {{ info.icon }}"></i>
+            {{ info.label }}
+        </div>
+    </div>
+
+    <!-- Progress Steps -->
+    {% set status_order = ['new', 'pending_payment', 'processing', 'ready', 'shipping', 'completed'] %}
+    {% set current_idx = status_order.index(current_status) if current_status in status_order else -1 %}
+
+    {% if current_status not in ['cancelled', 'returned'] %}
+    <div class="sf-order-card">
+        <div class="sf-order-card-body">
+            <ul class="sf-steps">
+                {% for s in status_order %}
+                {% set s_info = status_labels.get(s, {"label": s, "icon": "fa-circle"}) %}
+                <li
+                    class="sf-step {% if loop.index0 < current_idx %}completed{% elif loop.index0 == current_idx %}active{% endif %}">
+                    <div class="sf-step-dot">
+                        {% if loop.index0 < current_idx %} <i class="fas fa-check"></i>
+                            {% else %}
+                            <i class="fas {{ s_info.icon }}"></i>
+                            {% endif %}
+                    </div>
+                    <div class="sf-step-label">{{ s_info.label }}</div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Tracking Number -->
+    {% if order.tracking_number %}
+    <div class="sf-tracking-info">
+        <h6><i class="fas fa-barcode me-2"></i>معلومات التتبع</h6>
+        <div class="track-row">
+            <div>
+                <div style="font-size:.85rem;color:var(--sf-text-muted);">رقم التتبع</div>
+                <div style="font-weight:700;font-size:1.05rem;">{{ order.tracking_number }}</div>
+            </div>
+            {% if order.tracking_url %}
+            <a href="{{ order.tracking_url }}" target="_blank" class="sf-btn-primary"
+                style="font-size:.85rem;padding:.5rem 1rem;">
+                <i class="fas fa-external-link-alt"></i> تتبع عبر شركة الشحن
+            </a>
+            {% endif %}
+        </div>
+        {% if order.shipping_company %}
+        <div style="margin-top:.5rem;font-size:.85rem;color:var(--sf-text-muted);">
+            شركة الشحن: <strong>{{ order.shipping_company }}</strong>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Status History Timeline -->
+    {% if order.history %}
+    <div class="sf-timeline-card">
+        <h5><i class="fas fa-history me-2" style="color:var(--sf-primary)"></i>سجل الحالات</h5>
+        <ul class="sf-timeline">
+            {% for entry in order.history|reverse %}
+            {% set entry_info = status_labels.get(entry.new_status, {"label": entry.new_status, "icon": "fa-circle",
+            "color": "#64748b"}) %}
+            <li class="sf-timeline-item">
+                {% set dot_style = 'style="background: ' ~ entry_info.color ~ '; --dot-color: ' ~ entry_info.color ~
+                ';"' %}
+                <div class="sf-timeline-dot {% if loop.first %}active{% endif %}" {{ dot_style | safe }}>
+                    <i class="fas {{ entry_info.icon }}"></i>
+                </div>
+                <div class="sf-timeline-content">
+                    <div class="label">{{ entry_info.label }}</div>
+                    <div class="time">{{ entry.created_at }}</div>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- Order Items (Compact) -->
+    <div class="sf-order-card">
+        <div class="sf-order-card-header">
+            <i class="fas fa-box me-2" style="color:var(--sf-primary)"></i>المنتجات ({{ order.items|length }})
+        </div>
+        <div class="sf-order-card-body">
+            {% for item in order.items %}
+            <div class="sf-compact-item">
+                {% if item.variant and item.variant.product and item.variant.product.images %}
+                <img src="{{ item.variant.product.images[0].image_url }}" alt="">
+                {% else %}
+                <div style="width:44px;height:44px;background:#f1f5f9;border-radius:6px;"></div>
+                {% endif %}
+                <div>
+                    <div class="name">{{ item.variant.product.name if item.variant and item.variant.product else 'منتج'
+                        }}</div>
+                    <div class="qty">{{ item.quantity }} × {{ "%.2f"|format(item.unit_price) }} ر.س</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="sf-order-card">
+        <div class="sf-order-card-header">
+            <i class="fas fa-receipt me-2" style="color:var(--sf-primary)"></i>ملخص المبالغ
+        </div>
+        <div class="sf-order-card-body">
+            <div style="display:flex;justify-content:space-between;padding:.35rem 0;color:var(--sf-text-muted);">
+                <span>الشحن</span><span>{{ "%.2f"|format(order.shipping_cost) }} ر.س</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:.35rem 0;color:var(--sf-text-muted);">
+                <span>الضريبة</span><span>{{ "%.2f"|format(order.tax_amount) }} ر.س</span>
+            </div>
+            <div
+                style="display:flex;justify-content:space-between;padding:.5rem 0;border-top:2px solid var(--sf-border);margin-top:.35rem;font-weight:800;font-size:1.1rem;">
+                <span>الإجمالي</span><span style="color:var(--sf-primary);">{{ "%.2f"|format(order.total_amount) }}
+                    ر.س</span>
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align:center;margin-top:1.5rem;">
+        <a href="/shop" class="sf-btn-outline">
+            <i class="fas fa-shopping-bag"></i> متابعة التسوق
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -44,7 +44,11 @@ ul {
     min-height: 100vh;
 }
 
-/* Sidebar */
+/* ═══════════════════════════════════════════════════════════════
+   SIDEBAR — Enhanced with animations, persistence, RTL support
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ─── Sidebar Container ─── */
 .sidebar {
     width: var(--sidebar-width);
     background: var(--primary-color);
@@ -57,10 +61,9 @@ ul {
     display: flex;
     flex-direction: column;
     transition: transform var(--transition-speed) ease;
-    overflow-y: auto;
+    overflow: hidden;
 }
 
-/* Sidebar Hidden State (works on all screen sizes) */
 .sidebar:not(.active) {
     transform: translateX(100%);
 }
@@ -69,17 +72,10 @@ ul {
     transform: translateX(0);
 }
 
-.sidebar::-webkit-scrollbar {
-    width: 6px;
-}
-
-.sidebar::-webkit-scrollbar-thumb {
-    background-color: rgba(255, 255, 255, 0.2);
-    border-radius: 3px;
-}
-
+/* ─── Sidebar Header ─── */
 .sidebar-header {
     height: var(--header-height);
+    min-height: var(--header-height);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -110,16 +106,60 @@ ul {
     opacity: 0.7;
 }
 
+/* ─── Nav Wrapper (flex-grow, no overflow) ─── */
 .sidebar-nav {
     flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ─── Scrollable Nav Content ─── */
+.sidebar-nav-scroll {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
     padding: 20px 15px;
+    scroll-behavior: smooth;
 }
 
+/* Custom Scrollbar — 4px, accent color */
+.sidebar-nav-scroll::-webkit-scrollbar {
+    width: 4px;
+}
+
+.sidebar-nav-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sidebar-nav-scroll::-webkit-scrollbar-thumb {
+    background-color: rgba(16, 185, 129, 0.35);
+    border-radius: 4px;
+}
+
+.sidebar-nav-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(16, 185, 129, 0.55);
+}
+
+/* Firefox scrollbar */
+.sidebar-nav-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(16, 185, 129, 0.35) transparent;
+}
+
+/* ─── Section Separators ─── */
+.nav-separator {
+    height: 1px;
+    margin: 10px 15px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+}
+
+/* ─── Nav Items ─── */
 .sidebar-nav .nav-item {
-    margin-bottom: 5px;
+    margin-bottom: 3px;
 }
 
-/* Main Link Styling */
+/* ─── Main Link Styling ─── */
 .sidebar-nav .nav-item .nav-link {
     display: flex;
     align-items: center;
@@ -127,9 +167,11 @@ ul {
     padding: 12px 15px;
     color: var(--text-muted);
     border-radius: 8px;
-    transition: all 0.2s;
+    transition: all 150ms ease;
     font-weight: 500;
     font-size: 0.95rem;
+    cursor: pointer;
+    border-right: 4px solid transparent;
 }
 
 .sidebar-nav .nav-item .nav-link .link-content {
@@ -143,60 +185,249 @@ ul {
     text-align: center;
 }
 
+/* ─── Arrow / Chevron Icon ─── */
 .sidebar-nav .nav-item .nav-link .arrow-icon {
     font-size: 0.8rem;
-    transition: transform 0.3s;
+    transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* ─── Hover Effects — smooth 150ms ─── */
 .sidebar-nav .nav-item .nav-link:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.06);
     color: #fff;
 }
 
+/* ─── Active Link (direct navigation item) ─── */
 .sidebar-nav .nav-item .nav-link.active {
     background: var(--accent-color);
     color: #fff;
     box-shadow: var(--shadow-sm);
 }
 
-/* Dropdown Open State */
-.sidebar-nav .nav-item.open .nav-link {
+/* ─── Active Parent (contains active sub-item) — RTL right border ─── */
+.sidebar-nav .nav-item.active-parent>.nav-link {
+    color: #fff;
+    background: rgba(16, 185, 129, 0.08);
+    border-right-color: var(--accent-color);
+}
+
+/* ─── Dropdown Open State ─── */
+.sidebar-nav .nav-item.open>.nav-link {
     color: #fff;
     background: rgba(255, 255, 255, 0.05);
 }
 
-.sidebar-nav .nav-item.open .nav-link .arrow-icon {
+.sidebar-nav .nav-item.open>.nav-link .arrow-icon {
     transform: rotate(-90deg);
-    /* Left to Down/Right rotation depends on icons, assuming chevron-left */
 }
 
-.sidebar-nav .nav-item.open .submenu {
-    max-height: 500px;
-    margin-top: 5px;
-}
-
-/* Submenu Styling */
+/* ─── Submenu — Smooth Animation ─── */
 .sidebar-nav .nav-item .submenu {
     max-height: 0;
     overflow: hidden;
-    transition: max-height 0.4s ease-in-out;
+    transition: max-height 300ms cubic-bezier(0.4, 0, 0.2, 1);
     padding-right: 30px;
+    position: relative;
 }
 
+/* Tree-view vertical connecting line (RTL: on the right side) */
+.sidebar-nav .nav-item .submenu::before {
+    content: '';
+    position: absolute;
+    right: 18px;
+    top: 0;
+    bottom: 0;
+    width: 1.5px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 1px;
+}
+
+.sidebar-nav .nav-item:not(.open)>.submenu {
+    transition-duration: 250ms;
+}
+
+.sidebar-nav .nav-item.open>.submenu {
+    max-height: 2000px;
+    margin-top: 5px;
+}
+
+/* ─── Submenu Items ─── */
 .sidebar-nav .nav-item .submenu li a {
-    display: block;
-    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    padding: 9px 12px;
     color: var(--text-muted);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     border-radius: 6px;
-    margin-bottom: 2px;
+    margin-bottom: 1px;
+    transition: all 150ms ease;
+    cursor: pointer;
 }
 
 .sidebar-nav .nav-item .submenu li a:hover {
-    color: var(--accent-color);
-    background: rgba(255, 255, 255, 0.03);
+    color: #fff;
+    background: rgba(255, 255, 255, 0.06);
+    padding-right: 16px;
 }
 
+/* ─── Active Sub-item ─── */
+.sidebar-nav .nav-item .submenu li a.active {
+    color: var(--accent-color);
+    background: rgba(16, 185, 129, 0.12);
+    font-weight: 700;
+}
+
+.sidebar-nav .nav-item .submenu li a i {
+    width: 18px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+/* ─── Stagger Animation for Submenu Items ─── */
+@keyframes sidebar-item-fadeIn {
+    from {
+        opacity: 0;
+        transform: translateX(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.sidebar-nav .nav-item.open>.submenu>li {
+    animation: sidebar-item-fadeIn 250ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.sidebar-nav .nav-item.open>.submenu>li:nth-child(1) {
+    animation-delay: 0ms;
+}
+
+.sidebar-nav .nav-item.open>.submenu>li:nth-child(2) {
+    animation-delay: 30ms;
+}
+
+.sidebar-nav .nav-item.open>.submenu>li:nth-child(3) {
+    animation-delay: 60ms;
+}
+
+.sidebar-nav .nav-item.open>.submenu>li:nth-child(4) {
+    animation-delay: 90ms;
+}
+
+.sidebar-nav .nav-item.open>.submenu>li:nth-child(5) {
+    animation-delay: 120ms;
+}
+
+.sidebar-nav .nav-item.open>.submenu>li:nth-child(6) {
+    animation-delay: 150ms;
+}
+
+.sidebar-nav .nav-item.open>.submenu>li:nth-child(7) {
+    animation-delay: 180ms;
+}
+
+.sidebar-nav .nav-item.open>.submenu>li:nth-child(8) {
+    animation-delay: 210ms;
+}
+
+.sidebar-nav .nav-item.open>.submenu>li:nth-child(9) {
+    animation-delay: 240ms;
+}
+
+.sidebar-nav .nav-item.open>.submenu>li:nth-child(10) {
+    animation-delay: 270ms;
+}
+
+.sidebar-nav .nav-item.open>.submenu>li:nth-child(11) {
+    animation-delay: 300ms;
+}
+
+.sidebar-nav .nav-item.open>.submenu>li:nth-child(12) {
+    animation-delay: 330ms;
+}
+
+.sidebar-nav .nav-item.open>.submenu>li:nth-child(13) {
+    animation-delay: 360ms;
+}
+
+.sidebar-nav .nav-item.open>.submenu>li:nth-child(14) {
+    animation-delay: 390ms;
+}
+
+/* ─── Nested Submenu Styling ─── */
+.sidebar-nav .nav-item .submenu .has-nested-submenu {
+    position: relative;
+}
+
+.sidebar-nav .nav-item .submenu .nested-submenu {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    padding-right: 10px;
+    background: rgba(0, 0, 0, 0.12);
+    border-radius: 8px;
+    margin-top: 2px;
+}
+
+.sidebar-nav .nav-item .submenu .has-nested-submenu:not(.open)>.nested-submenu {
+    transition-duration: 250ms;
+}
+
+.sidebar-nav .nav-item .submenu .has-nested-submenu.open .nested-submenu {
+    max-height: 1200px;
+    margin-bottom: 6px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+}
+
+.sidebar-nav .nav-item .submenu .nested-submenu li a {
+    padding: 8px 10px;
+    font-size: 0.85rem;
+}
+
+.sidebar-nav .nav-item .submenu .nested-submenu li a:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+}
+
+.sidebar-nav .nav-item .submenu .nested-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 12px;
+    border-radius: 6px;
+    transition: all 150ms ease;
+    cursor: pointer;
+}
+
+.sidebar-nav .nav-item .submenu .nested-toggle:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.sidebar-nav .nav-item .submenu .has-nested-submenu.open .nested-toggle {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.sidebar-nav .nav-item .submenu .nested-toggle .arrow-icon {
+    font-size: 0.65rem;
+    transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 0.6;
+}
+
+.sidebar-nav .nav-item .submenu .has-nested-submenu.open .nested-toggle .arrow-icon {
+    transform: rotate(-90deg);
+    opacity: 1;
+}
+
+/* Divider in nested submenu */
+.sidebar-nav .nested-submenu .dropdown-divider {
+    margin: 4px 10px;
+}
+
+/* ─── Sidebar Footer ─── */
 .sidebar-footer {
     padding: 20px 25px;
     background: rgba(0, 0, 0, 0.1);
@@ -207,6 +438,8 @@ ul {
     align-items: center;
     gap: 10px;
     color: var(--text-muted);
+    transition: color 150ms ease;
+    cursor: pointer;
 }
 
 .sidebar-footer a:hover {

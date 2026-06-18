@@ -36,6 +36,15 @@ class User(TimeStampedModel):
     role: Mapped[UserRole] = mapped_column(Enum(UserRole), default=UserRole.STAFF)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     
+    # Account Lockout
+    failed_login_attempts: Mapped[int] = mapped_column(Integer, default=0)
+    locked_until: Mapped[datetime] = mapped_column(DateTime, nullable=True)
+    
+    # Password Reset
+    reset_token: Mapped[str] = mapped_column(String(255), nullable=True)
+    reset_token_expires: Mapped[datetime] = mapped_column(DateTime, nullable=True)
+
+    
     group_id: Mapped[int] = mapped_column(ForeignKey("work_groups.id"), nullable=True)
     group: Mapped["WorkGroup"] = relationship("WorkGroup", back_populates="users")
 

@@ -1,0 +1,66 @@
+{# ═══════════════════════ Reusable Empty State ═══════════════════════
+Usage:
+{% include "partials/empty_state.html" %}
+Set variables:
+- `empty_icon`: fa-solid class (default: fa-box-open)
+- `empty_title`: English or Arabic short title
+- `empty_message`: Detailed description text
+- `empty_action` (optional): HTML button or link
+#}
+<div class="themes-empty-state">
+    <div class="empty-state-icon">
+        <i class="fa-solid {{ empty_icon | default('fa-box-open') }}"></i>
+    </div>
+    <h3>{{ empty_title | default('لا توجد بيانات') }}</h3>
+    <p>{{ empty_message | default('لم يتم العثور على أية سجلات لعرضها.') }}</p>
+
+    {% if empty_action %}
+    <div class="empty-state-actions">
+        {{ empty_action | safe }}
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    /* Empty State Standard Styles */
+    .themes-empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: var(--surface-color);
+        border-radius: var(--radius-lg);
+        border: 1px dashed var(--border-color);
+        margin: 2rem 0;
+    }
+
+    .empty-state-icon {
+        width: 64px;
+        height: 64px;
+        background: var(--primary-light);
+        color: var(--primary-color);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin: 0 auto 1.5rem;
+    }
+
+    .themes-empty-state h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-color);
+        margin: 0 0 0.5rem;
+    }
+
+    .themes-empty-state p {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+        max-width: 400px;
+        margin: 0 auto;
+        line-height: 1.5;
+    }
+
+    .empty-state-actions {
+        margin-top: 1.5rem;
+    }
+</style>

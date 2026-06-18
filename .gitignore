@@ -7,11 +7,14 @@ __pycache__/
 venv/
 env/
 ENV/
+.pytest_cache/
 
 # Database
 *.db
 *.sqlite
 *.sqlite3
+*.db-shm
+*.db-wal
 
 # Environment variables
 .env
@@ -28,10 +31,39 @@ ENV/
 .DS_Store
 Thumbs.db
 
-# Logs
+# Logs & Outputs
 *.log
+err.txt
 
 # Build
 build/
 dist/
 *.egg-info/
+
+# Tests
+tests/
+test.py
+test_*.py
+
+# Documents, Reports & Media (Non-essential)
+*.pdf
+*.docx
+*.png
+*.jpg
+*.jpeg
+
+# Text files (Ignore all txt EXCEPT requirements.txt and runtime.txt)
+*.txt
+!requirements.txt
+!runtime.txt
+
+# Temporary / Scratch Scripts
+tmp_*.py
+check_*.py
+fix_*.py
+reset_*.py
+
+# Other Unnecessary Folders
+_archive/
+exports/
+old_migration_scripts/
